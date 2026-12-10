@@ -31,10 +31,12 @@ export interface DealRendererProps {
 
 export const BOSS_PLAYERS: Partial<Record<CampaignGame, ComponentType<BossPlayerProps>>> = {
   baccarat: lazy(() => import('../../games/baccarat/components/BaccaratBoss')),
+  blackjack: lazy(() => import('../../games/blackjack/components/BlackjackBoss')),
 };
 
 export const DEAL_RENDERERS: Partial<Record<CampaignGame, ComponentType<DealRendererProps>>> = {
   baccarat: lazy(async () => ({ default: (await import('../../games/baccarat/components/BaccaratDeal')).BaccaratDeal })),
+  blackjack: lazy(async () => ({ default: (await import('../../games/blackjack/components/BlackjackDeal')).BlackjackDeal })),
 };
 
 export function registerBossPlayer(game: CampaignGame, c: ComponentType<BossPlayerProps>): void {

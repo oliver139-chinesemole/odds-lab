@@ -21,8 +21,13 @@ export default function Bankroll() {
   const rounds = Math.max(1, Math.round(perHour * hours));
   const r = task.result;
 
-  const run = () =>
-    task.run({ outcomes: opt.outcomes(), bet, rounds, paths: 1000, start, seed: randomSeed(), checkpoints: 80, samplePaths: 15 });
+  const [preparing, setPreparing] = useState(false);
+  const run = async () => {
+    setPreparing(true);
+    const outcomes = await opt.outcomes();
+    setPreparing(false);
+    return task.run({ outcomes, bet, rounds, paths: 1000, start, seed: randomSeed(), checkpoints: 80, samplePaths: 15 });
+  };
 
   const data = useMemo(() => {
     if (!r) return [];
@@ -54,8 +59,8 @@ export default function Bankroll() {
           <NumberField label="Starting bankroll" value={start} min={1} onChange={setStart} />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" className="btn-primary" onClick={run} disabled={task.status === 'running'}>
-            Simulate 1,000 evenings
+          <button type="button" className="btn-primary" onClick={() => void run()} disabled={task.status === 'running' || preparing}>
+            {preparing ? 'Preparing payoffs…' : 'Simulate 1,000 evenings'}
           </button>
           <span className="text-sm text-muted">
             {rounds.toLocaleString()} bets each · payoffs from: {opt.source}

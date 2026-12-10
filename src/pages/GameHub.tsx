@@ -1,18 +1,34 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, useParams } from 'react-router-dom';
 import { GAME_TABS, GAMES, TAB_LABELS, type GameId, type GameTab } from '../config';
 import { formatPercent } from '../core/format';
-import { GAME_MODULES } from '../games/modules';
+import { GAME_MODULES, type HouseEdge } from '../games/modules';
+import { useApp } from '../store/appStore';
 import { Loading } from '../components/ui';
+
+function useHouseEdge(game: GameId): HouseEdge | null {
+  const rules = useApp((s) => s.settings.bjRules);
+  const [edge, setEdge] = useState<HouseEdge | null>(null);
+  useEffect(() => {
+    let live = true;
+    setEdge(null);
+    const v = GAME_MODULES[game].houseEdge?.();
+    if (v) Promise.resolve(v).then((e) => live && setEdge(e));
+    return () => {
+      live = false;
+    };
+  }, [game, rules]);
+  return edge;
+}
 
 export default function GameHub({ game }: { game: GameId }) {
   const { tab } = useParams();
   const info = GAMES.find((g) => g.id === game)!;
+  const edge = useHouseEdge(game);
   if (tab && !(GAME_TABS as readonly string[]).includes(tab)) return <Navigate to={`/${game}`} replace />;
   const active = (tab ?? 'learn') as GameTab;
   const mod = GAME_MODULES[game];
   const Tab = mod.tabs[active];
-  const edge = mod.houseEdge?.();
 
   return (
     <div>
@@ -24,7 +40,7 @@ export default function GameHub({ game }: { game: GameId }) {
         {info.houseBanked && (
           <Link to={`/bankroll?game=${game}`} className="rounded-xl border border-border bg-surface px-4 py-2 text-sm hover:border-best" data-testid="house-edge-banner">
             <span className="chip-label block">House edge</span>
-            <span className="num text-lg font-bold">{edge ? `${formatPercent(edge.value)} ${edge.label}` : 'Always positive'}</span>
+            <span className="num text-lg font-bold">{edge ? `${formatPercent(edge.value)} ${edge.label}` : 'Computing…'}</span>
             <span className="block text-xs text-best underline">What to expect after N hands →</span>
           </Link>
         )}

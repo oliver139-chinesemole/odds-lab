@@ -47,11 +47,16 @@ export interface DrillPool {
   /** Key in progress.drills where weights and history are stored. */
   drillKey: string;
   /** Every spot id in the pool (optionally filtered). Required for adaptive picking. */
-  ids?: (filter?: string) => string[];
+  ids?: (filter?: string, context?: DrillContext) => string[];
   /** Build a concrete spot from its id. `rng` picks cosmetic details such as suits. */
-  fromId?: (id: string, rng: Rng) => DrillSpot;
+  fromId?: (id: string, rng: Rng, context?: DrillContext) => DrillSpot;
   /** Human-readable name of a spot id (for "weakest spots"). */
   label?: (id: string) => string;
   /** For pools too large to enumerate: generate a random spot. */
-  generate?: (rng: Rng, filter?: string) => DrillSpot;
+  generate?: (rng: Rng, filter?: string, context?: DrillContext) => DrillSpot;
+  /** Async setup (e.g. computing a strategy table in the worker) before the first spot. */
+  prepare?: (context?: DrillContext) => Promise<void>;
 }
+
+/** Game-specific settings passed through to a pool (e.g. blackjack rules). */
+export type DrillContext = Record<string, unknown>;

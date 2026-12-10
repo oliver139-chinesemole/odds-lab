@@ -9,7 +9,8 @@ import { useApp } from '../../store/appStore';
 import { playTone } from '../../store/sound';
 import { renderInline } from '../lessons/Markdown';
 import { nextSpot, recordAnswer } from './adaptive';
-import type { DecisionLog, DrillPool, DrillSpot } from './types';
+import type { DecisionLog, DrillContext, DrillPool, DrillSpot } from './types';
+import { Loading } from '../../components/ui';
 
 export interface DrillPlayerProps {
   pool: DrillPool;
@@ -24,6 +25,7 @@ export interface DrillPlayerProps {
   onDecision?: (log: DecisionLog) => void;
   onFinish?: () => void;
   mistakeNote?: string;
+  context?: DrillContext;
 }
 
 function evLossOf(spot: DrillSpot, choice: string): number {
@@ -40,12 +42,33 @@ export function gradeSpot(spot: DrillSpot, choice: string, numeric?: number): { 
   return { correct: choice === spot.best || !!spot.acceptable?.includes(choice), evLoss: evLossOf(spot, choice) };
 }
 
-export function DrillPlayer({ pool, seed, rounds, filter, ids, timerSec, hints, onDecision, onFinish, mistakeNote }: DrillPlayerProps) {
+/** Waits for the pool's async setup (if any), then runs the drill. */
+export function DrillPlayer(props: DrillPlayerProps) {
+  const { pool, context } = props;
+  const [ready, setReady] = useState(!pool.prepare);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!pool.prepare) return;
+    let live = true;
+    pool.prepare(context).then(
+      () => live && setReady(true),
+      (e) => live && setError(String(e)),
+    );
+    return () => {
+      live = false;
+    };
+  }, [pool, context]);
+  if (error) return <p className="text-mistake">Could not prepare this drill: {error}</p>;
+  if (!ready) return <Loading />;
+  return <DrillRunner {...props} />;
+}
+
+function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecision, onFinish, mistakeNote, context }: DrillPlayerProps) {
   const rng = useMemo(() => mulberry32(seed), [seed]);
   const updateProgress = useApp((s) => s.updateProgress);
   const sound = useApp((s) => s.settings.sound);
   const weightsRef = useRef<Record<string, number>>(useApp.getState().progress.drills[pool.drillKey]?.weights ?? {});
-  const [spot, setSpot] = useState<DrillSpot>(() => nextSpot(pool, rng, weightsRef.current, { filter, ids }));
+  const [spot, setSpot] = useState<DrillSpot>(() => nextSpot(pool, rng, weightsRef.current, { filter, ids, context }));
   const [answer, setAnswer] = useState<{ choice: string; correct: boolean; evLoss: number; late: boolean } | null>(null);
   const [numText, setNumText] = useState('');
   const [count, setCount] = useState(0);
@@ -92,13 +115,13 @@ export function DrillPlayer({ pool, seed, rounds, filter, ids, timerSec, hints, 
       onFinish?.();
       return;
     }
-    setSpot(nextSpot(pool, rng, weightsRef.current, { filter, ids, avoid: spot.id }));
+    setSpot(nextSpot(pool, rng, weightsRef.current, { filter, ids, avoid: spot.id, context }));
     setAnswer(null);
     setNumText('');
     setHintShown(false);
     started.current = performance.now();
     setNow(performance.now());
-  }, [rounds, count, onFinish, pool, rng, filter, ids, spot.id]);
+  }, [rounds, count, onFinish, pool, rng, filter, ids, spot.id, context]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

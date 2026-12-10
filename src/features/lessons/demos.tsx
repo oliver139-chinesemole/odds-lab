@@ -3,6 +3,7 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 
 const basics = () => import('./demos/BasicsDemos');
 const baccarat = () => import('../../games/baccarat/components/BaccaratDemos');
+const blackjack = () => import('../../games/blackjack/components/BlackjackDemos');
 
 const pick = <M,>(loader: () => Promise<M>, name: keyof M) =>
   lazy(async () => ({ default: (await loader())[name] as unknown as ComponentType }));
@@ -22,4 +23,11 @@ export const DEMOS: Record<string, LazyExoticComponent<ComponentType>> = {
   'baccarat-scoring': pick(baccarat, 'ScoringDemo'),
   'baccarat-streaks': pick(baccarat, 'StreaksDemo'),
   'baccarat-bets': pick(baccarat, 'BetsDemo'),
+  'bj-guided-round': pick(blackjack, 'GuidedRoundDemo'),
+  'bj-hand-value': pick(blackjack, 'HandValueDemo'),
+  'bj-dealer-rules': pick(blackjack, 'DealerRulesDemo'),
+  'bj-upcard': pick(blackjack, 'UpcardDemo'),
+  'bj-insurance': pick(blackjack, 'InsuranceDemo'),
+  'bj-counting': pick(blackjack, 'CountingDemo'),
+  'bj-signals': pick(blackjack, 'SignalsDemo'),
 };

@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useRef, useState } from 'react';
+import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatChips } from '../../core/format';
 import { randomSeed } from '../../core/rng';
@@ -60,6 +60,7 @@ export function LevelRunner({ level, practiceOnly, nextHref }: { level: LevelDef
   const reduced = useReducedMotion();
   const world = getWorld(level.world);
   const BossPlayer = BOSS_PLAYERS[level.setup.game];
+  const drillContext = useMemo(() => ({ rules: level.setup.rules ?? {} }), [level]);
 
   const start = () => {
     decisions.current = [];
@@ -175,6 +176,7 @@ export function LevelRunner({ level, practiceOnly, nextHref }: { level: LevelDef
               timerSec={level.setup.timerSec}
               hints={hints}
               mistakeNote={level.coach.onMistake}
+              context={drillContext}
               onDecision={onDecision}
               onFinish={() => finish({ roundsCompleted: decisions.current.length })}
             />

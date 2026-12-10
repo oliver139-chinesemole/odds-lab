@@ -10,17 +10,19 @@ import { longestRuns } from '../../src/features/lessons/demoTasks';
 import { gradeSpot } from '../../src/features/trainer/DrillPlayer';
 import { nextWeight, pickWeighted, recordAnswer, weakSpots } from '../../src/features/trainer/adaptive';
 import { DRILL_POOLS } from '../../src/features/trainer/pools';
+import { DEMOS } from '../../src/features/lessons/demos';
+import { BOSS_PLAYERS, DEAL_RENDERERS } from '../../src/features/campaign/players';
+import { buildStrategy } from '../../src/games/blackjack/strategy';
+import { insuranceEV } from '../../src/games/blackjack/probability';
+import { DEFAULT_RULES } from '../../src/games/blackjack/rules';
 import type { DecisionLog } from '../../src/features/trainer/types';
 import { enumerateBaccarat } from '../../src/games/baccarat/probability';
 import { gradeBaccaratBets } from '../../src/games/baccarat/components/BaccaratTable';
 import { EMPTY_PROGRESS } from '../../src/store/appStore';
 
-const KNOWN_DEMOS = [
-  'coin-flip', 'dice-grid', 'draw-cards', 'combinations', 'ev-builder', 'house-edge', 'variance', 'lln-dice', 'gamblers-fallacy',
-  'baccarat-guided-hand', 'baccarat-tableau', 'baccarat-scoring', 'baccarat-streaks', 'baccarat-bets',
-];
-const GAMES_WITH_BOSS = ['baccarat'];
-const GAMES_WITH_DEAL = ['baccarat'];
+const KNOWN_DEMOS = Object.keys(DEMOS);
+const GAMES_WITH_BOSS = Object.keys(BOSS_PLAYERS);
+const GAMES_WITH_DEAL = Object.keys(DEAL_RENDERERS);
 
 const good = (n: number): DecisionLog[] => Array.from({ length: n }, (_, i) => ({ spot: `s${i}`, choice: 'banker', bestChoice: 'banker', evLoss: 0, timeMs: 1000, correct: true }));
 
@@ -115,6 +117,34 @@ describe('level data is complete and self-consistent', () => {
     if (bet?.kind !== 'choice') throw new Error('missing');
     expect(bet.options.find((o) => o.label === 'Tie')!.evLoss).toBeCloseTo(ev.banker - ev.tie, 3);
     expect(bet.options.find((o) => o.label === 'Player')!.evLoss).toBeCloseTo(ev.banker - ev.player, 3);
+  });
+});
+
+describe('blackjack scenario EV numbers match the engine', () => {
+  const t = buildStrategy(DEFAULT_RULES);
+  const opt = (levelId: string, spot: string, label: string) => {
+    const step = getLevel(levelId)!.setup.steps!.find((s) => s.kind === 'choice' && s.spot === spot);
+    if (step?.kind !== 'choice') throw new Error(`${levelId}/${spot} missing`);
+    return step.options.find((o) => o.label.startsWith(label))!.evLoss;
+  };
+  it('bad-advice spots', () => {
+    const e = (c: { evs: Record<string, number | undefined> }, a: string, b: string) => (c.evs[a] as number) - (c.evs[b] as number);
+    expect(opt('bj-13', 'advice-12v2', 'Stand')).toBeCloseTo(e(t.hard[12][2], 'hit', 'stand'), 3);
+    expect(opt('bj-13', 'advice-11v10', 'Just hit')).toBeCloseTo(e(t.hard[11][10], 'double', 'hit'), 3);
+    expect(opt('bj-13', 'advice-88v10', 'Hit')).toBeCloseTo(e(t.pair[8][10], 'split', 'hit'), 3);
+    expect(opt('bj-13', 'advice-88v10', 'Stand')).toBeCloseTo(e(t.pair[8][10], 'split', 'stand'), 3);
+    expect(opt('bj-13', 'advice-a7v9', 'Stand')).toBeCloseTo(e(t.soft[18][9], 'hit', 'stand'), 3);
+  });
+  it('insurance spots (half-bet insurance, 6 decks, known cards removed)', () => {
+    expect(opt('bj-09', 'insurance-20', 'Take')).toBeCloseTo(-insuranceEV(6, [1, 10, 10]).ev / 2, 3);
+    expect(opt('bj-09', 'even-money', 'Take')).toBeCloseTo(-insuranceEV(6, [1, 1, 10]).ev / 2, 3);
+    expect(opt('bj-09', 'insurance-16', 'Take')).toBeCloseTo(-insuranceEV(6, [1, 9, 7]).ev / 2, 3);
+  });
+  it('placard choices', () => {
+    const edge = (r: Partial<typeof DEFAULT_RULES>) => -buildStrategy({ ...DEFAULT_RULES, ...r }).overallEV;
+    const base = edge({});
+    expect(opt('bj-10', 'placard', 'Single deck')).toBeCloseTo(edge({ decks: 1, blackjackPays: 1.2 }) - base, 3);
+    expect(opt('bj-10', 'placard', '8 decks')).toBeCloseTo(edge({ decks: 8, dealerHitsSoft17: true }) - base, 3);
   });
 });
 

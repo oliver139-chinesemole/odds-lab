@@ -21,9 +21,23 @@ Lesson numbers are derived in each lesson's "Show the math" panel (e.g. P(two ac
 - **Simulation check:** 1,000,000 hands from a continuously dealt shoe (reshuffled at a cut card 14 cards from the end). The unit test requires each outcome's 95% CI to contain the exact value and the run to finish in under 3 s. Across seeds 1–5 at 4M hands every |z| < 1.1 (no detectable bias); a different seed once produced a 2.2σ deviation, which is expected occasionally at 95%.
 - **Scoreboard simulation:** full shoes are dealt and the longest same-winner streak (ties ignored) and the result after 3+ Banker wins are tallied.
 
+## Blackjack (`src/games/blackjack`)
+
+- **Rules engine** (`engine.ts`): configurable decks, S17/H17, DAS, double restrictions, re-splits (to 2–4 hands), re-splitting aces, hitting split aces, late surrender, 3:2 or 6:5 naturals, and dealer peek (with no peek, a dealer natural takes all bets, including doubles and splits). Split hands that make 21 are not naturals. Insurance pays 2:1.
+- **Naturals** are exact fractions: 2 · (4d/52d) · (16d/(52d − 1)): 4.827% (1 deck), 4.749% (6), 4.745% (8), matching §11.
+- **Dealer outcome table** (`dealerDistribution`): recursion over the dealer's draws. In the exact version the shoe composition shrinks after every card (upcard removed); in the infinite-deck version every value keeps probability 1/13 (tens 4/13). The §11 bust rates (infinite deck, not conditioned on peek, S17 and H17) are reproduced to 0.1% for every upcard (unit test).
+- **Basic strategy** (`strategy.ts`) is generated, not copied. For every upcard and every two-card hand: remove those three cards from the shoe; compute the dealer's exact final distribution for that composition (conditioned on no dealer natural when the dealer peeks with an A or 10 up); compute stand EV for every total; compute hit EV by recursion over the player's draws with depletion; double EV = 2 × one-card stand EV; surrender = −0.5; split EV = 2 × the EV of one split hand, where a re-split option is valued recursively as 2 × the EV of a further split hand. Approximations: the dealer distribution is not recomputed after each player hit, and the two split hands are treated as independent. A chart cell (e.g. hard 16 vs 10) weights the two-card hands that make it by their deal probability. The generated 6-deck S17 DAS chart matches the standard published chart in every cell; the §11 sanity checks are unit tests.
+- **Computed house edge:** the overall EV of perfect play is summed over every deal: naturals (paid unless the dealer also has one), dealer peek naturals, and the best action's EV for every other hand. For 6 decks S17 DAS 3:2 no surrender this gives 0.405%. Rule effects computed the same way: 6:5 adds about 1.36 points, H17 about 0.21, late surrender saves about 0.07.
+- **Simulated house edge:** a fast simulator plays the computed strategy (never insurance) from a shoe reshuffled at the cut card. The unit test runs 2,000,000 hands for 6D S17 DAS and requires the 95% CI to overlap 0.4–0.5%. The Odds tab runs 1,000,000 hands for any rule set and shows the CI.
+- **6:5 cost** is exact: P(player natural) × P(dealer has no natural | player natural) × 0.3.
+- **Insurance EV** = 3·P(hole card is a ten) − 1, using the shoe minus the cards in view.
+- **Card counting demo:** the simulator tracks a Hi-Lo running count (+1 for 2–6, −1 for tens and aces), the true count is running count ÷ decks left, and results of flat-bet basic strategy are averaged per true-count bucket with 95% CIs.
+- **Bankroll simulator:** blackjack payoffs come from 1,000,000 simulated hands of basic strategy for the user's rules (seeded), not from a published table.
+
 ## Grading decisions
 
 - **Baccarat bets** are graded against Banker. EV loss per bet = (EV_Banker − EV_choice) × bet / table minimum. Player is within 0.25% per unit of Banker and counts as a sound choice; Tie and side bets count as mistakes. A side bet's EV loss is its full negative EV (not making it is EV 0).
+- **Blackjack decisions** are graded against the strategy table for the table's rules: EV loss = EV(best legal action) − EV(chosen action) for the hand's chart cell, times the hand's bet in table-minimum units. Choices within 0.0005 of the best count as correct. Taking insurance is graded by its EV given the cards in view; a side bet's EV loss is its full house edge.
 - **Drills** use a per-spot weight for spaced repetition: a miss sets w → min(8, 2w + 1); a correct answer sets w → max(1, 0.6w). Spots are drawn in proportion to weight; spots with w > 1.05 are "weak spots".
 
 ## Campaign stars

@@ -4,7 +4,7 @@
  */
 import type { Rng } from '../../core/rng';
 import { EMPTY_DRILL, type DrillStats, type ProgressState } from '../../store/appStore';
-import type { DrillPool, DrillSpot } from './types';
+import type { DrillContext, DrillPool, DrillSpot } from './types';
 
 export const MAX_WEIGHT = 8;
 
@@ -35,10 +35,15 @@ export function weakSpots(stats: DrillStats | undefined, limit = 20): string[] {
     .map(([id]) => id);
 }
 
-export function nextSpot(pool: DrillPool, rng: Rng, weights: Record<string, number>, opts: { filter?: string; ids?: string[]; avoid?: string }): DrillSpot {
-  const ids = opts.ids?.length ? opts.ids : pool.ids?.(opts.filter);
-  if (ids?.length && pool.fromId) return pool.fromId(pickWeighted(ids, weights, rng, opts.avoid), rng);
-  if (pool.generate) return pool.generate(rng, opts.filter);
+export function nextSpot(
+  pool: DrillPool,
+  rng: Rng,
+  weights: Record<string, number>,
+  opts: { filter?: string; ids?: string[]; avoid?: string; context?: DrillContext },
+): DrillSpot {
+  const ids = opts.ids?.length ? opts.ids : pool.ids?.(opts.filter, opts.context);
+  if (ids?.length && pool.fromId) return pool.fromId(pickWeighted(ids, weights, rng, opts.avoid), rng, opts.context);
+  if (pool.generate) return pool.generate(rng, opts.filter, opts.context);
   throw new Error(`Drill pool ${pool.id} cannot produce spots`);
 }
 

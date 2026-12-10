@@ -5,13 +5,19 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { GameId, GameTab } from '../config';
 import { enumerateBaccarat } from './baccarat/probability';
+import { loadStrategy } from './blackjack/strategyClient';
+import { useApp } from '../store/appStore';
 
 export type TabComponent = LazyExoticComponent<ComponentType>;
+export interface HouseEdge {
+  value: number;
+  label: string;
+}
 
 export interface GameModule {
   tabs: Partial<Record<GameTab, TabComponent>>;
   /** Headline house edge for house-banked games, computed by the engine (fraction, e.g. 0.0106). */
-  houseEdge?: () => { value: number; label: string };
+  houseEdge?: () => HouseEdge | Promise<HouseEdge>;
 }
 
 function tabsFrom<M extends Record<string, unknown>>(loader: () => Promise<M>, names: Partial<Record<GameTab, keyof M>>) {
@@ -23,9 +29,13 @@ function tabsFrom<M extends Record<string, unknown>>(loader: () => Promise<M>, n
 }
 
 const baccarat = () => import('./baccarat/tabs');
+const blackjack = () => import('./blackjack/tabs');
 
 export const GAME_MODULES: Record<GameId, GameModule> = {
-  blackjack: { tabs: {} },
+  blackjack: {
+    tabs: tabsFrom(blackjack, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
+    houseEdge: async () => ({ value: -(await loadStrategy(useApp.getState().settings.bjRules)).overallEV, label: 'with basic strategy, your rules' }),
+  },
   poker: { tabs: {} },
   baccarat: {
     tabs: tabsFrom(baccarat, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
