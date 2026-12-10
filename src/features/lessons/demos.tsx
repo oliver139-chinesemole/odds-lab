@@ -1,0 +1,25 @@
+/** Demo registry: lessons refer to demos by id so lesson content stays pure data. */
+import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
+
+const basics = () => import('./demos/BasicsDemos');
+const baccarat = () => import('../../games/baccarat/components/BaccaratDemos');
+
+const pick = <M,>(loader: () => Promise<M>, name: keyof M) =>
+  lazy(async () => ({ default: (await loader())[name] as unknown as ComponentType }));
+
+export const DEMOS: Record<string, LazyExoticComponent<ComponentType>> = {
+  'coin-flip': pick(basics, 'CoinFlipDemo'),
+  'dice-grid': pick(basics, 'DiceGridDemo'),
+  'draw-cards': pick(basics, 'DrawCardsDemo'),
+  combinations: pick(basics, 'CombinationsDemo'),
+  'ev-builder': pick(basics, 'EVBuilderDemo'),
+  'house-edge': pick(basics, 'HouseEdgeDemo'),
+  variance: pick(basics, 'VarianceDemo'),
+  'lln-dice': pick(basics, 'LLNDiceDemo'),
+  'gamblers-fallacy': pick(basics, 'GamblersFallacyDemo'),
+  'baccarat-guided-hand': pick(baccarat, 'GuidedHandDemo'),
+  'baccarat-tableau': pick(baccarat, 'TableauDemo'),
+  'baccarat-scoring': pick(baccarat, 'ScoringDemo'),
+  'baccarat-streaks': pick(baccarat, 'StreaksDemo'),
+  'baccarat-bets': pick(baccarat, 'BetsDemo'),
+};

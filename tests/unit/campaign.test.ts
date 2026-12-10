@@ -1,0 +1,218 @@
+import { describe, expect, it } from 'vitest';
+import { cardCode, parseCards } from '../../src/core/cards';
+import { mulberry32 } from '../../src/core/rng';
+import { basicsEdgePool, basicsEVPool } from '../../src/content/basicsDrills';
+import { gradeSession } from '../../src/features/campaign/grading';
+import { allLevels, getLevel, isUnlocked, WORLDS, earnedBadges } from '../../src/features/campaign/levels';
+import { scriptedBaccaratRounds } from '../../src/features/campaign/scripted';
+import type { SessionLog } from '../../src/features/campaign/types';
+import { longestRuns } from '../../src/features/lessons/demoTasks';
+import { gradeSpot } from '../../src/features/trainer/DrillPlayer';
+import { nextWeight, pickWeighted, recordAnswer, weakSpots } from '../../src/features/trainer/adaptive';
+import { DRILL_POOLS } from '../../src/features/trainer/pools';
+import type { DecisionLog } from '../../src/features/trainer/types';
+import { enumerateBaccarat } from '../../src/games/baccarat/probability';
+import { gradeBaccaratBets } from '../../src/games/baccarat/components/BaccaratTable';
+import { EMPTY_PROGRESS } from '../../src/store/appStore';
+
+const KNOWN_DEMOS = [
+  'coin-flip', 'dice-grid', 'draw-cards', 'combinations', 'ev-builder', 'house-edge', 'variance', 'lln-dice', 'gamblers-fallacy',
+  'baccarat-guided-hand', 'baccarat-tableau', 'baccarat-scoring', 'baccarat-streaks', 'baccarat-bets',
+];
+const GAMES_WITH_BOSS = ['baccarat'];
+const GAMES_WITH_DEAL = ['baccarat'];
+
+const good = (n: number): DecisionLog[] => Array.from({ length: n }, (_, i) => ({ spot: `s${i}`, choice: 'banker', bestChoice: 'banker', evLoss: 0, timeMs: 1000, correct: true }));
+
+describe('grading: stars come from decisions, not chips', () => {
+  const boss = getLevel('bac-06')!;
+  it('a session with perfect decisions but a chip loss still earns ★★', () => {
+    const log: SessionLog = {
+      levelId: boss.id,
+      decisions: good(50),
+      hintsUsed: 0,
+      roundsCompleted: 50,
+      roundsPlanned: 50,
+      chips: { start: 500, end: 360, expected: -5.3 },
+      lossLimitHit: false,
+    };
+    const g = gradeSession(boss, log);
+    expect(g.stars).toBeGreaterThanOrEqual(2);
+    expect(g.stars).toBe(3); // loss limit (150) not reached, no mistakes
+  });
+  it('perfect decisions, loss limit hit and ignored: ★★ (not ★★★)', () => {
+    const log: SessionLog = { levelId: boss.id, decisions: good(50), hintsUsed: 0, roundsCompleted: 50, roundsPlanned: 50, chips: { start: 500, end: 300, expected: -5 }, lossLimitHit: true, walkedAway: false };
+    expect(gradeSession(boss, log).stars).toBe(2);
+  });
+  it('walking away at the loss limit completes the level and keeps ★★★', () => {
+    const log: SessionLog = { levelId: boss.id, decisions: good(20), hintsUsed: 0, roundsCompleted: 20, roundsPlanned: 50, lossLimitHit: true, walkedAway: true };
+    expect(gradeSession(boss, log).stars).toBe(3);
+  });
+  it('a big chip win with bad decisions gets no extra credit', () => {
+    const bad: DecisionLog[] = good(50).map((d, i) => (i % 3 === 0 ? { ...d, choice: 'tie', correct: false, evLoss: 0.133 } : d));
+    const log: SessionLog = { levelId: boss.id, decisions: bad, hintsUsed: 0, roundsCompleted: 50, roundsPlanned: 50, chips: { start: 500, end: 1400, expected: -80 } };
+    expect(gradeSession(boss, log).stars).toBe(1);
+  });
+  it('using a hint caps the run at ★★', () => {
+    const log: SessionLog = { levelId: boss.id, decisions: good(50), hintsUsed: 1, roundsCompleted: 50, roundsPlanned: 50 };
+    const g = gradeSession(boss, log);
+    expect(g.stars).toBe(2);
+    expect(g.cappedByHints).toBe(true);
+  });
+  it('quitting a drill early earns no stars', () => {
+    const drill = getLevel('bac-02')!;
+    expect(gradeSession(drill, { levelId: drill.id, decisions: good(4), hintsUsed: 0, roundsCompleted: 4 }).stars).toBe(0);
+  });
+  it('timer bonus fails if any decision was slow', () => {
+    const drill = getLevel('bac-03')!;
+    const decisions = good(20);
+    decisions[5] = { ...decisions[5], timeMs: 15_000 };
+    expect(gradeSession(drill, { levelId: drill.id, decisions, hintsUsed: 0, roundsCompleted: 20, timerSec: 10 }).stars).toBe(2);
+  });
+});
+
+describe('level data is complete and self-consistent', () => {
+  const levels = allLevels();
+  it('has unique ids', () => {
+    expect(new Set(levels.map((l) => l.id)).size).toBe(levels.length);
+  });
+  it.each(levels.map((l) => [l.id, l] as const))('%s can be run from data alone', (_id, l) => {
+    const world = WORLDS.find((w) => w.id === l.world)!;
+    expect(world.levels).toContain(l);
+    for (const r of l.unlock.requires) expect(getLevel(r), `unlock ${r}`).toBeTruthy();
+    const s = l.setup;
+    const runnable = !!s.steps || !!(s.spotFilter && DRILL_POOLS[s.spotFilter.pool]) || (l.type === 'boss' && GAMES_WITH_BOSS.includes(s.game));
+    expect(runnable).toBe(true);
+    if (s.spotFilter) expect(DRILL_POOLS[s.spotFilter.pool], `pool ${s.spotFilter.pool}`).toBeTruthy();
+    for (const step of s.steps ?? []) {
+      if (step.kind === 'say' && step.demo) expect(KNOWN_DEMOS).toContain(step.demo);
+      if ('hand' in step && step.hand !== undefined) {
+        const h = s.scriptedHands?.[step.hand];
+        expect(h, `scripted hand ${step.hand}`).toBeTruthy();
+        for (const x of h!.hands) expect(parseCards(x.cards).length).toBeGreaterThan(0);
+      }
+      if (step.kind === 'question' && step.q.kind === 'choice') expect(step.q.answer).toBeLessThan(step.q.options.length);
+      if (step.kind === 'deal') {
+        expect(GAMES_WITH_DEAL).toContain(s.game);
+        expect(s.seed).toBeTypeOf('number');
+      }
+      if (step.kind === 'choice') expect(step.options.length).toBeGreaterThan(1);
+    }
+    expect(l.coach.intro.length).toBeGreaterThan(0);
+    expect(l.coach.outro.length).toBeGreaterThan(0);
+  });
+  it('every world has a boss gated on world stars', () => {
+    for (const w of WORLDS) {
+      const boss = w.levels.find((l) => l.type === 'boss');
+      expect(boss, w.id).toBeTruthy();
+      expect(boss!.unlock.minWorldStars).toBeGreaterThan(0);
+    }
+  });
+  it('scenario EV losses in level data match the baccarat engine', () => {
+    const ev = enumerateBaccarat(8).ev;
+    const bac04 = getLevel('bac-04')!;
+    const bet = bac04.setup.steps!.find((s) => s.kind === 'choice' && s.spot === 'bet-choice');
+    if (bet?.kind !== 'choice') throw new Error('missing');
+    expect(bet.options.find((o) => o.label === 'Tie')!.evLoss).toBeCloseTo(ev.banker - ev.tie, 3);
+    expect(bet.options.find((o) => o.label === 'Player')!.evLoss).toBeCloseTo(ev.banker - ev.player, 3);
+  });
+});
+
+describe('unlocks and badges', () => {
+  it('first levels are open, later ones need the previous level', () => {
+    expect(isUnlocked(getLevel('basics-01')!, EMPTY_PROGRESS)).toBe(true);
+    expect(isUnlocked(getLevel('basics-02')!, EMPTY_PROGRESS)).toBe(false);
+    const p = { ...EMPTY_PROGRESS, campaign: { badges: [], levels: { 'basics-01': { stars: 1 as const, bestAccuracy: 1, completions: 1, lastPlayed: 0 } } } };
+    expect(isUnlocked(getLevel('basics-02')!, p)).toBe(true);
+  });
+  it('bosses need enough world stars', () => {
+    const lv = (stars: 1 | 2 | 3) => ({ stars, bestAccuracy: 1, completions: 1, lastPlayed: 0 });
+    const levels = { 'bac-01': lv(1), 'bac-02': lv(1), 'bac-03': lv(1), 'bac-04': lv(1), 'bac-05': lv(1) };
+    const p = { ...EMPTY_PROGRESS, campaign: { badges: [], levels } };
+    expect(isUnlocked(getLevel('bac-06')!, p)).toBe(false);
+    p.campaign.levels['bac-05'] = lv(2);
+    expect(isUnlocked(getLevel('bac-06')!, p)).toBe(true);
+  });
+  it('awards the Tableau Master badge for 3 stars on every baccarat drill', () => {
+    const lv = { stars: 3 as const, bestAccuracy: 1, completions: 1, lastPlayed: 0 };
+    const p = { ...EMPTY_PROGRESS, campaign: { badges: [], levels: { 'bac-02': lv, 'bac-03': lv } } };
+    expect(earnedBadges(p)).toContain('badge-baccarat');
+  });
+});
+
+describe('scripted lesson deals are deterministic', () => {
+  it('the same seed deals the same cards every time', () => {
+    const seed = getLevel('bac-01')!.setup.seed!;
+    const a = scriptedBaccaratRounds(seed, 3).map((r) => [...r.player, ...r.banker].map(cardCode).join(' '));
+    const b = scriptedBaccaratRounds(seed, 3).map((r) => [...r.player, ...r.banker].map(cardCode).join(' '));
+    expect(a).toEqual(b);
+    expect(scriptedBaccaratRounds(seed + 1, 3).map((r) => r.player.map(cardCode).join())).not.toEqual(scriptedBaccaratRounds(seed, 3).map((r) => r.player.map(cardCode).join()));
+  });
+});
+
+describe('drills', () => {
+  it('spaced repetition raises weights on misses and decays on hits', () => {
+    expect(nextWeight(undefined, false)).toBe(3);
+    expect(nextWeight(3, false)).toBe(7);
+    expect(nextWeight(7, false)).toBe(8);
+    expect(nextWeight(8, true)).toBeCloseTo(4.8);
+    expect(nextWeight(1, true)).toBe(1);
+  });
+  it('picks heavy spots more often', () => {
+    const rng = mulberry32(3);
+    let heavy = 0;
+    for (let i = 0; i < 10_000; i++) if (pickWeighted(['a', 'b', 'c'], { a: 8 }, rng) === 'a') heavy++;
+    expect(heavy / 10_000).toBeGreaterThan(0.7);
+  });
+  it('records answers into daily history and weak spots', () => {
+    let p = recordAnswer(EMPTY_PROGRESS, 'x', 'B:4:7', false, 1000);
+    p = recordAnswer(p, 'x', 'B:4:7', true, 2000);
+    expect(p.drills.x.history).toHaveLength(1);
+    expect(p.drills.x.history[0]).toMatchObject({ correct: 1, total: 2 });
+    expect(p.drills.x.misses['B:4:7']).toBe(1);
+    expect(weakSpots(p.drills.x)).toEqual(['B:4:7']);
+  });
+  it('every enumerable pool spot is answerable with its own best option', () => {
+    const rng = mulberry32(5);
+    for (const pool of Object.values(DRILL_POOLS)) {
+      const ids = pool.ids?.() ?? [];
+      for (const id of ids) {
+        const spot = pool.fromId!(id, rng);
+        expect(spot.id).toBe(id);
+        if (spot.options) {
+          expect(spot.options.map((o) => o.key)).toContain(spot.best);
+          expect(new Set(spot.options.map((o) => o.key)).size).toBe(spot.options.length);
+          expect(new Set(spot.options.map((o) => o.label)).size).toBe(spot.options.length);
+        }
+        expect(gradeSpot(spot, spot.best).correct).toBe(true);
+      }
+      for (let i = 0; i < 20 && pool.generate; i++) {
+        const s = pool.generate(rng);
+        expect(gradeSpot(s, s.best).correct).toBe(true);
+      }
+    }
+    expect(basicsEVPool.ids!().length).toBeGreaterThan(5);
+    expect(basicsEdgePool.ids!().length).toBeGreaterThan(5);
+  });
+});
+
+describe('baccarat bet grading', () => {
+  it('Banker is best, Player is a close call, Tie and side bets are mistakes', () => {
+    const z = { player: 0, banker: 0, tie: 0, playerPair: 0, bankerPair: 0 };
+    expect(gradeBaccaratBets({ ...z, banker: 10 }, 10).logs[0]).toMatchObject({ correct: true, evLoss: 0 });
+    expect(gradeBaccaratBets({ ...z, player: 10 }, 10).logs[0].correct).toBe(true);
+    const tie = gradeBaccaratBets({ ...z, tie: 20 }, 10).logs[0];
+    expect(tie.correct).toBe(false);
+    expect(tie.evLoss).toBeCloseTo(2 * 0.133017, 3);
+    const side = gradeBaccaratBets({ ...z, banker: 10, playerPair: 10 }, 10);
+    expect(side.logs).toHaveLength(2);
+    expect(side.logs[1]).toMatchObject({ spot: 'side-bet', correct: false });
+  });
+});
+
+describe("lesson claims are backed by simulation", () => {
+  it('a run of 6+ of one color happens in most 200-spin sessions', () => {
+    const runs = longestRuns({ sessions: 5000, spins: 200, seed: 11 });
+    expect(runs.filter((r) => r >= 6).length / runs.length).toBeGreaterThan(0.8);
+  });
+});

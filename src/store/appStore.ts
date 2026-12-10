@@ -162,7 +162,11 @@ export function sanitizePersisted(raw: unknown): PersistedState {
   return { ageGate, settings, progress: sanitizeProgress(r.progress) };
 }
 
-const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+// Function declarations (hoisted): zustand hydrates synchronously during create() above,
+// so a `const` helper here would still be in its temporal dead zone and hydration would fail.
+function num(v: unknown, d = 0): number {
+  return typeof v === 'number' && Number.isFinite(v) ? v : d;
+}
 
 function numRecord(v: unknown): Record<string, number> {
   const out: Record<string, number> = {};

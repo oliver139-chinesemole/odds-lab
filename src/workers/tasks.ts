@@ -5,7 +5,10 @@
  */
 import { simulate, type Outcome, type SimResult } from '../core/simulate';
 import type { Rng } from '../core/rng';
+import { simulateBankroll } from '../features/bankroll-sim/simulateBankroll';
+import { longestRuns, streakNext } from '../features/lessons/demoTasks';
 import { trialFactories } from './trials';
+import { baccaratStreakStats } from '../games/baccarat/streaks';
 
 export type ProgressFn = (done: number, total: number) => void;
 
@@ -24,6 +27,10 @@ function runSim(params: SimTaskParams, onProgress: ProgressFn): SimResult {
 
 export const tasks = {
   sim: runSim,
+  bankroll: simulateBankroll,
+  streakNext,
+  longestRuns,
+  baccaratStreakStats,
 } satisfies Record<string, (params: never, onProgress: ProgressFn) => unknown>;
 
 export type TaskId = keyof typeof tasks;

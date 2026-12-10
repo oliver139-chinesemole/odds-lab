@@ -1,0 +1,20 @@
+/** Every lesson set on the site, for the progress dashboard. Later phases append to this list. */
+import { BASICS_LESSONS } from '../../content/basics';
+import { BACCARAT_LEARN, BACCARAT_STRATEGY } from '../../games/baccarat/content';
+import type { LessonDef } from './types';
+
+export interface LessonSet {
+  id: string;
+  title: string;
+  href: string;
+  lessons: LessonDef[];
+}
+
+export const LESSON_SETS: LessonSet[] = [
+  { id: 'basics', title: 'Probability Basics', href: '/basics', lessons: BASICS_LESSONS },
+  { id: 'baccarat', title: 'Baccarat', href: '/baccarat', lessons: [...BACCARAT_LEARN, ...BACCARAT_STRATEGY] },
+];
+
+export function registerLessonSet(set: LessonSet): void {
+  if (!LESSON_SETS.some((s) => s.id === set.id)) LESSON_SETS.push(set);
+}

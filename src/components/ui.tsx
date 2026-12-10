@@ -190,3 +190,11 @@ export function Toggle({ label, checked, onChange, description }: { label: strin
     </div>
   );
 }
+
+export function Loading() {
+  return (
+    <div role="status" className="py-10 text-center text-muted">
+      Loading…
+    </div>
+  );
+}

@@ -3,14 +3,7 @@ import { Link, NavLink, Navigate, useParams } from 'react-router-dom';
 import { GAME_TABS, GAMES, TAB_LABELS, type GameId, type GameTab } from '../config';
 import { formatPercent } from '../core/format';
 import { GAME_MODULES } from '../games/modules';
-
-export function Loading() {
-  return (
-    <div role="status" className="py-10 text-center text-muted">
-      Loading…
-    </div>
-  );
-}
+import { Loading } from '../components/ui';
 
 export default function GameHub({ game }: { game: GameId }) {
   const { tab } = useParams();
@@ -43,7 +36,7 @@ export default function GameHub({ game }: { game: GameId }) {
             to={t === 'learn' ? `/${game}` : `/${game}/${t}`}
             end
             className={({ isActive }) =>
-              `-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 font-semibold ${
+              `-mb-px whitespace-nowrap border-b-2 px-2.5 py-2.5 text-[15px] font-semibold sm:px-4 sm:text-base ${
                 isActive || (t === active && !tab && t === 'learn') ? 'border-best text-best' : 'border-transparent text-muted hover:text-ink'
               }`
             }

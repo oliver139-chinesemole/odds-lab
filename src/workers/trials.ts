@@ -4,6 +4,7 @@
  */
 import type { Outcome } from '../core/simulate';
 import { randInt, type Rng } from '../core/rng';
+import { baccaratTrialFactory } from '../games/baccarat/probability';
 
 export const trialFactories = {
   /** Fair coin: key "H" or "T". */
@@ -11,6 +12,9 @@ export const trialFactories = {
 
   /** Sum of two dice: key "2".."12". */
   diceSum: () => (rng: Rng): Outcome => ({ key: String(randInt(rng, 6) + randInt(rng, 6) + 2) }),
+
+  /** One baccarat round from a continuously dealt shoe. */
+  baccarat: (p?: { decks?: number; bet?: 'player' | 'banker' | 'tie' }) => baccaratTrialFactory(p),
 };
 
 export type TrialId = keyof typeof trialFactories;
