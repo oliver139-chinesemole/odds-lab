@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cardFromIndex, cardName } from '../../../core/cards';
 import { formatPercent, formatSigned } from '../../../core/format';
-import { deriveSeed, mulberry32, type Rng } from '../../../core/rng';
+import { deriveSeed, formatSeed, mulberry32, type Rng } from '../../../core/rng';
 import { Hand, PlayingCard } from '../../../components/PlayingCard';
 import { StatCard } from '../../../components/ui';
 import type { TableEvent } from '../../../features/campaign/types';
@@ -407,6 +407,11 @@ export function PokerTable({
             )}
           </div>
           <div className="num text-lg font-bold">Pot {pot}</div>
+          {hand && (
+            <span className="num text-xs opacity-70">
+              Hand #{formatSeed(deriveSeed(seed, Math.max(0, n - (phase === 'playing' ? 0 : 1))))}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-end justify-between gap-3">

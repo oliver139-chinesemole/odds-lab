@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fracToNumber } from '../../../core/combinatorics';
 import { formatChips, formatPercent, formatSigned } from '../../../core/format';
-import { mulberry32 } from '../../../core/rng';
+import { formatSeed, mulberry32 } from '../../../core/rng';
 import { ChipSelector } from '../../../components/Chip';
 import { StatCard } from '../../../components/ui';
 import type { TableEvent } from '../../../features/campaign/types';
@@ -404,6 +404,7 @@ export function CrapsTable({
               </span>
             </p>
           )}
+          <span className="num text-xs opacity-70">Session #{formatSeed(seed)}</span>
           <ol className="ml-auto flex flex-wrap gap-1 text-xs" aria-label="Recent rolls">
             {history.map((h, i) => (
               <li key={i} className="num rounded bg-black/25 px-1.5 py-0.5">

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fracToNumber } from '../../../core/combinatorics';
 import { formatChips, formatPercent, formatSigned } from '../../../core/format';
-import { mulberry32 } from '../../../core/rng';
+import { formatSeed, mulberry32 } from '../../../core/rng';
 import { ChipSelector } from '../../../components/Chip';
 import { StatCard } from '../../../components/ui';
 import type { TableEvent } from '../../../features/campaign/types';
@@ -342,6 +342,7 @@ export function RouletteTable({
               'Place bets, then spin.'
             )}
           </div>
+          <span className="num text-xs opacity-70">Session #{formatSeed(seed)}</span>
           <ol
             className="ml-auto flex flex-wrap gap-1"
             aria-label="Last results (they don't predict the next spin)"
