@@ -265,6 +265,11 @@ export function LevelRunner({ level, practiceOnly, nextHref }: { level: LevelDef
         <Link to={`/campaign/${level.world}`} className="btn-ghost">
           World map
         </Link>
+        {level.setup.game === 'casino-night' && g.stars > 0 && (
+          <Link to="/certificate" className="btn-primary">
+            🎓 View your certificate
+          </Link>
+        )}
       </div>
     </div>
   );

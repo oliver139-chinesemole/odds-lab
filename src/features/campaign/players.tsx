@@ -33,6 +33,9 @@ export const BOSS_PLAYERS: Partial<Record<CampaignGame, ComponentType<BossPlayer
   baccarat: lazy(() => import('../../games/baccarat/components/BaccaratBoss')),
   blackjack: lazy(() => import('../../games/blackjack/components/BlackjackBoss')),
   poker: lazy(() => import('../../games/poker/components/PokerBoss')),
+  roulette: lazy(() => import('../../games/roulette/components/RouletteBoss')),
+  craps: lazy(() => import('../../games/craps/components/CrapsBoss')),
+  'casino-night': lazy(() => import('./CasinoNight')),
 };
 
 export const DEAL_RENDERERS: Partial<Record<CampaignGame, ComponentType<DealRendererProps>>> = {

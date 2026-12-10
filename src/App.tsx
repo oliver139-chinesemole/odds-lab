@@ -10,13 +10,14 @@ const About = lazy(() => import('./pages/About'));
 const ResponsibleGambling = lazy(() => import('./pages/ResponsibleGambling'));
 const Glossary = lazy(() => import('./pages/Glossary'));
 const NotFound = lazy(() => import('./pages/NotFound'));
-const Placeholder = lazy(() => import('./pages/Placeholder'));
 const Basics = lazy(() => import('./pages/Basics'));
 const Bankroll = lazy(() => import('./pages/Bankroll'));
 const Progress = lazy(() => import('./pages/Progress'));
 const Campaign = lazy(() => import('./pages/Campaign'));
 const CampaignWorld = lazy(() => import('./pages/CampaignWorld'));
 const CampaignLevel = lazy(() => import('./pages/CampaignLevel'));
+const Explorer = lazy(() => import('./pages/Explorer'));
+const Certificate = lazy(() => import('./pages/Certificate'));
 
 const s = (el: ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
 
@@ -33,7 +34,8 @@ export const routes = [
         { path: `/${g.id}`, element: <GameHub game={g.id} key={g.id} /> },
         { path: `/${g.id}/:tab`, element: <GameHub game={g.id} key={g.id} /> },
       ]),
-      { path: '/explorer', element: s(<Placeholder title="Probability Explorer" />) },
+      { path: '/explorer', element: s(<Explorer />) },
+      { path: '/certificate', element: s(<Certificate />) },
       { path: '/bankroll', element: s(<Bankroll />) },
       { path: '/progress', element: s(<Progress />) },
       { path: '/glossary', element: s(<Glossary />) },

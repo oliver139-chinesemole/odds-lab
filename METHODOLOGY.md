@@ -46,6 +46,22 @@ Lesson numbers are derived in each lesson's "Show the math" panel (e.g. P(two ac
 - **Bots** are rule-based: a preflop strength percentile from the grid, a "hands played" threshold, aggression and bluff frequencies, and postflop pot-odds decisions using a quick 150-sample equity estimate against random hands. They're meant to be believable, not strong.
 - **Grading poker decisions**: unopened preflop pots are graded against the seat's simplified opening range (accuracy only, no EV figure). Any decision facing a bet is graded by EV(call) = equity × (pot + call) − call, with equity against random hands (precomputed grid preflop, 1,500-sample Monte Carlo after the flop); mistake cost is |EV| in big blinds. Grading against random hands is a stated simplification. Campaign tables rebuy the player after busting so stars never depend on luck.
 
+## Roulette (`src/games/roulette`)
+
+- Every bet's probability is exact: numbers covered ÷ pockets (37 or 38). EV per unit = (payout + 1) · k/N − 1. All European bets are −1/37 (2.70%); all American bets −2/38 (5.26%) except the five-number bet, −3/38 (7.89%). These are unit tests (§11).
+- **Betting-system debunker:** 10,000 seeded sessions of even-money bets on red with flat, Martingale, Fibonacci or D'Alembert sizing, capped by the table maximum and the bankroll. It reports the share of sessions ahead, how many ran out of money, the worst session, and the realized loss per unit wagered, which stays near the house edge (unit-tested).
+- **Graded decisions at the table:** the five-number bet (its extra 2.63% edge) and, in the campaign boss, staying within the stated bet-size plan.
+
+## Craps (`src/games/craps`)
+
+- Dice sums are counted from the 36 outcomes. Every house edge is an exact fraction: P(point p before a 7) = ways(p)/(ways(p) + 6); pass line 244/495 to win, edge 7/495 ≈ 1.414%; don't pass (bar 12) edge 3/220 ≈ 1.364%; odds bets 0% (true odds); place 6/8 1/66, place 5/9 4%, place 4/10 1/15; field (2:1 on 2 and 12) 1/18; big 6/8 1/11; hard 6/8 1/11; hard 4/10 1/9; yo and any craps 1/9; any seven 1/6. A 500,000-round pass-line simulation is checked against its CI.
+- **Graded decisions:** pass, don't pass, odds and place 6/8 count as sound bets; any other bet's EV loss = (its edge − the pass-line edge) × amount in table-minimum units.
+- **Bankroll simulator:** craps pass-line bets are modeled as win/lose with the exact pass-line EV (a simplification of the push-free line bet).
+
+## Casino Night and the certificate
+
+The final level offers six tables. Each table's edge with best play is computed (the two blackjack tables from the strategy model, baccarat by enumeration, roulette and craps exactly). Choosing a table within 1.2 points of the best available edge counts as a good choice; otherwise the EV loss is the edge difference × 10 rounds. All decisions at the tables are graded as in the individual games; the loss limit carries across sessions. The certificate shows stats read from local progress only.
+
 ## Grading decisions
 
 - **Baccarat bets** are graded against Banker. EV loss per bet = (EV_Banker − EV_choice) × bet / table minimum. Player is within 0.25% per unit of Banker and counts as a sound choice; Tie and side bets count as mistakes. A side bet's EV loss is its full negative EV (not making it is EV 0).

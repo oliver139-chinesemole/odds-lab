@@ -155,3 +155,20 @@ body {
   overflow-y: hidden;
   padding: 0.25rem 0;
 }
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .certificate {
+    border-color: #a16207 !important;
+    background: #fff !important;
+    color: #111 !important;
+    break-inside: avoid;
+  }
+}

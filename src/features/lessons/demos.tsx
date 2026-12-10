@@ -5,6 +5,8 @@ const basics = () => import('./demos/BasicsDemos');
 const baccarat = () => import('../../games/baccarat/components/BaccaratDemos');
 const blackjack = () => import('../../games/blackjack/components/BlackjackDemos');
 const poker = () => import('../../games/poker/components/PokerDemos');
+const roulette = () => import('../../games/roulette/components/RouletteDemos');
+const craps = () => import('../../games/craps/components/CrapsDemos');
 
 const pick = <M,>(loader: () => Promise<M>, name: keyof M) =>
   lazy(async () => ({ default: (await loader())[name] as unknown as ComponentType }));
@@ -35,4 +37,8 @@ export const DEMOS: Record<string, LazyExoticComponent<ComponentType>> = {
   'poker-guided-hand': pick(poker, 'GuidedHandDemo'),
   'poker-potodds': pick(poker, 'PotOddsDemo'),
   'poker-ranges': pick(poker, 'RangesDemo'),
+  'roulette-bets': pick(roulette, 'BetsTableDemo'),
+  'roulette-systems': pick(roulette, 'SystemsDemo'),
+  'craps-bets': pick(craps, 'BetsDemo'),
+  'craps-round': pick(craps, 'RoundDemo'),
 };

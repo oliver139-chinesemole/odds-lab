@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AceAvatar, CoachBubble } from '../features/campaign/Coach';
+import { CoachBubble } from '../features/campaign/Coach';
 import { badgeById, nextLevel, worldStars, WORLDS } from '../features/campaign/levels';
 import { useApp } from '../store/appStore';
 
@@ -53,10 +53,6 @@ export default function Campaign() {
             </li>
           );
         })}
-        <li className="card flex flex-col items-center justify-center gap-2 text-center text-muted">
-          <AceAvatar mood="thinking" />
-          More worlds (Blackjack, Hold'em, Roulette, Craps, Casino Night) are on the way.
-        </li>
       </ol>
 
       {badges.length > 0 && (

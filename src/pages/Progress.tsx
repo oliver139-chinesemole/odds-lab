@@ -202,10 +202,8 @@ export default function Progress() {
                     <dd>{p.decisions ? `${Math.round((p.correct / p.decisions) * 100)}%` : '—'}</dd>
                     <dt className="text-muted">Mistake cost</dt>
                     <dd>{p.mistakeCost.toFixed(2)} units</dd>
-                    <dt className="text-muted">Result vs expected</dt>
-                    <dd>
-                      {p.net.toFixed(0)} vs {p.expected.toFixed(1)}
-                    </dd>
+                    <dt className="text-muted">{g.houseBanked ? 'Result vs expected' : 'Result'}</dt>
+                    <dd>{g.houseBanked ? `${p.net.toFixed(0)} vs ${p.expected.toFixed(1)}` : p.net.toFixed(0)}</dd>
                   </dl>
                 ) : (
                   <p className="mt-1 text-muted">No hands played yet.</p>

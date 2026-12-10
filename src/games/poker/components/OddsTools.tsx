@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { cardFromIndex, cardName } from '../../../core/cards';
 import { formatInt, formatPercent } from '../../../core/format';
 import { randomSeed } from '../../../core/rng';
@@ -56,9 +56,10 @@ export function StartingHandsGrid() {
   );
 }
 
-export function OutsCalculator() {
-  const [hero, setHero] = useState<number[]>([48, 44]); // A♠ K♠
-  const [board, setBoard] = useState<number[]>([40, 20, 2]); // Q♠ 7♠ 2♦: a nut flush draw
+export function OutsCalculator({ initialHero, initialBoard, onState }: { initialHero?: number[]; initialBoard?: number[]; onState?: (s: { hero: number[]; board: number[] }) => void } = {}) {
+  const [hero, setHero] = useState<number[]>(initialHero ?? [48, 44]); // A♠ K♠
+  const [board, setBoard] = useState<number[]>(initialBoard ?? [40, 20, 2]); // Q♠ 7♠ 2♦: a nut flush draw
+  useEffect(() => onState?.({ hero, board }), [hero, board, onState]);
   const [target, setTarget] = useState<number | 'next'>('next');
   const ready = hero.length === 2 && (board.length === 3 || board.length === 4);
   const res = useMemo(() => (ready ? outsFor(hero, board, target === 'next' ? undefined : target) : null), [hero, board, target, ready]);
@@ -113,12 +114,21 @@ export function OutsCalculator() {
   );
 }
 
-export function EquityCalculator() {
-  const [hero, setHero] = useState<number[]>([48, 49]); // A♠ A♥
-  const [mode, setMode] = useState<'hand' | 'range' | 'random'>('hand');
-  const [villain, setVillain] = useState<number[]>([44, 45]); // K♠ K♥
-  const [rangeText, setRangeText] = useState('QQ+, AKs, AKo');
-  const [board, setBoard] = useState<number[]>([]);
+export interface EquityState {
+  hero: number[];
+  mode: 'hand' | 'range' | 'random';
+  villain: number[];
+  range: string;
+  board: number[];
+}
+
+export function EquityCalculator({ initial, onState }: { initial?: Partial<EquityState>; onState?: (s: EquityState) => void } = {}) {
+  const [hero, setHero] = useState<number[]>(initial?.hero ?? [48, 49]); // A♠ A♥
+  const [mode, setMode] = useState<'hand' | 'range' | 'random'>(initial?.mode ?? 'hand');
+  const [villain, setVillain] = useState<number[]>(initial?.villain ?? [44, 45]); // K♠ K♥
+  const [rangeText, setRangeText] = useState(initial?.range ?? 'QQ+, AKs, AKo');
+  const [board, setBoard] = useState<number[]>(initial?.board ?? []);
+  useEffect(() => onState?.({ hero, mode, villain, range: rangeText, board }), [hero, mode, villain, rangeText, board, onState]);
   const task = useTask('pokerEquity');
   let rangeErr: string | null = null;
   let labels: string[] = [];

@@ -103,11 +103,14 @@ describe('level data is complete and self-consistent', () => {
     expect(l.coach.intro.length).toBeGreaterThan(0);
     expect(l.coach.outro.length).toBeGreaterThan(0);
   });
-  it('every world has a boss gated on world stars', () => {
+  it('every world has a boss gated on world stars (Casino Night: on every other boss)', () => {
     for (const w of WORLDS) {
       const boss = w.levels.find((l) => l.type === 'boss');
       expect(boss, w.id).toBeTruthy();
-      expect(boss!.unlock.minWorldStars).toBeGreaterThan(0);
+      if (w.id === 'casino-night') {
+        const otherBosses = WORLDS.filter((x) => x.id !== 'casino-night' && x.id !== 'basics').map((x) => x.levels.find((l) => l.type === 'boss')!.id);
+        expect([...boss!.unlock.requires].sort()).toEqual(otherBosses.sort());
+      } else expect(boss!.unlock.minWorldStars).toBeGreaterThan(0);
     }
   });
   it('scenario EV losses in level data match the baccarat engine', () => {

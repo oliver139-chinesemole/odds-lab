@@ -6,6 +6,9 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import type { GameId, GameTab } from '../config';
 import { enumerateBaccarat } from './baccarat/probability';
 import { loadStrategy } from './blackjack/strategyClient';
+import { passEV } from './craps/engine';
+import { betEV } from './roulette/engine';
+import { fracToNumber } from '../core/combinatorics';
 import { useApp } from '../store/appStore';
 
 export type TabComponent = LazyExoticComponent<ComponentType>;
@@ -31,6 +34,8 @@ function tabsFrom<M extends Record<string, unknown>>(loader: () => Promise<M>, n
 const baccarat = () => import('./baccarat/tabs');
 const blackjack = () => import('./blackjack/tabs');
 const poker = () => import('./poker/tabs');
+const roulette = () => import('./roulette/tabs');
+const craps = () => import('./craps/tabs');
 
 export const GAME_MODULES: Record<GameId, GameModule> = {
   blackjack: {
@@ -42,6 +47,12 @@ export const GAME_MODULES: Record<GameId, GameModule> = {
     tabs: tabsFrom(baccarat, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
     houseEdge: () => ({ value: enumerateBaccarat(8).houseEdge.banker, label: 'on Banker (best bet)' }),
   },
-  roulette: { tabs: {} },
-  craps: { tabs: {} },
+  roulette: {
+    tabs: tabsFrom(roulette, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
+    houseEdge: () => ({ value: -fracToNumber(betEV('red', 'european')), label: 'European wheel (American: 5.26%)' }),
+  },
+  craps: {
+    tabs: tabsFrom(craps, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
+    houseEdge: () => ({ value: -fracToNumber(passEV()), label: 'on the pass line (odds bet: 0%)' }),
+  },
 };

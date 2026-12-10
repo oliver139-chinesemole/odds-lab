@@ -14,6 +14,7 @@ import { BlackjackSim, blackjackTrialFactory, countEdge } from '../games/blackja
 import { mulberry32 } from '../core/rng';
 import type { RuleConfig } from '../games/blackjack/rules';
 import { equity as pokerEquity } from '../games/poker/equity';
+import { simulateSystem } from '../games/roulette/systems';
 
 export type ProgressFn = (done: number, total: number) => void;
 
@@ -59,6 +60,7 @@ export const tasks = {
   bjCount: countEdge,
   bjDistribution,
   pokerEquity,
+  rouletteSystems: simulateSystem,
 } satisfies Record<string, (params: never, onProgress: ProgressFn) => unknown>;
 
 export type TaskId = keyof typeof tasks;

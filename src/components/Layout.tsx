@@ -50,7 +50,7 @@ export function Layout() {
       <a href="#main" className="sr-only-focusable fixed left-2 top-2 z-50 rounded bg-accent px-3 py-2 font-semibold text-bg">
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur print:hidden">
         <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
           <Link to="/" className="mr-2 flex items-center gap-2 text-lg font-extrabold tracking-tight">
             <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-felt font-serif text-best">
