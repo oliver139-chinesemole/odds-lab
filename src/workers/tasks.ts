@@ -13,6 +13,7 @@ import { buildStrategy } from '../games/blackjack/strategy';
 import { BlackjackSim, blackjackTrialFactory, countEdge } from '../games/blackjack/simulate';
 import { mulberry32 } from '../core/rng';
 import type { RuleConfig } from '../games/blackjack/rules';
+import { equity as pokerEquity } from '../games/poker/equity';
 
 export type ProgressFn = (done: number, total: number) => void;
 
@@ -57,6 +58,7 @@ export const tasks = {
   bjEdge,
   bjCount: countEdge,
   bjDistribution,
+  pokerEquity,
 } satisfies Record<string, (params: never, onProgress: ProgressFn) => unknown>;
 
 export type TaskId = keyof typeof tasks;

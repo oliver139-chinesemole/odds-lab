@@ -30,13 +30,14 @@ function tabsFrom<M extends Record<string, unknown>>(loader: () => Promise<M>, n
 
 const baccarat = () => import('./baccarat/tabs');
 const blackjack = () => import('./blackjack/tabs');
+const poker = () => import('./poker/tabs');
 
 export const GAME_MODULES: Record<GameId, GameModule> = {
   blackjack: {
     tabs: tabsFrom(blackjack, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
     houseEdge: async () => ({ value: -(await loadStrategy(useApp.getState().settings.bjRules)).overallEV, label: 'with basic strategy, your rules' }),
   },
-  poker: { tabs: {} },
+  poker: { tabs: tabsFrom(poker, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }) },
   baccarat: {
     tabs: tabsFrom(baccarat, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
     houseEdge: () => ({ value: enumerateBaccarat(8).houseEdge.banker, label: 'on Banker (best bet)' }),

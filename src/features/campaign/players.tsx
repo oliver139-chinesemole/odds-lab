@@ -32,6 +32,7 @@ export interface DealRendererProps {
 export const BOSS_PLAYERS: Partial<Record<CampaignGame, ComponentType<BossPlayerProps>>> = {
   baccarat: lazy(() => import('../../games/baccarat/components/BaccaratBoss')),
   blackjack: lazy(() => import('../../games/blackjack/components/BlackjackBoss')),
+  poker: lazy(() => import('../../games/poker/components/PokerBoss')),
 };
 
 export const DEAL_RENDERERS: Partial<Record<CampaignGame, ComponentType<DealRendererProps>>> = {

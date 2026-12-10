@@ -214,11 +214,11 @@ describe('drills', () => {
           expect(new Set(spot.options.map((o) => o.key)).size).toBe(spot.options.length);
           expect(new Set(spot.options.map((o) => o.label)).size).toBe(spot.options.length);
         }
-        expect(gradeSpot(spot, spot.best).correct).toBe(true);
+        expect(gradeSpot(spot, spot.best, spot.numeric?.answer).correct).toBe(true);
       }
       for (let i = 0; i < 20 && pool.generate; i++) {
         const s = pool.generate(rng);
-        expect(gradeSpot(s, s.best).correct).toBe(true);
+        expect(gradeSpot(s, s.best, s.numeric?.answer).correct).toBe(true);
       }
     }
     expect(basicsEVPool.ids!().length).toBeGreaterThan(5);
