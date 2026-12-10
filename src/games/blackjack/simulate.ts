@@ -42,7 +42,10 @@ export class BlackjackSim {
   private table: StrategyTable;
   /** Hi-Lo running count since the last shuffle. */
   running = 0;
-  constructor(private rules: RuleConfig, table?: StrategyTable) {
+  constructor(
+    private rules: RuleConfig,
+    table?: StrategyTable,
+  ) {
     this.table = table ?? buildStrategy(rules);
     const n = 52 * rules.decks;
     this.shoe = new Int8Array(n);
@@ -81,12 +84,14 @@ export class BlackjackSim {
     const t = tot(h.v);
     if (t >= 21) return ['stand'];
     const pairAgain = h.v.length === 2 && h.v[0] === h.v[1];
-    const canSplit = pairAgain && splitHands < r.maxSplitHands && (h.v[0] !== 1 || !h.fromSplit || r.resplitAces);
+    const canSplit =
+      pairAgain && splitHands < r.maxSplitHands && (h.v[0] !== 1 || !h.fromSplit || r.resplitAces);
     if (h.splitAces && !r.hitSplitAces) return canSplit ? ['stand', 'split'] : ['stand'];
     const out: ActionKey[] = ['hit', 'stand'];
     if (h.v.length === 2 && (!h.fromSplit || r.doubleAfterSplit)) {
       const soft = isSoft(h.v);
-      const ok = r.doubleOn === 'any' || (!soft && (r.doubleOn === '9-11' ? t >= 9 && t <= 11 : t >= 10 && t <= 11));
+      const ok =
+        r.doubleOn === 'any' || (!soft && (r.doubleOn === '9-11' ? t >= 9 && t <= 11 : t >= 10 && t <= 11));
       if (ok) out.push('double');
     }
     if (canSplit) out.push('split');
@@ -107,7 +112,9 @@ export class BlackjackSim {
     if (dealerBJ && (r.dealerPeeks || playerBJ)) return playerBJ ? 0 : -1;
     if (playerBJ) return r.blackjackPays;
 
-    const hands: SimHand[] = [{ v: [p1, p2], bet: 1, fromSplit: false, splitAces: false, done: false, surrendered: false }];
+    const hands: SimHand[] = [
+      { v: [p1, p2], bet: 1, fromSplit: false, splitAces: false, done: false, surrendered: false },
+    ];
     for (let i = 0; i < hands.length; i++) {
       const h = hands[i];
       while (!h.done) {
@@ -135,7 +142,14 @@ export class BlackjackSim {
           h.v = [h.v[0], this.draw()];
           h.fromSplit = true;
           h.splitAces = aces;
-          hands.push({ v: [card, this.draw()], bet: h.bet, fromSplit: true, splitAces: aces, done: false, surrendered: false });
+          hands.push({
+            v: [card, this.draw()],
+            bet: h.bet,
+            fromSplit: true,
+            splitAces: aces,
+            done: false,
+            surrendered: false,
+          });
         }
       }
     }
@@ -180,7 +194,11 @@ export interface CountEdgeResult {
 }
 
 /** Basic strategy with a Hi-Lo count tracked: average result per true-count bucket. */
-export function countEdge({ rules, hands, seed }: { rules: RuleConfig; hands: number; seed: number }, onProgress?: (d: number, t: number) => void, rngFactory?: (s: number) => Rng): CountEdgeResult {
+export function countEdge(
+  { rules, hands, seed }: { rules: RuleConfig; hands: number; seed: number },
+  onProgress?: (d: number, t: number) => void,
+  rngFactory?: (s: number) => Rng,
+): CountEdgeResult {
   const sim = new BlackjackSim(rules);
   const rng = rngFactory ? rngFactory(seed) : mulberry32(seed);
   const map = new Map<number, { tc: number; n: number; sum: number; sumSq: number }>();

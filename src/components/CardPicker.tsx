@@ -6,7 +6,7 @@ const SUIT_CLS = {
   S: 'text-ink',
   H: 'text-[#b91c1c] dark:text-[#f87171]',
   D: 'text-[#1d4ed8] dark:text-[#93b4ff]',
-  C: 'text-[#15803d] dark:text-[#4ade80]',
+  C: 'text-[#166534] dark:text-[#4ade80]',
 } as const;
 
 /**
@@ -35,11 +35,16 @@ export function CardPicker({
         {Array.from({ length: max }, (_, i) => {
           const c = value[i];
           return c === undefined ? (
-            <span key={i} className="flex h-[4.2rem] w-12 items-center justify-center rounded-md border-2 border-dashed border-border text-xs text-muted" aria-hidden="true">
+            <span
+              key={i}
+              className="flex h-[4.2rem] w-12 items-center justify-center rounded-md border-2 border-dashed border-border text-xs text-muted"
+              aria-hidden="true"
+            >
               {i + 1}
             </span>
           ) : (
-            <button key={i} type="button" onClick={() => onChange(value.filter((x) => x !== c))} aria-label={`Remove ${cardName(cardFromIndex(c))}`}>
+            <button key={i} type="button" onClick={() => onChange(value.filter((x) => x !== c))}>
+              <span className="sr-only">Remove </span>
               <PlayingCard card={cardFromIndex(c)} size="sm" />
             </button>
           );
@@ -64,13 +69,13 @@ export function CardPicker({
                 <button
                   key={c}
                   type="button"
-                  aria-label={cardName(card)}
                   aria-pressed={chosen}
                   disabled={(off.has(c) && !chosen) || (!chosen && value.length >= max)}
                   onClick={() => onChange(chosen ? value.filter((x) => x !== c) : [...value, c])}
                   className={`num h-8 w-8 rounded text-xs font-bold disabled:opacity-25 ${chosen ? 'bg-accent text-bg' : `bg-surface2 ${SUIT_CLS[s]} hover:ring-1 hover:ring-best`}`}
                 >
-                  {cardShort(card)}
+                  <span aria-hidden="true">{cardShort(card)}</span>
+                  <span className="sr-only">{cardName(card)}</span>
                 </button>
               );
             })}

@@ -23,7 +23,10 @@ export interface GameModule {
   houseEdge?: () => HouseEdge | Promise<HouseEdge>;
 }
 
-function tabsFrom<M extends Record<string, unknown>>(loader: () => Promise<M>, names: Partial<Record<GameTab, keyof M>>) {
+function tabsFrom<M extends Record<string, unknown>>(
+  loader: () => Promise<M>,
+  names: Partial<Record<GameTab, keyof M>>,
+) {
   const out: Partial<Record<GameTab, TabComponent>> = {};
   for (const [tab, name] of Object.entries(names) as [GameTab, keyof M][]) {
     out[tab] = lazy(async () => ({ default: (await loader())[name] as ComponentType }));
@@ -39,20 +42,58 @@ const craps = () => import('./craps/tabs');
 
 export const GAME_MODULES: Record<GameId, GameModule> = {
   blackjack: {
-    tabs: tabsFrom(blackjack, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
-    houseEdge: async () => ({ value: -(await loadStrategy(useApp.getState().settings.bjRules)).overallEV, label: 'with basic strategy, your rules' }),
+    tabs: tabsFrom(blackjack, {
+      learn: 'LearnTab',
+      odds: 'OddsTab',
+      strategy: 'StrategyTab',
+      train: 'TrainTab',
+      play: 'PlayTab',
+    }),
+    houseEdge: async () => ({
+      value: -(await loadStrategy(useApp.getState().settings.bjRules)).overallEV,
+      label: 'with basic strategy, your rules',
+    }),
   },
-  poker: { tabs: tabsFrom(poker, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }) },
+  poker: {
+    tabs: tabsFrom(poker, {
+      learn: 'LearnTab',
+      odds: 'OddsTab',
+      strategy: 'StrategyTab',
+      train: 'TrainTab',
+      play: 'PlayTab',
+    }),
+  },
   baccarat: {
-    tabs: tabsFrom(baccarat, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
+    tabs: tabsFrom(baccarat, {
+      learn: 'LearnTab',
+      odds: 'OddsTab',
+      strategy: 'StrategyTab',
+      train: 'TrainTab',
+      play: 'PlayTab',
+    }),
     houseEdge: () => ({ value: enumerateBaccarat(8).houseEdge.banker, label: 'on Banker (best bet)' }),
   },
   roulette: {
-    tabs: tabsFrom(roulette, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
-    houseEdge: () => ({ value: -fracToNumber(betEV('red', 'european')), label: 'European wheel (American: 5.26%)' }),
+    tabs: tabsFrom(roulette, {
+      learn: 'LearnTab',
+      odds: 'OddsTab',
+      strategy: 'StrategyTab',
+      train: 'TrainTab',
+      play: 'PlayTab',
+    }),
+    houseEdge: () => ({
+      value: -fracToNumber(betEV('red', 'european')),
+      label: 'European wheel (American: 5.26%)',
+    }),
   },
   craps: {
-    tabs: tabsFrom(craps, { learn: 'LearnTab', odds: 'OddsTab', strategy: 'StrategyTab', train: 'TrainTab', play: 'PlayTab' }),
+    tabs: tabsFrom(craps, {
+      learn: 'LearnTab',
+      odds: 'OddsTab',
+      strategy: 'StrategyTab',
+      train: 'TrainTab',
+      play: 'PlayTab',
+    }),
     houseEdge: () => ({ value: -fracToNumber(passEV()), label: 'on the pass line (odds bet: 0%)' }),
   },
 };

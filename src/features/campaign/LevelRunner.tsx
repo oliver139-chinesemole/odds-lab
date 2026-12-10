@@ -18,7 +18,15 @@ import type { GradeResult, LevelDef, SessionLog } from './types';
 
 const HINTS_PER_LEVEL = 3;
 
-export function StarRow({ stars, size = 'text-2xl', label }: { stars: number; size?: string; label?: string }) {
+export function StarRow({
+  stars,
+  size = 'text-2xl',
+  label,
+}: {
+  stars: number;
+  size?: string;
+  label?: string;
+}) {
   return (
     <span className={`${size} tracking-wider`} role="img" aria-label={label ?? `${stars} of 3 stars`}>
       {[1, 2, 3].map((i) => (
@@ -31,7 +39,11 @@ export function StarRow({ stars, size = 'text-2xl', label }: { stars: number; si
 }
 
 export function StarRequirements({ level }: { level: LevelDef }) {
-  const text = level.starText ?? [describeObjective(level.objectives.complete), describeObjective(level.objectives.accuracy), describeObjective(level.objectives.bonus)];
+  const text = level.starText ?? [
+    describeObjective(level.objectives.complete),
+    describeObjective(level.objectives.accuracy),
+    describeObjective(level.objectives.bonus),
+  ];
   return (
     <ul className="space-y-1 text-sm">
       {text.map((t, i) => (
@@ -40,21 +52,36 @@ export function StarRequirements({ level }: { level: LevelDef }) {
           <span>{i === 0 ? t : i === 1 ? `★ plus: ${t}` : `★★ plus: ${t}`}</span>
         </li>
       ))}
-      <li className="text-xs text-muted">Stars are graded on decisions, never on chips won. Using a hint caps the run at ★★.</li>
+      <li className="text-xs text-muted">
+        Stars are graded on decisions, never on chips won. Using a hint caps the run at ★★.
+      </li>
     </ul>
   );
 }
 
 type Phase = 'intro' | 'budget' | 'play' | 'results';
 
-export function LevelRunner({ level, practiceOnly, nextHref }: { level: LevelDef; practiceOnly?: boolean; nextHref?: string }) {
+export function LevelRunner({
+  level,
+  practiceOnly,
+  nextHref,
+}: {
+  level: LevelDef;
+  practiceOnly?: boolean;
+  nextHref?: string;
+}) {
   const [phase, setPhase] = useState<Phase>('intro');
   const [attempt, setAttempt] = useState(0);
   const [seed, setSeed] = useState(() => level.setup.seed ?? randomSeed());
   const decisions = useRef<DecisionLog[]>([]);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [lossLimit, setLossLimit] = useState(level.setup.bankroll?.lossLimit ?? 0);
-  const [result, setResult] = useState<{ grade: GradeResult; log: SessionLog; newBest: boolean; newBadges: string[] } | null>(null);
+  const [result, setResult] = useState<{
+    grade: GradeResult;
+    log: SessionLog;
+    newBest: boolean;
+    newBadges: string[];
+  } | null>(null);
   const prev = useApp((s) => s.progress.campaign.levels[level.id]);
   const updateProgress = useApp((s) => s.updateProgress);
   const reduced = useReducedMotion();
@@ -100,15 +127,23 @@ export function LevelRunner({ level, practiceOnly, nextHref }: { level: LevelDef
             completions: (old?.completions ?? 0) + (grade.stars >= 1 ? 1 : 0),
             lastPlayed: Date.now(),
           };
-          const next = { ...p, campaign: { ...p.campaign, levels: { ...p.campaign.levels, [level.id]: entry } } };
+          const next = {
+            ...p,
+            campaign: { ...p.campaign, levels: { ...p.campaign.levels, [level.id]: entry } },
+          };
           const badges = earnedBadges(next);
           newBadges = badges.filter((b) => !p.campaign.badges.includes(b));
-          return { ...next, campaign: { ...next.campaign, badges: Array.from(new Set([...p.campaign.badges, ...badges])) } };
+          return {
+            ...next,
+            campaign: { ...next.campaign, badges: Array.from(new Set([...p.campaign.badges, ...badges])) },
+          };
         });
       }
       setResult({ grade, log, newBest, newBadges });
       setPhase('results');
-      announce(`Level finished. ${grade.stars} of 3 stars. Decision quality ${Math.round(grade.accuracy * 100)} percent.`);
+      announce(
+        `Level finished. ${grade.stars} of 3 stars. Decision quality ${Math.round(grade.accuracy * 100)} percent.`,
+      );
     },
     [level, hintsUsed, practiceOnly, updateProgress],
   );
@@ -122,7 +157,8 @@ export function LevelRunner({ level, practiceOnly, nextHref }: { level: LevelDef
           <StarRequirements level={level} />
           {prev && (
             <p className="text-sm text-muted">
-              Your best: <StarRow stars={prev.stars} size="text-base" /> · best accuracy {Math.round(prev.bestAccuracy * 100)}%
+              Your best: <StarRow stars={prev.stars} size="text-base" /> · best accuracy{' '}
+              {Math.round(prev.bestAccuracy * 100)}%
             </p>
           )}
         </div>
@@ -137,13 +173,28 @@ export function LevelRunner({ level, practiceOnly, nextHref }: { level: LevelDef
     const b = level.setup.bankroll;
     return (
       <div className="mx-auto max-w-xl space-y-5">
-        <CoachBubble lines={['Before you sit down: decide how much you can lose tonight, and promise to walk away when you hit it.', '★★★ requires keeping that promise.']} />
+        <CoachBubble
+          lines={[
+            'Before you sit down: decide how much you can lose tonight, and promise to walk away when you hit it.',
+            '★★★ requires keeping that promise.',
+          ]}
+        />
         <div className="card space-y-3">
           <p>
             Budget for this table: <strong className="num">{formatChips(b.start)}</strong> chips
           </p>
-          <NumberField label="My loss limit (chips)" value={lossLimit} min={Math.round(b.start * 0.1)} max={b.start} step={10} onChange={(v) => setLossLimit(Math.round(v))} />
-          <p className="text-xs text-muted">If you lose this much, you'll be asked whether to leave. Leaving keeps your ★★★ chance; it never costs you the level.</p>
+          <NumberField
+            label="My loss limit (chips)"
+            value={lossLimit}
+            min={Math.round(b.start * 0.1)}
+            max={b.start}
+            step={10}
+            onChange={(v) => setLossLimit(Math.round(v))}
+          />
+          <p className="text-xs text-muted">
+            If you lose this much, you'll be asked whether to leave. Leaving keeps your ★★★ chance; it never
+            costs you the level.
+          </p>
           <button type="button" className="btn-primary" onClick={() => setPhase('play')} autoFocus>
             Sit down at the table
           </button>
@@ -157,14 +208,21 @@ export function LevelRunner({ level, practiceOnly, nextHref }: { level: LevelDef
     return (
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-sm text-muted">{level.type === 'boss' ? 'Boss level' : level.type[0].toUpperCase() + level.type.slice(1)}</p>
+          <p className="text-sm text-muted">
+            {level.type === 'boss' ? 'Boss level' : level.type[0].toUpperCase() + level.type.slice(1)}
+          </p>
           <button type="button" className="btn-ghost text-sm" onClick={() => setPhase('intro')}>
             Quit level
           </button>
         </div>
         <Suspense fallback={<Loading />}>
           {level.setup.steps ? (
-            <StepsPlayer key={attempt} level={level} onDecision={onDecision} onFinish={(n) => finish({ roundsCompleted: n })} />
+            <StepsPlayer
+              key={attempt}
+              level={level}
+              onDecision={onDecision}
+              onFinish={(n) => finish({ roundsCompleted: n })}
+            />
           ) : pool ? (
             <DrillPlayer
               key={attempt}
@@ -210,27 +268,42 @@ export function LevelRunner({ level, practiceOnly, nextHref }: { level: LevelDef
         <div className={`mt-2 ${reduced ? '' : 'deal-in'}`}>
           <StarRow stars={g.stars} size="text-5xl" />
         </div>
-        {result!.newBest && !practiceOnly && <p className="mt-1 text-sm font-semibold text-accent">New best!</p>}
+        {result!.newBest && !practiceOnly && (
+          <p className="mt-1 text-sm font-semibold text-accent">New best!</p>
+        )}
         <p className="num mt-4 text-lg" data-testid="result-line">
           {chips && (
             <>
               Result: {chips.end - chips.start >= 0 ? '+' : '−'}
-              {formatChips(Math.abs(chips.end - chips.start))} chips <span className="text-muted">({Math.abs(luck) < 0.5 ? 'about as expected' : luck < 0 ? 'bad luck' : 'good luck'})</span> ·{' '}
+              {formatChips(Math.abs(chips.end - chips.start))} chips{' '}
+              <span className="text-muted">
+                ({Math.abs(luck) < 0.5 ? 'about as expected' : luck < 0 ? 'bad luck' : 'good luck'})
+              </span>{' '}
+              ·{' '}
             </>
           )}
           Decision quality: <strong>{Math.round(g.accuracy * 100)}%</strong>
         </p>
-        {chips && <p className="text-sm text-muted">Expected result for your bets: {chips.expected >= 0 ? '+' : '−'}{Math.abs(chips.expected).toFixed(1)} chips. The difference is luck; stars only count decisions.</p>}
-        {g.mistakeCost > 0 && <p className="text-sm text-muted">Mistake cost: {g.mistakeCost.toFixed(2)} units of EV.</p>}
+        {chips && (
+          <p className="text-sm text-muted">
+            Expected result for your bets: {chips.expected >= 0 ? '+' : '−'}
+            {Math.abs(chips.expected).toFixed(1)} chips. The difference is luck; stars only count decisions.
+          </p>
+        )}
+        {g.mistakeCost > 0 && (
+          <p className="text-sm text-muted">Mistake cost: {g.mistakeCost.toFixed(2)} units of EV.</p>
+        )}
       </div>
 
       <div className="card">
         <ul className="space-y-1 text-sm">
-          {([
-            ['complete', level.starText?.[0] ?? describeObjective(level.objectives.complete)],
-            ['accuracy', level.starText?.[1] ?? describeObjective(level.objectives.accuracy)],
-            ['bonus', level.starText?.[2] ?? describeObjective(level.objectives.bonus)],
-          ] as const).map(([k, text], i) => (
+          {(
+            [
+              ['complete', level.starText?.[0] ?? describeObjective(level.objectives.complete)],
+              ['accuracy', level.starText?.[1] ?? describeObjective(level.objectives.accuracy)],
+              ['bonus', level.starText?.[2] ?? describeObjective(level.objectives.bonus)],
+            ] as const
+          ).map(([k, text], i) => (
             <li key={k} className="flex gap-2">
               <span aria-hidden="true" className={g.checks[k] ? 'text-best' : 'text-mistake'}>
                 {g.checks[k] ? '✓' : '✗'}

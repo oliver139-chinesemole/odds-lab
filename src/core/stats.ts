@@ -79,6 +79,9 @@ export function percentileSorted(sorted: readonly number[], q: number): number {
   return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
 }
 
-export function intervalsOverlap(a: { low: number; high: number }, b: { low: number; high: number }): boolean {
+export function intervalsOverlap(
+  a: { low: number; high: number },
+  b: { low: number; high: number },
+): boolean {
   return a.low <= b.high && b.low <= a.high;
 }

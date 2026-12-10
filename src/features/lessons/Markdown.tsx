@@ -18,10 +18,13 @@ export function renderInline(text: string): ReactNode[] {
   const parts = text.replace(/\\\$/g, DOLLAR).split(INLINE);
   return parts.map((part, i) => {
     if (!part) return null;
-    if (part.startsWith('**') && part.endsWith('**')) return <strong key={i}>{renderInline(part.slice(2, -2))}</strong>;
-    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) return <em key={i}>{restore(part.slice(1, -1))}</em>;
+    if (part.startsWith('**') && part.endsWith('**'))
+      return <strong key={i}>{renderInline(part.slice(2, -2))}</strong>;
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2)
+      return <em key={i}>{restore(part.slice(1, -1))}</em>;
     if (part.startsWith('`') && part.endsWith('`')) return <code key={i}>{restore(part.slice(1, -1))}</code>;
-    if (part.startsWith('$') && part.endsWith('$') && part.length > 2) return <Tex key={i}>{part.slice(1, -1).split(DOLLAR).join('\\$')}</Tex>;
+    if (part.startsWith('$') && part.endsWith('$') && part.length > 2)
+      return <Tex key={i}>{part.slice(1, -1).split(DOLLAR).join('\\$')}</Tex>;
     if (part.startsWith('[[') && part.endsWith(']]')) {
       const [id, label] = part.slice(2, -2).split('|');
       return (

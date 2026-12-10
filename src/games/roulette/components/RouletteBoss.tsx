@@ -17,7 +17,14 @@ export default function RouletteBoss({ level, seed, bankroll, onDecision, onFini
       events={level.setup.events}
       overlay={level.setup.overlay ?? true}
       onDecision={onDecision}
-      onFinish={(s) => onFinish({ roundsCompleted: s.spins, chips: { start: s.start, end: s.end, expected: s.expected }, lossLimitHit: s.lossLimitHit, walkedAway: s.walkedAway })}
+      onFinish={(s) =>
+        onFinish({
+          roundsCompleted: s.spins,
+          chips: { start: s.start, end: s.end, expected: s.expected },
+          lossLimitHit: s.lossLimitHit,
+          walkedAway: s.walkedAway,
+        })
+      }
     />
   );
 }

@@ -2,14 +2,37 @@
 import { frac, type Fraction } from '../../core/combinatorics';
 import { DOUBLE_ZERO, pocketCount, RED_NUMBERS, type WheelType } from './wheel';
 
-export type BetType = 'straight' | 'split' | 'street' | 'corner' | 'fiveNumber' | 'sixLine' | 'column' | 'dozen' | 'red' | 'black' | 'odd' | 'even' | 'low' | 'high';
+export type BetType =
+  | 'straight'
+  | 'split'
+  | 'street'
+  | 'corner'
+  | 'fiveNumber'
+  | 'sixLine'
+  | 'column'
+  | 'dozen'
+  | 'red'
+  | 'black'
+  | 'odd'
+  | 'even'
+  | 'low'
+  | 'high';
 
-export const BET_INFO: Record<BetType, { label: string; pays: number; covers: number; americanOnly?: boolean; example: string }> = {
+export const BET_INFO: Record<
+  BetType,
+  { label: string; pays: number; covers: number; americanOnly?: boolean; example: string }
+> = {
   straight: { label: 'Straight up (one number)', pays: 35, covers: 1, example: '17' },
   split: { label: 'Split (two numbers)', pays: 17, covers: 2, example: '17–18' },
   street: { label: 'Street (three numbers)', pays: 11, covers: 3, example: '16–17–18' },
   corner: { label: 'Corner (four numbers)', pays: 8, covers: 4, example: '17–18–20–21' },
-  fiveNumber: { label: 'Five-number (0, 00, 1, 2, 3)', pays: 6, covers: 5, americanOnly: true, example: '0–00–1–2–3' },
+  fiveNumber: {
+    label: 'Five-number (0, 00, 1, 2, 3)',
+    pays: 6,
+    covers: 5,
+    americanOnly: true,
+    example: '0–00–1–2–3',
+  },
   sixLine: { label: 'Six line (six numbers)', pays: 5, covers: 6, example: '13–18' },
   column: { label: 'Column', pays: 2, covers: 12, example: '1st column' },
   dozen: { label: 'Dozen', pays: 2, covers: 12, example: '1–12' },

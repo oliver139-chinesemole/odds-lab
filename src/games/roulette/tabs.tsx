@@ -38,7 +38,9 @@ export function TrainTab() {
   const [seed] = useState(randomSeed);
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted">Payouts, chances and house edges. Answers are computed from the wheel.</p>
+      <p className="text-sm text-muted">
+        Payouts, chances and house edges. Answers are computed from the wheel.
+      </p>
       <DrillPlayer pool={roulettePool} seed={seed} />
     </div>
   );
@@ -50,21 +52,47 @@ export function PlayTab() {
   const [summary, setSummary] = useState<RouletteSummary | null>(null);
   return (
     <div className="space-y-4">
-      <Segmented label="Wheel" value={wheel} onChange={(v) => (setWheel(v), setSession(randomSeed()), setSummary(null))} options={[{ value: 'european', label: 'European (2.70%)' }, { value: 'american', label: 'American (5.26%)' }]} />
-      <Callout title="Fake chips, real math">Every bet on a wheel has the same house edge, except the American five-number bet. Each spin shows what your bets were expected to lose.</Callout>
+      <Segmented
+        label="Wheel"
+        value={wheel}
+        onChange={(v) => (setWheel(v), setSession(randomSeed()), setSummary(null))}
+        options={[
+          { value: 'european', label: 'European (2.70%)' },
+          { value: 'american', label: 'American (5.26%)' },
+        ]}
+      />
+      <Callout title="Fake chips, real math">
+        Every bet on a wheel has the same house edge, except the American five-number bet. Each spin shows
+        what your bets were expected to lose.
+      </Callout>
       {summary ? (
         <Section title="Session summary">
           <div className="grid gap-2 sm:grid-cols-3">
             <StatCard label="Spins" value={summary.spins} />
-            <StatCard label="Actual result" value={summary.end - summary.start} tone={summary.end >= summary.start ? 'best' : 'mistake'} />
+            <StatCard
+              label="Actual result"
+              value={summary.end - summary.start}
+              tone={summary.end >= summary.start ? 'best' : 'mistake'}
+            />
             <StatCard label="Expected result" value={summary.expected.toFixed(1)} />
           </div>
-          <button type="button" className="btn-primary mt-3" onClick={() => (setSummary(null), setSession(randomSeed()))}>
+          <button
+            type="button"
+            className="btn-primary mt-3"
+            onClick={() => (setSummary(null), setSession(randomSeed()))}
+          >
             New session
           </button>
         </Section>
       ) : (
-        <RouletteTable key={`${session}-${wheel}`} seed={session} wheel={wheel} start={STARTING_CHIPS} recordPractice onFinish={setSummary} />
+        <RouletteTable
+          key={`${session}-${wheel}`}
+          seed={session}
+          wheel={wheel}
+          start={STARTING_CHIPS}
+          recordPractice
+          onFinish={setSummary}
+        />
       )}
     </div>
   );

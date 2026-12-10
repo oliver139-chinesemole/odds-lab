@@ -30,12 +30,48 @@ interface TableDef {
 }
 
 const TABLES: TableDef[] = [
-  { id: 'bj-good', name: 'Blackjack, table 4', placard: describeRules(BJ_GOOD), edge: async () => -(await loadStrategy(BJ_GOOD)).overallEV, rounds: 10 },
-  { id: 'bj-bad', name: 'Blackjack, table 7', placard: describeRules(BJ_BAD), edge: async () => -(await loadStrategy(BJ_BAD)).overallEV, rounds: 10 },
-  { id: 'baccarat', name: 'Mini-baccarat', placard: '8 decks · Banker pays 0.95 · Tie pays 8:1', edge: () => enumerateBaccarat(8).houseEdge.banker, rounds: 12 },
-  { id: 'roulette-eu', name: 'Roulette (single zero)', placard: '37 pockets · 0', edge: () => 1 / 37, rounds: 12 },
-  { id: 'roulette-us', name: 'Roulette (double zero)', placard: '38 pockets · 0 and 00', edge: () => 2 / 38, rounds: 12 },
-  { id: 'craps', name: 'Craps', placard: 'Pass line · 3× odds', edge: () => -fracToNumber(passEV()), rounds: 15 },
+  {
+    id: 'bj-good',
+    name: 'Blackjack, table 4',
+    placard: describeRules(BJ_GOOD),
+    edge: async () => -(await loadStrategy(BJ_GOOD)).overallEV,
+    rounds: 10,
+  },
+  {
+    id: 'bj-bad',
+    name: 'Blackjack, table 7',
+    placard: describeRules(BJ_BAD),
+    edge: async () => -(await loadStrategy(BJ_BAD)).overallEV,
+    rounds: 10,
+  },
+  {
+    id: 'baccarat',
+    name: 'Mini-baccarat',
+    placard: '8 decks · Banker pays 0.95 · Tie pays 8:1',
+    edge: () => enumerateBaccarat(8).houseEdge.banker,
+    rounds: 12,
+  },
+  {
+    id: 'roulette-eu',
+    name: 'Roulette (single zero)',
+    placard: '37 pockets · 0',
+    edge: () => 1 / 37,
+    rounds: 12,
+  },
+  {
+    id: 'roulette-us',
+    name: 'Roulette (double zero)',
+    placard: '38 pockets · 0 and 00',
+    edge: () => 2 / 38,
+    rounds: 12,
+  },
+  {
+    id: 'craps',
+    name: 'Craps',
+    placard: 'Pass line · 3× odds',
+    edge: () => -fracToNumber(passEV()),
+    rounds: 15,
+  },
 ];
 
 /** A table counts as a good choice if its best-play edge is within this of the best table on the floor. */
@@ -57,26 +93,50 @@ export default function CasinoNight({ seed, bankroll, onDecision, onFinish }: Bo
 
   useEffect(() => {
     let live = true;
-    Promise.all(TABLES.map(async (t) => [t.id, await t.edge()] as const)).then((pairs) => live && setEdges(Object.fromEntries(pairs) as Record<TableId, number>));
+    Promise.all(TABLES.map(async (t) => [t.id, await t.edge()] as const)).then(
+      (pairs) => live && setEdges(Object.fromEntries(pairs) as Record<TableId, number>),
+    );
     return () => {
       live = false;
     };
   }, []);
 
-  const end = (final: number, done: number) => onFinish({ roundsCompleted: done, chips: { start, end: final, expected: expected.current }, lossLimitHit: limitHit.current, walkedAway: walked.current });
+  const end = (final: number, done: number) =>
+    onFinish({
+      roundsCompleted: done,
+      chips: { start, end: final, expected: expected.current },
+      lossLimitHit: limitHit.current,
+      walkedAway: walked.current,
+    });
 
   const choose = (id: TableId) => {
     if (!edges) return;
     const best = Math.min(...Object.values(edges));
     const e = edges[id];
     const ok = e - best <= GOOD_TABLE_MARGIN;
-    const d: DecisionLog = { spot: 'table-choice', choice: id, bestChoice: (Object.entries(edges).find(([, v]) => v === best)?.[0] ?? '') as string, evLoss: ok ? 0 : (e - best) * 10, timeMs: performance.now() - t0.current, correct: ok };
+    const d: DecisionLog = {
+      spot: 'table-choice',
+      choice: id,
+      bestChoice: (Object.entries(edges).find(([, v]) => v === best)?.[0] ?? '') as string,
+      evLoss: ok ? 0 : (e - best) * 10,
+      timeMs: performance.now() - t0.current,
+      correct: ok,
+    };
     onDecision(d);
-    setLog((l) => [...l, `${TABLES.find((t) => t.id === id)!.name}: ${ok ? '✓ a low-edge table' : `✗ ${formatPercent(e)} house edge with best play; better tables were open`}.`]);
+    setLog((l) => [
+      ...l,
+      `${TABLES.find((t) => t.id === id)!.name}: ${ok ? '✓ a low-edge table' : `✗ ${formatPercent(e)} house edge with best play; better tables were open`}.`,
+    ]);
     setTable(id);
   };
 
-  const sessionDone = (s: { start: number; end: number; expected: number; lossLimitHit: boolean; walkedAway: boolean }) => {
+  const sessionDone = (s: {
+    start: number;
+    end: number;
+    expected: number;
+    lossLimitHit: boolean;
+    walkedAway: boolean;
+  }) => {
     const done = sessions + 1;
     setSessions(done);
     setChips(s.end);
@@ -97,20 +157,44 @@ export default function CasinoNight({ seed, bankroll, onDecision, onFinish }: Bo
   const def = TABLES.find((t) => t.id === table);
 
   if (table && def) {
-    const common = { seed: sessionSeed, start: chips, lossLimit: remaining, onDecision, onFinish: sessionDone };
+    const common = {
+      seed: sessionSeed,
+      start: chips,
+      lossLimit: remaining,
+      onDecision,
+      onFinish: sessionDone,
+    };
     return (
       <div className="space-y-3">
         <p className="text-sm text-muted">
-          Session {sessions + 1} of up to {MAX_SESSIONS} · {def.name} · {def.rounds} rounds · your loss limit has {formatChips(remaining)} chips left
+          Session {sessions + 1} of up to {MAX_SESSIONS} · {def.name} · {def.rounds} rounds · your loss limit
+          has {formatChips(remaining)} chips left
         </p>
         {table.startsWith('bj') && (
-          <BlackjackTable {...common} rules={table === 'bj-good' ? BJ_GOOD : BJ_BAD} rounds={def.rounds} minBet={10} overlay={false} sideBet onFinish={(s) => sessionDone(s)} />
+          <BlackjackTable
+            {...common}
+            rules={table === 'bj-good' ? BJ_GOOD : BJ_BAD}
+            rounds={def.rounds}
+            minBet={10}
+            overlay={false}
+            sideBet
+            onFinish={(s) => sessionDone(s)}
+          />
         )}
         {table === 'baccarat' && <BaccaratTable {...common} rounds={def.rounds} overlay={false} />}
         {table.startsWith('roulette') && (
-          <RouletteTable {...common} wheel={table === 'roulette-eu' ? 'european' : 'american'} spins={def.rounds} minBet={5} overlay={false} onFinish={(s) => sessionDone(s)} />
+          <RouletteTable
+            {...common}
+            wheel={table === 'roulette-eu' ? 'european' : 'american'}
+            spins={def.rounds}
+            minBet={5}
+            overlay={false}
+            onFinish={(s) => sessionDone(s)}
+          />
         )}
-        {table === 'craps' && <CrapsTable {...common} rolls={def.rounds} overlay={false} onFinish={(s) => sessionDone(s)} />}
+        {table === 'craps' && (
+          <CrapsTable {...common} rolls={def.rounds} overlay={false} onFinish={(s) => sessionDone(s)} />
+        )}
       </div>
     );
   }
@@ -122,7 +206,13 @@ export default function CasinoNight({ seed, bankroll, onDecision, onFinish }: Bo
         <StatCard label="Sessions played" value={`${sessions} / ${MAX_SESSIONS}`} />
         <StatCard label="Loss limit left" value={formatChips(remaining)} />
       </div>
-      <CoachBubble lines={sessions === 0 ? ['Walk the floor and read the signs. Which table gives you the best deal?'] : ['Another table, or call it a night? Both are fine choices.']} />
+      <CoachBubble
+        lines={
+          sessions === 0
+            ? ['Walk the floor and read the signs. Which table gives you the best deal?']
+            : ['Another table, or call it a night? Both are fine choices.']
+        }
+      />
       {log.length > 0 && (
         <ul className="space-y-1 text-sm">
           {log.map((l, i) => (
@@ -138,7 +228,11 @@ export default function CasinoNight({ seed, bankroll, onDecision, onFinish }: Bo
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Tables">
           {TABLES.map((t) => (
             <li key={t.id}>
-              <button type="button" onClick={() => choose(t.id)} className="card flex h-full w-full flex-col items-start gap-1 text-left hover:border-best">
+              <button
+                type="button"
+                onClick={() => choose(t.id)}
+                className="card flex h-full w-full flex-col items-start gap-1 text-left hover:border-best"
+              >
                 <span className="font-bold">{t.name}</span>
                 <span className="rounded border border-accent/50 px-2 py-0.5 text-xs">{t.placard}</span>
                 <span className="text-xs text-muted">{t.rounds} rounds per session</span>

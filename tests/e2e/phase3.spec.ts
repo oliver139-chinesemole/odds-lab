@@ -6,7 +6,17 @@ async function seed(page: Page, levels: Record<string, ReturnType<typeof lv>> = 
   await page.addInitScript((levels) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
-    localStorage.setItem('oddslab:v1', JSON.stringify({ version: 1, state: { ageGate: 'adult', settings: { reducedMotion: 'on' }, progress: { campaign: { levels, badges: [] } } } }));
+    localStorage.setItem(
+      'oddslab:v1',
+      JSON.stringify({
+        version: 1,
+        state: {
+          ageGate: 'adult',
+          settings: { reducedMotion: 'on' },
+          progress: { campaign: { levels, badges: [] } },
+        },
+      }),
+    );
   }, levels);
 }
 
@@ -24,7 +34,9 @@ async function playRounds(page: Page, n: number, opts: { untilResults?: boolean 
     const insuranceBtn = page.getByRole('button', { name: /No insurance/ });
     const actions = page.getByRole('group', { name: 'Your action' });
     const next = page.getByRole('button', { name: /Next round/ });
-    await expect(deal.or(insuranceBtn).or(actions).or(next).or(page.getByTestId('level-results')).or(limit).first()).toBeVisible();
+    await expect(
+      deal.or(insuranceBtn).or(actions).or(next).or(page.getByTestId('level-results')).or(limit).first(),
+    ).toBeVisible();
     if (await insuranceBtn.isVisible()) await page.keyboard.press('n');
     else if (await actions.isVisible()) {
       const stand = actions.getByRole('button', { name: /Stand/ });
@@ -52,11 +64,11 @@ test('blackjack: play 10 hands using only the keyboard', async ({ page }) => {
 test('blackjack strategy chart is computed and explains a cell', async ({ page }) => {
   await seed(page);
   await page.goto('/blackjack/strategy');
-  const cell = page.getByRole('button', { name: 'Hard 16 versus 10: Hit' });
+  const cell = page.getByRole('button', { name: 'H: hard 16 versus 10, hit' });
   await expect(cell).toBeVisible({ timeout: 20_000 });
   await cell.click();
   await expect(page.getByRole('heading', { name: /Hard 16 vs 10: Hit/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pair 8,8 versus 10: Split' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ph: pair 8,8 versus 10, split' })).toBeVisible();
 });
 
 test.describe('phone, keyboard only', () => {
@@ -71,7 +83,9 @@ test.describe('phone, keyboard only', () => {
     await page.getByRole('button', { name: 'Sit down at the table' }).focus();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('blackjack-table')).toBeVisible({ timeout: 20_000 });
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(1);
     await playRounds(page, 30, { untilResults: true });
     await expect(page.getByTestId('level-results')).toBeVisible();

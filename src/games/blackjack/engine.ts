@@ -7,8 +7,20 @@ import { drawFromShoe, type Card, type ShoeState } from '../../core/cards';
 import type { RuleConfig } from './rules';
 
 export type Action = 'hit' | 'stand' | 'double' | 'split' | 'surrender';
-export const ACTION_LETTER: Record<Action, string> = { hit: 'H', stand: 'S', double: 'D', split: 'P', surrender: 'R' };
-export const ACTION_LABEL: Record<Action, string> = { hit: 'Hit', stand: 'Stand', double: 'Double', split: 'Split', surrender: 'Surrender' };
+export const ACTION_LETTER: Record<Action, string> = {
+  hit: 'H',
+  stand: 'S',
+  double: 'D',
+  split: 'P',
+  surrender: 'R',
+};
+export const ACTION_LABEL: Record<Action, string> = {
+  hit: 'Hit',
+  stand: 'Stand',
+  double: 'Double',
+  split: 'Split',
+  surrender: 'Surrender',
+};
 
 /** Blackjack value of a card: A = 1 (or 11), faces = 10. */
 export function cardValue(c: Card): number {
@@ -89,7 +101,16 @@ export function dealRound(rules: RuleConfig, shoe: ShoeState, bets: number[]): R
     rules,
     shoe,
     dealer: [],
-    hands: bets.map((bet, seat) => ({ seat, cards: [], bet, doubled: false, surrendered: false, done: false, fromSplit: false, splitAces: false })),
+    hands: bets.map((bet, seat) => ({
+      seat,
+      cards: [],
+      bet,
+      doubled: false,
+      surrendered: false,
+      done: false,
+      fromSplit: false,
+      splitAces: false,
+    })),
     active: 0,
     phase: 'player',
     insurance: bets.map(() => 0),
@@ -118,7 +139,8 @@ function afterInsurance(s: RoundState): RoundState {
   const up = cardValue(s.dealer[0]);
   if (s.rules.dealerPeeks && (up === 1 || up === 10)) {
     s = { ...s, peeked: true };
-    if (s.dealerBlackjack) return { ...s, phase: 'settled', hands: s.hands.map((h) => ({ ...h, done: true })) };
+    if (s.dealerBlackjack)
+      return { ...s, phase: 'settled', hands: s.hands.map((h) => ({ ...h, done: true })) };
   }
   return advance({ ...s, phase: 'player', active: -1 });
 }
@@ -159,8 +181,13 @@ export function legalActions(s: RoundState): Action[] {
   if (h.splitAces && !s.rules.hitSplitAces) return ['stand'];
   const out: Action[] = ['hit', 'stand'];
   const two = h.cards.length === 2;
-  if (two && (!h.fromSplit || s.rules.doubleAfterSplit) && canDoubleTotal(s.rules, h.cards)) out.push('double');
-  if (two && cardValue(h.cards[0]) === cardValue(h.cards[1]) && splitCount(s, h.seat) < s.rules.maxSplitHands) {
+  if (two && (!h.fromSplit || s.rules.doubleAfterSplit) && canDoubleTotal(s.rules, h.cards))
+    out.push('double');
+  if (
+    two &&
+    cardValue(h.cards[0]) === cardValue(h.cards[1]) &&
+    splitCount(s, h.seat) < s.rules.maxSplitHands
+  ) {
     const aces = cardValue(h.cards[0]) === 1;
     if (!aces || !h.fromSplit || s.rules.resplitAces) out.push('split');
   }
@@ -204,7 +231,9 @@ export function applyAction(s: RoundState, action: Action): RoundState {
       const finish = (x: PlayerHand) => {
         const pairAgain = cardValue(x.cards[0]) === cardValue(x.cards[1]);
         // Split aces normally take one card; they stay open only if a re-split is possible.
-        const done = handValue(x.cards).total === 21 || (aces && !s.rules.hitSplitAces && !(pairAgain && s.rules.resplitAces));
+        const done =
+          handValue(x.cards).total === 21 ||
+          (aces && !s.rules.hitSplitAces && !(pairAgain && s.rules.resplitAces));
         return { ...x, done };
       };
       hands.splice(i, 1, finish(a), finish(b));
@@ -223,7 +252,9 @@ export function dealerShouldHit(rules: RuleConfig, cards: readonly Card[]): bool
 /** Dealer plays out (if any player hand is still live), then the round is settled. */
 export function playDealer(s: RoundState): RoundState {
   if (s.phase !== 'dealer') return s;
-  const live = s.hands.some((h) => !h.surrendered && handValue(h.cards).total <= 21 && !(isNatural(h.cards) && !h.fromSplit));
+  const live = s.hands.some(
+    (h) => !h.surrendered && handValue(h.cards).total <= 21 && !(isNatural(h.cards) && !h.fromSplit),
+  );
   let dealer = s.dealer;
   let st = s;
   if (live) {
@@ -244,7 +275,10 @@ export function settle(s: RoundState): { hands: HandResult[]; insurance: number[
     const pv = handValue(h.cards);
     const playerBJ = isNatural(h.cards) && !h.fromSplit;
     if (h.surrendered) return { seat: h.seat, net: -h.bet / 2, outcome: 'surrender' };
-    if (playerBJ) return dealerBJ ? { seat: h.seat, net: 0, outcome: 'push' } : { seat: h.seat, net: h.bet * s.rules.blackjackPays, outcome: 'blackjack' };
+    if (playerBJ)
+      return dealerBJ
+        ? { seat: h.seat, net: 0, outcome: 'push' }
+        : { seat: h.seat, net: h.bet * s.rules.blackjackPays, outcome: 'blackjack' };
     if (pv.total > 21) return { seat: h.seat, net: -h.bet, outcome: 'bust' };
     if (dealerBJ) return { seat: h.seat, net: -h.bet, outcome: 'lose' }; // no-peek games: dealer natural beats everything
     if (dv.total > 21 || pv.total > dv.total) return { seat: h.seat, net: h.bet, outcome: 'win' };

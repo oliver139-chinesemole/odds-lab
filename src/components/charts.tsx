@@ -25,7 +25,15 @@ export const C = {
 
 const tooltipStyle = { background: C.surface, border: `1px solid ${C.grid}`, borderRadius: 8, color: C.ink };
 
-export function ChartFrame({ label, children, height = 240 }: { label: string; children: ReactNode; height?: number }) {
+export function ChartFrame({
+  label,
+  children,
+  height = 240,
+}: {
+  label: string;
+  children: ReactNode;
+  height?: number;
+}) {
   return (
     <figure aria-label={label} className="w-full">
       <div style={{ height }} className="w-full">
@@ -62,12 +70,47 @@ export function SimpleLine({
     <ChartFrame label={label} height={height}>
       <LineChart data={data} margin={{ top: 8, right: 12, bottom: xLabel ? 18 : 4, left: 0 }}>
         <CartesianGrid stroke={C.grid} strokeDasharray="3 3" />
-        <XAxis dataKey={x} stroke={C.muted} tick={{ fill: C.muted, fontSize: 12 }} label={xLabel ? { value: xLabel, position: 'insideBottom', offset: -10, fill: C.muted, fontSize: 12 } : undefined} />
-        <YAxis stroke={C.muted} tick={{ fill: C.muted, fontSize: 12 }} domain={yDomain ?? ['auto', 'auto']} tickFormatter={yFormat} width={56} />
-        <Tooltip contentStyle={tooltipStyle} formatter={(v) => (yFormat && typeof v === 'number' ? yFormat(v) : String(v))} />
-        {reference && <ReferenceLine y={reference.y} stroke={C.accent} strokeDasharray="6 4" label={{ value: reference.label, fill: C.accent, fontSize: 12, position: 'insideTopRight' }} />}
+        <XAxis
+          dataKey={x}
+          stroke={C.muted}
+          tick={{ fill: C.muted, fontSize: 12 }}
+          label={
+            xLabel
+              ? { value: xLabel, position: 'insideBottom', offset: -10, fill: C.muted, fontSize: 12 }
+              : undefined
+          }
+        />
+        <YAxis
+          stroke={C.muted}
+          tick={{ fill: C.muted, fontSize: 12 }}
+          domain={yDomain ?? ['auto', 'auto']}
+          tickFormatter={yFormat}
+          width={56}
+        />
+        <Tooltip
+          contentStyle={tooltipStyle}
+          formatter={(v) => (yFormat && typeof v === 'number' ? yFormat(v) : String(v))}
+        />
+        {reference && (
+          <ReferenceLine
+            y={reference.y}
+            stroke={C.accent}
+            strokeDasharray="6 4"
+            label={{ value: reference.label, fill: C.accent, fontSize: 12, position: 'insideTopRight' }}
+          />
+        )}
         {lines.map((l) => (
-          <Line key={l.key} type="monotone" dataKey={l.key} name={l.name} stroke={l.color ?? C.best} dot={false} strokeWidth={2} strokeDasharray={l.dashed ? '5 4' : undefined} isAnimationActive={false} />
+          <Line
+            key={l.key}
+            type="monotone"
+            dataKey={l.key}
+            name={l.name}
+            stroke={l.color ?? C.best}
+            dot={false}
+            strokeWidth={2}
+            strokeDasharray={l.dashed ? '5 4' : undefined}
+            isAnimationActive={false}
+          />
         ))}
       </LineChart>
     </ChartFrame>
@@ -95,7 +138,11 @@ export function SimpleBars({
         <CartesianGrid stroke={C.grid} strokeDasharray="3 3" vertical={false} />
         <XAxis dataKey={x} stroke={C.muted} tick={{ fill: C.muted, fontSize: 12 }} />
         <YAxis stroke={C.muted} tick={{ fill: C.muted, fontSize: 12 }} tickFormatter={yFormat} width={56} />
-        <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgb(var(--surface-2))' }} formatter={(v) => (yFormat && typeof v === 'number' ? yFormat(v) : String(v))} />
+        <Tooltip
+          contentStyle={tooltipStyle}
+          cursor={{ fill: 'rgb(var(--surface-2))' }}
+          formatter={(v) => (yFormat && typeof v === 'number' ? yFormat(v) : String(v))}
+        />
         {bars.map((b) => (
           <Bar key={b.key} dataKey={b.key} name={b.name} fill={b.color ?? C.best} isAnimationActive={false} />
         ))}

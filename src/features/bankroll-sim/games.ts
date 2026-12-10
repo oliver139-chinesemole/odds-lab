@@ -24,7 +24,9 @@ function blackjackOutcomes(): Promise<PayoffOutcome[]> {
   const key = JSON.stringify(rules);
   let p = bjCache.get(key);
   if (!p) {
-    p = import('../../workers/runTask').then(({ runTask }) => runTask('bjDistribution', { rules, n: 1_000_000, seed: 20261210 }).promise);
+    p = import('../../workers/runTask').then(
+      ({ runTask }) => runTask('bjDistribution', { rules, n: 1_000_000, seed: 20261210 }).promise,
+    );
     bjCache.set(key, p);
   }
   return p;
@@ -39,9 +41,27 @@ export interface BankrollOption {
 }
 
 export const BANKROLL_OPTIONS: BankrollOption[] = [
-  { id: 'baccarat-banker', game: 'baccarat', label: 'Baccarat · Banker', outcomes: () => baccaratBetOutcomes('banker'), source: 'Exact 8-deck enumeration' },
-  { id: 'baccarat-player', game: 'baccarat', label: 'Baccarat · Player', outcomes: () => baccaratBetOutcomes('player'), source: 'Exact 8-deck enumeration' },
-  { id: 'baccarat-tie', game: 'baccarat', label: 'Baccarat · Tie', outcomes: () => baccaratBetOutcomes('tie'), source: 'Exact 8-deck enumeration' },
+  {
+    id: 'baccarat-banker',
+    game: 'baccarat',
+    label: 'Baccarat · Banker',
+    outcomes: () => baccaratBetOutcomes('banker'),
+    source: 'Exact 8-deck enumeration',
+  },
+  {
+    id: 'baccarat-player',
+    game: 'baccarat',
+    label: 'Baccarat · Player',
+    outcomes: () => baccaratBetOutcomes('player'),
+    source: 'Exact 8-deck enumeration',
+  },
+  {
+    id: 'baccarat-tie',
+    game: 'baccarat',
+    label: 'Baccarat · Tie',
+    outcomes: () => baccaratBetOutcomes('tie'),
+    source: 'Exact 8-deck enumeration',
+  },
   {
     id: 'blackjack-basic',
     game: 'blackjack',
@@ -51,10 +71,34 @@ export const BANKROLL_OPTIONS: BankrollOption[] = [
       return `Simulated 1,000,000 hands of basic strategy (${describeRules(useApp.getState().settings.bjRules)})`;
     },
   },
-  { id: 'roulette-eu-red', game: 'roulette', label: 'Roulette · European · red', outcomes: () => rouletteOutcomes('red', 'european'), source: 'Exact: 18/37 to win' },
-  { id: 'roulette-us-red', game: 'roulette', label: 'Roulette · American · red', outcomes: () => rouletteOutcomes('red', 'american'), source: 'Exact: 18/38 to win' },
-  { id: 'roulette-eu-straight', game: 'roulette', label: 'Roulette · European · single number', outcomes: () => rouletteOutcomes('straight', 'european'), source: 'Exact: 1/37 to win 35' },
-  { id: 'craps-pass', game: 'craps', label: 'Craps · pass line', outcomes: () => crapsBet('pass'), source: 'Exact pass-line EV (−7/495), as win/lose' },
+  {
+    id: 'roulette-eu-red',
+    game: 'roulette',
+    label: 'Roulette · European · red',
+    outcomes: () => rouletteOutcomes('red', 'european'),
+    source: 'Exact: 18/37 to win',
+  },
+  {
+    id: 'roulette-us-red',
+    game: 'roulette',
+    label: 'Roulette · American · red',
+    outcomes: () => rouletteOutcomes('red', 'american'),
+    source: 'Exact: 18/38 to win',
+  },
+  {
+    id: 'roulette-eu-straight',
+    game: 'roulette',
+    label: 'Roulette · European · single number',
+    outcomes: () => rouletteOutcomes('straight', 'european'),
+    source: 'Exact: 1/37 to win 35',
+  },
+  {
+    id: 'craps-pass',
+    game: 'craps',
+    label: 'Craps · pass line',
+    outcomes: () => crapsBet('pass'),
+    source: 'Exact pass-line EV (−7/495), as win/lose',
+  },
 ];
 
 /** Later phases append their games here. */

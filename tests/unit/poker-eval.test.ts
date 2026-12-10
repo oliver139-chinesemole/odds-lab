@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { parseCards } from '../../src/core/cards';
 import { mulberry32 } from '../../src/core/rng';
-import { categoryOf, describeScore, evaluate, evaluateCards, STRAIGHT_FLUSH } from '../../src/games/poker/evaluator';
+import {
+  categoryOf,
+  describeScore,
+  evaluate,
+  evaluateCards,
+  STRAIGHT_FLUSH,
+} from '../../src/games/poker/evaluator';
 
 const ev = (s: string) => evaluateCards(parseCards(s));
 
@@ -45,7 +51,8 @@ describe('category boundaries and kickers', () => {
     'Ah Kh Qh Jh Th', // royal
   ];
   it('orders hands across every category boundary', () => {
-    for (let i = 1; i < ordered.length; i++) expect(ev(ordered[i]), `${ordered[i]} > ${ordered[i - 1]}`).toBeGreaterThan(ev(ordered[i - 1]));
+    for (let i = 1; i < ordered.length; i++)
+      expect(ev(ordered[i]), `${ordered[i]} > ${ordered[i - 1]}`).toBeGreaterThan(ev(ordered[i - 1]));
   });
   it('resolves kickers and ties', () => {
     expect(ev('Ah Ad Kc 7s 3h')).toBeGreaterThan(ev('Ac As Qc 7d 3c'));

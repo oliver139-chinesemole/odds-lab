@@ -64,8 +64,10 @@ for (let ci = 0; ci < ALL_CLASSES.length; ci++) {
 
 const out = {
   meta: {
-    description: 'Equity (share of the pot, ties split) of each starting-hand class against 1..9 random opponents, all-in preflop.',
-    method: 'Monte Carlo: random combo of the class, random opponent hands and board, per class and opponent count.',
+    description:
+      'Equity (share of the pot, ties split) of each starting-hand class against 1..9 random opponents, all-in preflop.',
+    method:
+      'Monte Carlo: random combo of the class, random opponent hands and board, per class and opponent count.',
     samplesPerCell: SAMPLES,
     seed: SEED,
     maxHalfWidth95: Math.round(1.96 * Math.sqrt(0.25 / SAMPLES) * 1e5) / 1e5,

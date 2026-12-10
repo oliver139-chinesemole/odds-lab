@@ -19,7 +19,14 @@ export default function BlackjackBoss({ level, seed, bankroll, onDecision, onFin
       overlay={level.setup.overlay ?? false}
       events={level.setup.events}
       onDecision={onDecision}
-      onFinish={(s) => onFinish({ roundsCompleted: s.roundsCompleted, chips: { start: s.start, end: s.end, expected: s.expected }, lossLimitHit: s.lossLimitHit, walkedAway: s.walkedAway })}
+      onFinish={(s) =>
+        onFinish({
+          roundsCompleted: s.roundsCompleted,
+          chips: { start: s.start, end: s.end, expected: s.expected },
+          lossLimitHit: s.lossLimitHit,
+          walkedAway: s.walkedAway,
+        })
+      }
     />
   );
 }

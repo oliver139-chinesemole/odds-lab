@@ -6,7 +6,17 @@ async function seed(page: Page, levels: Record<string, ReturnType<typeof lv>> = 
   await page.addInitScript((levels) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
-    localStorage.setItem('oddslab:v1', JSON.stringify({ version: 1, state: { ageGate: 'adult', settings: { reducedMotion: 'on' }, progress: { campaign: { levels, badges: [] } } } }));
+    localStorage.setItem(
+      'oddslab:v1',
+      JSON.stringify({
+        version: 1,
+        state: {
+          ageGate: 'adult',
+          settings: { reducedMotion: 'on' },
+          progress: { campaign: { levels, badges: [] } },
+        },
+      }),
+    );
   }, levels);
 }
 
@@ -77,7 +87,9 @@ test('Casino Night: two sessions, then the certificate', async ({ page }) => {
       await page.keyboard.press('b');
       await page.keyboard.press('d');
       const next = page.getByRole('button', { name: /Next hand/ });
-      await expect(next.or(page.getByTestId('casino-night')).or(page.getByRole('alertdialog')).first()).toBeVisible();
+      await expect(
+        next.or(page.getByTestId('casino-night')).or(page.getByRole('alertdialog')).first(),
+      ).toBeVisible();
       if (await page.getByRole('alertdialog').isVisible()) {
         await page.getByRole('button', { name: 'Stick to my limit and leave' }).click();
         break;
@@ -86,7 +98,8 @@ test('Casino Night: two sessions, then the certificate', async ({ page }) => {
     }
     if (await page.getByTestId('level-results').isVisible()) break;
   }
-  if (!(await page.getByTestId('level-results').isVisible())) await page.getByRole('button', { name: 'Call it a night' }).click();
+  if (!(await page.getByTestId('level-results').isVisible()))
+    await page.getByRole('button', { name: 'Call it a night' }).click();
   await expect(page.getByTestId('level-results')).toBeVisible();
   await page.getByRole('link', { name: /View your certificate/ }).click();
   await expect(page.getByRole('heading', { name: 'Graduate Certificate' })).toBeVisible();
@@ -94,7 +107,10 @@ test('Casino Night: two sessions, then the certificate', async ({ page }) => {
 
 test.describe('phone, keyboard only: roulette, craps and Casino Night bosses', () => {
   test.use({ viewport: { width: 360, height: 780 } });
-  const noOverflow = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  const noOverflow = async (page: Page) =>
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBeLessThanOrEqual(1);
   const start = async (page: Page) => {
     await expect(page.getByRole('button', { name: 'Start level' })).toBeFocused();
     await page.keyboard.press('Enter');
@@ -115,7 +131,13 @@ test.describe('phone, keyboard only: roulette, craps and Casino Night bosses', (
       }
       await page.keyboard.press('b');
       await page.keyboard.press('Enter');
-      await expect(page.getByText(/Expected result of those bets/).or(page.getByTestId('level-results')).or(page.getByRole('alertdialog')).first()).toBeVisible();
+      await expect(
+        page
+          .getByText(/Expected result of those bets/)
+          .or(page.getByTestId('level-results'))
+          .or(page.getByRole('alertdialog'))
+          .first(),
+      ).toBeVisible();
     }
     await expect(page.getByTestId('level-results')).toBeVisible();
   });
@@ -133,7 +155,12 @@ test.describe('phone, keyboard only: roulette, craps and Casino Night bosses', (
       }
       if (await page.getByText('OFF', { exact: true }).isVisible()) await page.keyboard.press('p');
       await page.keyboard.press('Enter');
-      await expect(page.getByRole('img', { name: /total \d+/ }).or(page.getByTestId('level-results')).first()).toBeVisible();
+      await expect(
+        page
+          .getByRole('img', { name: /total \d+/ })
+          .or(page.getByTestId('level-results'))
+          .first(),
+      ).toBeVisible();
     }
     await expect(page.getByTestId('level-results')).toBeVisible();
   });
@@ -151,6 +178,8 @@ test.describe('phone, keyboard only: roulette, craps and Casino Night bosses', (
       await page.keyboard.press('b');
       await page.keyboard.press('Enter');
     }
-    await expect(page.getByTestId('casino-night').or(page.getByTestId('level-results')).first()).toBeVisible();
+    await expect(
+      page.getByTestId('casino-night').or(page.getByTestId('level-results')).first(),
+    ).toBeVisible();
   });
 });

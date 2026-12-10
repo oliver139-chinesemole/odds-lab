@@ -5,7 +5,15 @@ import { announce } from '../../../store/announce';
 import { describeHand } from '../engine';
 
 /** Narrated, seeded dealer hands for lesson levels ("deal" steps). */
-export function BlackjackDeal({ seed, rounds, onDone }: { seed: number; rounds: number; onDone: () => void }) {
+export function BlackjackDeal({
+  seed,
+  rounds,
+  onDone,
+}: {
+  seed: number;
+  rounds: number;
+  onDone: () => void;
+}) {
   const hands = useMemo(() => scriptedDealerHands(seed, rounds), [seed, rounds]);
   const [h, setH] = useState(0);
   const [k, setK] = useState(2);

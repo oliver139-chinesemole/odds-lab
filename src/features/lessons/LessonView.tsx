@@ -12,7 +12,7 @@ export function LessonView({ lesson }: { lesson: LessonDef }) {
   const Demo = lesson.demo ? DEMOS[lesson.demo] : null;
   const done = useApp((s) => !!s.progress.lessons[lesson.id]);
   return (
-    <article className="space-y-5" aria-labelledby={`${lesson.id}-h`}>
+    <article className="min-w-0 space-y-5" aria-labelledby={`${lesson.id}-h`}>
       <header>
         <h2 id={`${lesson.id}-h`} className="text-2xl font-bold">
           {lesson.title} {done && <span className="ml-1 text-base text-best">✓ completed</span>}
@@ -40,7 +40,15 @@ export function LessonView({ lesson }: { lesson: LessonDef }) {
 }
 
 /** A list of lessons with a picker; the selected lesson id is kept in the URL (?lesson=). */
-export function LessonList({ lessons, selected, onSelect }: { lessons: LessonDef[]; selected: string; onSelect: (id: string) => void }) {
+export function LessonList({
+  lessons,
+  selected,
+  onSelect,
+}: {
+  lessons: LessonDef[];
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
   const done = useApp((s) => s.progress.lessons);
   return (
     <nav aria-label="Lessons">
@@ -55,7 +63,10 @@ export function LessonList({ lessons, selected, onSelect }: { lessons: LessonDef
                 selected === l.id ? 'bg-surface2 text-best' : 'hover:bg-surface2'
               }`}
             >
-              <span aria-hidden="true" className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${done[l.id] ? 'bg-best text-bg' : 'bg-surface2'}`}>
+              <span
+                aria-hidden="true"
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${done[l.id] ? 'bg-best text-bg' : 'bg-surface2'}`}
+              >
                 {done[l.id] ? '✓' : i + 1}
               </span>
               {l.title}

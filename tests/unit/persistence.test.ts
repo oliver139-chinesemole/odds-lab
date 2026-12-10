@@ -22,7 +22,13 @@ describe('persistence under oddslab:v1', () => {
     const mem = new MemoryStorage();
     vi.stubGlobal('localStorage', mem);
     const { useApp } = await import('../../src/store/appStore');
-    useApp.getState().updateProgress((p) => ({ ...p, campaign: { ...p.campaign, levels: { 'bac-01': { stars: 2, bestAccuracy: 0.9, completions: 1, lastPlayed: 1 } } } }));
+    useApp.getState().updateProgress((p) => ({
+      ...p,
+      campaign: {
+        ...p.campaign,
+        levels: { 'bac-01': { stars: 2, bestAccuracy: 0.9, completions: 1, lastPlayed: 1 } },
+      },
+    }));
     const saved = JSON.parse(mem.getItem('oddslab:v1')!);
     expect(saved.version).toBe(1);
     expect(saved.state.progress.campaign.levels['bac-01'].stars).toBe(2);
@@ -31,7 +37,13 @@ describe('persistence under oddslab:v1', () => {
 
   it('reloads saved progress', async () => {
     const mem = new MemoryStorage();
-    mem.setItem('oddslab:v1', JSON.stringify({ version: 1, state: { ageGate: 'adult', progress: { lessons: { 'basics-ev': { completedAt: 5 } } } } }));
+    mem.setItem(
+      'oddslab:v1',
+      JSON.stringify({
+        version: 1,
+        state: { ageGate: 'adult', progress: { lessons: { 'basics-ev': { completedAt: 5 } } } },
+      }),
+    );
     vi.stubGlobal('localStorage', mem);
     const { useApp } = await import('../../src/store/appStore');
     expect(useApp.getState().ageGate).toBe('adult');

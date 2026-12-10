@@ -9,7 +9,7 @@ export function LessonPage({ lessons, intro }: { lessons: LessonDef[]; intro?: R
   const lesson = lessons.find((l) => l.id === selected)!;
   return (
     <div className="grid gap-6 lg:grid-cols-[16rem_1fr]">
-      <aside className="lg:sticky lg:top-32 lg:self-start">
+      <aside className="min-w-0 lg:sticky lg:top-32 lg:self-start">
         {intro}
         <LessonList
           lessons={lessons}

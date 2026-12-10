@@ -44,15 +44,34 @@ export function GuidedRoundDemo() {
     const d = [draw()];
     p.push(draw());
     d.push(draw());
-    const out: Frame[] = [{ player: p.slice(), dealer: d.slice(), hole: true, text: `You get ${describeHand(p)}. The dealer shows ${upName(cardValue(d[0]))}, with one card face down.` }];
+    const out: Frame[] = [
+      {
+        player: p.slice(),
+        dealer: d.slice(),
+        hole: true,
+        text: `You get ${describeHand(p)}. The dealer shows ${upName(cardValue(d[0]))}, with one card face down.`,
+      },
+    ];
     const pv = handValue(p);
     const dealerBJ = handValue(d).total === 21;
     if (pv.total === 21) {
-      out.push({ player: p.slice(), dealer: d.slice(), hole: false, text: dealerBJ ? 'You both have blackjack: push.' : `Blackjack! It pays ${rules.blackjackPays === 1.5 ? '3 to 2' : '6 to 5'}.` });
+      out.push({
+        player: p.slice(),
+        dealer: d.slice(),
+        hole: false,
+        text: dealerBJ
+          ? 'You both have blackjack: push.'
+          : `Blackjack! It pays ${rules.blackjackPays === 1.5 ? '3 to 2' : '6 to 5'}.`,
+      });
       return out;
     }
     if (dealerBJ && rules.dealerPeeks && [1, 10].includes(cardValue(d[0]))) {
-      out.push({ player: p.slice(), dealer: d.slice(), hole: false, text: 'The dealer peeks and has blackjack. The round ends; you lose your bet.' });
+      out.push({
+        player: p.slice(),
+        dealer: d.slice(),
+        hole: false,
+        text: 'The dealer peeks and has blackjack. The round ends; you lose your bet.',
+      });
       return out;
     }
     const up = cardValue(d[0]);
@@ -63,30 +82,62 @@ export function GuidedRoundDemo() {
       const { cell } = cellFor(table, p.map(cardValue), up, false);
       const a = chooseAction(cell, legal);
       if (a === 'stand') {
-        out.push({ player: p.slice(), dealer: d.slice(), hole: true, text: `Basic strategy: stand on ${describeHand(p)} against a ${upName(up)}.` });
+        out.push({
+          player: p.slice(),
+          dealer: d.slice(),
+          hole: true,
+          text: `Basic strategy: stand on ${describeHand(p)} against a ${upName(up)}.`,
+        });
         break;
       }
       const c = draw();
       p.push(c);
-      out.push({ player: p.slice(), dealer: d.slice(), hole: true, text: `Basic strategy: ${ACTION_LABEL[a].toLowerCase()} on ${describeHand(p.slice(0, -1))}. You draw and now have ${describeHand(p)}.` });
+      out.push({
+        player: p.slice(),
+        dealer: d.slice(),
+        hole: true,
+        text: `Basic strategy: ${ACTION_LABEL[a].toLowerCase()} on ${describeHand(p.slice(0, -1))}. You draw and now have ${describeHand(p)}.`,
+      });
       if (a === 'double') break;
     }
     const final = handValue(p);
     if (final.total > 21) {
-      out.push({ player: p.slice(), dealer: d.slice(), hole: false, text: 'You bust and lose, whatever the dealer has. Busting first is the house edge.' });
+      out.push({
+        player: p.slice(),
+        dealer: d.slice(),
+        hole: false,
+        text: 'You bust and lose, whatever the dealer has. Busting first is the house edge.',
+      });
       return out;
     }
-    out.push({ player: p.slice(), dealer: d.slice(), hole: false, text: `The dealer turns over the hole card: ${describeHand(d)}.` });
+    out.push({
+      player: p.slice(),
+      dealer: d.slice(),
+      hole: false,
+      text: `The dealer turns over the hole card: ${describeHand(d)}.`,
+    });
     while (dealerShouldHit(rules, d)) {
       d.push(draw());
-      out.push({ player: p.slice(), dealer: d.slice(), hole: false, text: `The dealer must hit: now ${describeHand(d)}.` });
+      out.push({
+        player: p.slice(),
+        dealer: d.slice(),
+        hole: false,
+        text: `The dealer must hit: now ${describeHand(d)}.`,
+      });
     }
     const dv = handValue(d);
     out.push({
       player: p.slice(),
       dealer: d.slice(),
       hole: false,
-      text: dv.total > 21 ? 'The dealer busts. You win.' : dv.total > final.total ? `Dealer ${dv.total} beats your ${final.total}.` : dv.total === final.total ? 'Push: your bet comes back.' : `Your ${final.total} beats the dealer's ${dv.total}. You win.`,
+      text:
+        dv.total > 21
+          ? 'The dealer busts. You win.'
+          : dv.total > final.total
+            ? `Dealer ${dv.total} beats your ${final.total}.`
+            : dv.total === final.total
+              ? 'Push: your bet comes back.'
+              : `Your ${final.total} beats the dealer's ${dv.total}. You win.`,
     });
     return out;
   }, [table, seed, rules]);
@@ -105,7 +156,12 @@ export function GuidedRoundDemo() {
         {f.text}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn-secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={step === 0}
+          onClick={() => setStep(step - 1)}
+        >
           ← Back
         </button>
         <button
@@ -135,10 +191,16 @@ export function GuidedRoundDemo() {
   );
 }
 
-const VALUE_CARDS: { v: number; rank: Rank }[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => ({ v, rank: (v === 1 ? 14 : v) as Rank }));
+const VALUE_CARDS: { v: number; rank: Rank }[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => ({
+  v,
+  rank: (v === 1 ? 14 : v) as Rank,
+}));
 
 export function HandValueDemo() {
-  const [cards, setCards] = useState<Card[]>([{ rank: 14, suit: 'S' }, { rank: 6, suit: 'H' }]);
+  const [cards, setCards] = useState<Card[]>([
+    { rank: 14, suit: 'S' },
+    { rank: 6, suit: 'H' },
+  ]);
   const v = handValue(cards);
   const raw = cards.reduce((s, c) => s + cardValue(c), 0);
   return (
@@ -157,7 +219,15 @@ export function HandValueDemo() {
       </p>
       <div role="group" aria-label="Add a card" className="flex flex-wrap gap-1">
         {VALUE_CARDS.map(({ v: val, rank }) => (
-          <button key={val} type="button" className="btn-secondary h-11 w-11 px-0" disabled={v.total >= 21} onClick={() => setCards([...cards, { rank, suit: (['S', 'H', 'D', 'C'] as const)[cards.length % 4] }])}>
+          <button
+            key={val}
+            type="button"
+            className="btn-secondary h-11 w-11 px-0"
+            disabled={v.total >= 21}
+            onClick={() =>
+              setCards([...cards, { rank, suit: (['S', 'H', 'D', 'C'] as const)[cards.length % 4] }])
+            }
+          >
             {val === 1 ? 'A' : val}
           </button>
         ))}
@@ -180,19 +250,40 @@ export function DealerRulesDemo() {
       return c;
     };
     const d = [draw(), draw()];
-    const out: { cards: Card[]; text: string }[] = [{ cards: d.slice(), text: `Dealer has ${describeHand(d)}.` }];
+    const out: { cards: Card[]; text: string }[] = [
+      { cards: d.slice(), text: `Dealer has ${describeHand(d)}.` },
+    ];
     while (dealerShouldHit({ ...DEFAULT_RULES, dealerHitsSoft17: h17 }, d)) {
       const v = handValue(d);
       d.push(draw());
-      out.push({ cards: d.slice(), text: `${v.total < 17 ? `${v.total} is below 17, so the dealer hits` : 'Soft 17 at an H17 table: the dealer hits'}. Now ${describeHand(d)}.` });
+      out.push({
+        cards: d.slice(),
+        text: `${v.total < 17 ? `${v.total} is below 17, so the dealer hits` : 'Soft 17 at an H17 table: the dealer hits'}. Now ${describeHand(d)}.`,
+      });
     }
     const v = handValue(d);
-    out.push({ cards: d.slice(), text: v.total > 21 ? 'Bust!' : v.total === 17 && v.soft ? 'Soft 17 at an S17 table: the dealer stands.' : `The dealer stands on ${v.total}.` });
+    out.push({
+      cards: d.slice(),
+      text:
+        v.total > 21
+          ? 'Bust!'
+          : v.total === 17 && v.soft
+            ? 'Soft 17 at an S17 table: the dealer stands.'
+            : `The dealer stands on ${v.total}.`,
+    });
     return out;
   }, [seed, h17]);
   return (
     <div className="space-y-3">
-      <Segmented label="Soft 17 rule" value={h17 ? 'H17' : 'S17'} onChange={(x) => setH17(x === 'H17')} options={[{ value: 'S17', label: 'Stands (S17)' }, { value: 'H17', label: 'Hits (H17)' }]} />
+      <Segmented
+        label="Soft 17 rule"
+        value={h17 ? 'H17' : 'S17'}
+        onChange={(x) => setH17(x === 'H17')}
+        options={[
+          { value: 'S17', label: 'Stands (S17)' },
+          { value: 'H17', label: 'Hits (H17)' },
+        ]}
+      />
       <ol className="space-y-2">
         {steps.map((s, i) => (
           <li key={i} className="flex flex-wrap items-center gap-3">
@@ -219,16 +310,32 @@ export function UpcardDemo() {
   const data = UPS.map((u) => ({ up: upName(u), bust: t[u][DBUST] }));
   return (
     <div className="space-y-3">
-      <SimpleBars label="Dealer bust chance by upcard" data={data} x="up" bars={[{ key: 'bust', name: 'Dealer busts', color: C.best }]} yFormat={(v) => `${Math.round(v * 100)}%`} height={220} />
+      <SimpleBars
+        label="Dealer bust chance by upcard"
+        data={data}
+        x="up"
+        bars={[{ key: 'bust', name: 'Dealer busts', color: C.best }]}
+        yFormat={(v) => `${Math.round(v * 100)}%`}
+        height={220}
+      />
       <div role="group" aria-label="Choose an upcard" className="flex flex-wrap gap-1">
         {UPS.map((u) => (
-          <button key={u} type="button" aria-pressed={u === up} onClick={() => setUp(u)} className={`num h-10 w-10 rounded-lg font-bold ${u === up ? 'bg-best text-bg' : 'bg-surface2'}`}>
+          <button
+            key={u}
+            type="button"
+            aria-pressed={u === up}
+            onClick={() => setUp(u)}
+            className={`num h-10 w-10 rounded-lg font-bold ${u === up ? 'bg-best text-bg' : 'bg-surface2'}`}
+          >
             {upName(u)}
           </button>
         ))}
       </div>
       <div>
-        <p className="text-sm text-muted">How the dealer finishes with {upName(up)} showing ({rules.decks} decks, {rules.dealerHitsSoft17 ? 'H17' : 'S17'}):</p>
+        <p className="text-sm text-muted">
+          How the dealer finishes with {upName(up)} showing ({rules.decks} decks,{' '}
+          {rules.dealerHitsSoft17 ? 'H17' : 'S17'}):
+        </p>
         {DEALER_LABELS.map((l, i) => (
           <ProbabilityBar key={l} label={l} p={t[up][i]} tone={i === DBUST ? 'best' : 'neutral'} />
         ))}
@@ -240,17 +347,45 @@ export function UpcardDemo() {
 export function InsuranceDemo() {
   const [decks, setDecks] = useState<1 | 6 | 8 | 'infinite'>(6);
   const [tensInHand, setTens] = useState(0);
-  const known = [1, ...Array.from({ length: tensInHand }, () => 10), ...Array.from({ length: 2 - tensInHand }, () => 7)];
+  const known = [
+    1,
+    ...Array.from({ length: tensInHand }, () => 10),
+    ...Array.from({ length: 2 - tensInHand }, () => 7),
+  ];
   const ins = insuranceEV(decks, known);
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-4">
-        <Segmented label="Shoe" value={decks} onChange={setDecks} options={[{ value: 1, label: '1 deck' }, { value: 6, label: '6 decks' }, { value: 8, label: '8 decks' }, { value: 'infinite', label: 'Infinite' }]} />
-        <Segmented label="Tens in your hand" value={tensInHand} onChange={setTens} options={[{ value: 0, label: 'None' }, { value: 1, label: 'One' }, { value: 2, label: 'Two' }]} />
+        <Segmented
+          label="Shoe"
+          value={decks}
+          onChange={setDecks}
+          options={[
+            { value: 1, label: '1 deck' },
+            { value: 6, label: '6 decks' },
+            { value: 8, label: '8 decks' },
+            { value: 'infinite', label: 'Infinite' },
+          ]}
+        />
+        <Segmented
+          label="Tens in your hand"
+          value={tensInHand}
+          onChange={setTens}
+          options={[
+            { value: 0, label: 'None' },
+            { value: 1, label: 'One' },
+            { value: 2, label: 'Two' },
+          ]}
+        />
       </div>
-      <ProbabilityBar label="Hole card is a ten" p={ins.pTen} detail="Insurance needs more than 33.3% to break even." />
+      <ProbabilityBar
+        label="Hole card is a ten"
+        p={ins.pTen}
+        detail="Insurance needs more than 33.3% to break even."
+      />
       <p className="num text-lg">
-        Insurance EV: <strong className="text-mistake">{formatSigned(ins.ev * 100, 2)}%</strong> of the insurance bet
+        Insurance EV: <strong className="text-mistake">{formatSigned(ins.ev * 100, 2)}%</strong> of the
+        insurance bet
       </p>
     </div>
   );
@@ -263,23 +398,46 @@ export function CountingDemo() {
     .filter((b) => b.n > 2000)
     .map((b) => {
       const ci = meanInterval95(b.sum, b.sumSq, b.n);
-      return { tc: b.tc <= -4 ? '≤−4' : b.tc >= 6 ? '≥+6' : (b.tc > 0 ? '+' : '') + b.tc, ev: ci.estimate * 100, hw: ci.halfWidth * 100, n: b.n };
+      return {
+        tc: b.tc <= -4 ? '≤−4' : b.tc >= 6 ? '≥+6' : (b.tc > 0 ? '+' : '') + b.tc,
+        ev: ci.estimate * 100,
+        hw: ci.halfWidth * 100,
+        n: b.n,
+      };
     });
   return (
     <div className="space-y-3">
-      <button type="button" className="btn-primary" disabled={status === 'running'} onClick={() => run({ rules, hands: 3_000_000, seed: randomSeed() })}>
+      <button
+        type="button"
+        className="btn-primary"
+        disabled={status === 'running'}
+        onClick={() => run({ rules, hands: 3_000_000, seed: randomSeed() })}
+      >
         Simulate 3,000,000 hands with a Hi-Lo count
       </button>
       {status === 'running' && <ProgressBar value={progress} label="Simulation progress" />}
       {result && (
         <>
-          <SimpleBars label="Average result by true count" data={data.map((d) => ({ tc: d.tc, ev: d.ev }))} x="tc" bars={[{ key: 'ev', name: 'EV per hand (%)', color: C.accent }]} yFormat={(v) => `${v.toFixed(1)}%`} height={240} />
+          <SimpleBars
+            label="Average result by true count"
+            data={data.map((d) => ({ tc: d.tc, ev: d.ev }))}
+            x="tc"
+            bars={[{ key: 'ev', name: 'EV per hand (%)', color: C.accent }]}
+            yFormat={(v) => `${v.toFixed(1)}%`}
+            height={240}
+          />
           <table className="num w-full text-sm">
             <thead className="text-muted">
               <tr>
-                <th scope="col" className="text-left">True count</th>
-                <th scope="col" className="text-right">Hands</th>
-                <th scope="col" className="text-right">EV per hand (95% CI)</th>
+                <th scope="col" className="text-left">
+                  True count
+                </th>
+                <th scope="col" className="text-right">
+                  Hands
+                </th>
+                <th scope="col" className="text-right">
+                  EV per hand (95% CI)
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -295,7 +453,8 @@ export function CountingDemo() {
             </tbody>
           </table>
           <p className="text-xs text-muted">
-            Basic strategy, flat bets, {rules.decks} decks, {Math.round(rules.penetration * 100)}% penetration. Most hands are played at counts near zero, where the house keeps its edge.
+            Basic strategy, flat bets, {rules.decks} decks, {Math.round(rules.penetration * 100)}%
+            penetration. Most hands are played at counts near zero, where the house keeps its edge.
           </p>
         </>
       )}
@@ -305,9 +464,21 @@ export function CountingDemo() {
 
 const SIGNALS = [
   { action: 'Hit', faceUp: 'Tap the table behind your cards', faceDown: 'Scratch the cards toward you' },
-  { action: 'Stand', faceUp: 'Wave your hand flat over your cards', faceDown: 'Tuck the cards under your chips' },
-  { action: 'Double', faceUp: 'Put equal chips next to your bet, point one finger', faceDown: 'Put equal chips next to your bet, point one finger' },
-  { action: 'Split', faceUp: 'Put equal chips next to your bet, make a V with two fingers', faceDown: 'Put equal chips next to your bet, make a V with two fingers' },
+  {
+    action: 'Stand',
+    faceUp: 'Wave your hand flat over your cards',
+    faceDown: 'Tuck the cards under your chips',
+  },
+  {
+    action: 'Double',
+    faceUp: 'Put equal chips next to your bet, point one finger',
+    faceDown: 'Put equal chips next to your bet, point one finger',
+  },
+  {
+    action: 'Split',
+    faceUp: 'Put equal chips next to your bet, make a V with two fingers',
+    faceDown: 'Put equal chips next to your bet, make a V with two fingers',
+  },
 ];
 
 export function SignalsDemo() {
@@ -320,15 +491,23 @@ export function SignalsDemo() {
       <table className="w-full text-sm">
         <thead className="text-muted">
           <tr>
-            <th scope="col" className="text-left">Decision</th>
-            <th scope="col" className="text-left">Face-up shoe game</th>
-            <th scope="col" className="text-left">Hand-held game</th>
+            <th scope="col" className="text-left">
+              Decision
+            </th>
+            <th scope="col" className="text-left">
+              Face-up shoe game
+            </th>
+            <th scope="col" className="text-left">
+              Hand-held game
+            </th>
           </tr>
         </thead>
         <tbody>
           {SIGNALS.map((s) => (
             <tr key={s.action} className="border-t border-border">
-              <th scope="row" className="py-1 text-left">{s.action}</th>
+              <th scope="row" className="py-1 text-left">
+                {s.action}
+              </th>
               <td>{s.faceUp}</td>
               <td>{s.faceDown}</td>
             </tr>
@@ -336,7 +515,9 @@ export function SignalsDemo() {
         </tbody>
       </table>
       <div className="rounded-lg bg-surface2 p-3">
-        <p className="font-semibold">Quick check: in a face-up game, which gesture means “{target.action}”?</p>
+        <p className="font-semibold">
+          Quick check: in a face-up game, which gesture means “{target.action}”?
+        </p>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
           {SIGNALS.map((s, k) => (
             <button

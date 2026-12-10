@@ -18,7 +18,9 @@ const ROUTES = [
   '/about',
 ];
 
-test('age gate appears on first visit to every page, and the footer is always present', async ({ browser }) => {
+test('age gate appears on first visit to every page, and the footer is always present', async ({
+  browser,
+}) => {
   for (const route of ROUTES) {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();

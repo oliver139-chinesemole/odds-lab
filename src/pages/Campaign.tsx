@@ -12,7 +12,10 @@ export default function Campaign() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold">Campaign</h1>
-          <p className="mt-1 text-muted">From your first hand to a real casino table, one short level at a time. Retries are unlimited and instant.</p>
+          <p className="mt-1 text-muted">
+            From your first hand to a real casino table, one short level at a time. Retries are unlimited and
+            instant.
+          </p>
         </div>
         {next && (
           <Link to={`/campaign/${next.world}/${next.id}`} className="btn-primary px-6 py-3">
@@ -22,7 +25,12 @@ export default function Campaign() {
       </header>
 
       {Object.keys(progress.campaign.levels).length === 0 && (
-        <CoachBubble lines={["I'm Ace. I'll coach you through every world.", 'Stars come from good decisions, never from lucky chips. Start with World 0.']} />
+        <CoachBubble
+          lines={[
+            "I'm Ace. I'll coach you through every world.",
+            'Stars come from good decisions, never from lucky chips. Start with World 0.',
+          ]}
+        />
       )}
 
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -48,7 +56,9 @@ export default function Campaign() {
                     <span className="sr-only">stars</span>
                   </span>
                 </span>
-                {badges.includes(w.badge.id) && <span className="text-sm font-semibold text-accent">🏅 {w.badge.name}</span>}
+                {badges.includes(w.badge.id) && (
+                  <span className="text-sm font-semibold text-accent">🏅 {w.badge.name}</span>
+                )}
               </Link>
             </li>
           );

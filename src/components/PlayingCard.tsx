@@ -20,7 +20,14 @@ export interface PlayingCardProps {
  * SVG playing card (original artwork). Rank and suit symbol are always visible, and the
  * accessible name is spoken ("Ace of spades"), so suit never depends on color alone.
  */
-export function PlayingCard({ card, faceDown, size = 'md', highlight, dealt, className = '' }: PlayingCardProps) {
+export function PlayingCard({
+  card,
+  faceDown,
+  size = 'md',
+  highlight,
+  dealt,
+  className = '',
+}: PlayingCardProps) {
   const { fourColorDeck } = useSettings();
   const backId = `card-back-${useId().replace(/:/g, '')}`;
   const ring =
@@ -37,14 +44,37 @@ export function PlayingCard({ card, faceDown, size = 'md', highlight, dealt, cla
     return (
       <svg viewBox="0 0 100 140" className={cls} role="img" aria-label="Face-down card">
         <defs>
-          <pattern id={backId} width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <pattern
+            id={backId}
+            width="10"
+            height="10"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
             <rect width="10" height="10" fill="#0f3d2c" />
             <rect width="5" height="10" fill="#14513a" />
           </pattern>
         </defs>
         <rect x="1" y="1" width="98" height="138" rx="9" fill="#f8faf9" stroke="#9ca3af" />
-        <rect x="7" y="7" width="86" height="126" rx="6" fill={`url(#${backId})`} stroke="#2dd4bf" strokeWidth="1.5" />
-        <text x="50" y="78" textAnchor="middle" fontSize="22" fill="#2dd4bf" fontFamily="Georgia, serif" aria-hidden="true">
+        <rect
+          x="7"
+          y="7"
+          width="86"
+          height="126"
+          rx="6"
+          fill={`url(#${backId})`}
+          stroke="#2dd4bf"
+          strokeWidth="1.5"
+        />
+        <text
+          x="50"
+          y="78"
+          textAnchor="middle"
+          fontSize="22"
+          fill="#2dd4bf"
+          fontFamily="Georgia, serif"
+          aria-hidden="true"
+        >
           %
         </text>
       </svg>

@@ -27,11 +27,17 @@ export default function Progress() {
 
   const chart = useMemo(() => {
     const d = activeKey ? progress.drills[activeKey] : undefined;
-    return (d?.history ?? []).map((h) => ({ day: new Date(h.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), accuracy: h.total ? h.correct / h.total : 0, total: h.total }));
+    return (d?.history ?? []).map((h) => ({
+      day: new Date(h.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+      accuracy: h.total ? h.correct / h.total : 0,
+      total: h.total,
+    }));
   }, [progress.drills, activeKey]);
 
   const doExport = () => {
-    const blob = new Blob([exportState({ ageGate: state.ageGate, settings: state.settings, progress })], { type: 'application/json' });
+    const blob = new Blob([exportState({ ageGate: state.ageGate, settings: state.settings, progress })], {
+      type: 'application/json',
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -51,7 +57,10 @@ export default function Progress() {
     setImportMsg('Progress imported.');
   };
 
-  const lessonsDone = LESSON_SETS.reduce((s, set) => s + set.lessons.filter((l) => progress.lessons[l.id]).length, 0);
+  const lessonsDone = LESSON_SETS.reduce(
+    (s, set) => s + set.lessons.filter((l) => progress.lessons[l.id]).length,
+    0,
+  );
   const lessonsTotal = LESSON_SETS.reduce((s, set) => s + set.lessons.length, 0);
   const totalStars = WORLDS.reduce((s, w) => s + worldStars(progress, w), 0);
 
@@ -60,7 +69,9 @@ export default function Progress() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold">Your progress</h1>
-          <p className="text-muted">Saved only in this browser. Export a copy to move it to another device.</p>
+          <p className="text-muted">
+            Saved only in this browser. Export a copy to move it to another device.
+          </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn-secondary" onClick={doExport}>
@@ -84,7 +95,11 @@ export default function Progress() {
           {confirmReset ? (
             <span className="flex items-center gap-2 rounded-lg border border-warn p-1 pl-3 text-sm">
               Erase all progress? This can't be undone.
-              <button type="button" className="btn bg-warn text-bg" onClick={() => (state.resetProgress(), setConfirmReset(false))}>
+              <button
+                type="button"
+                className="btn bg-warn text-bg"
+                onClick={() => (state.resetProgress(), setConfirmReset(false))}
+              >
                 Erase
               </button>
               <button type="button" className="btn-ghost" onClick={() => setConfirmReset(false)}>
@@ -101,9 +116,21 @@ export default function Progress() {
       {importMsg && <Callout tone={importMsg.startsWith('Progress') ? 'best' : 'warn'}>{importMsg}</Callout>}
 
       <div className="grid gap-2 sm:grid-cols-3">
-        <StatCard label="Campaign stars" value={totalStars} sub={`${progress.campaign.badges.length} badge${progress.campaign.badges.length === 1 ? '' : 's'}`} />
+        <StatCard
+          label="Campaign stars"
+          value={totalStars}
+          sub={`${progress.campaign.badges.length} badge${progress.campaign.badges.length === 1 ? '' : 's'}`}
+        />
         <StatCard label="Lessons completed" value={`${lessonsDone} / ${lessonsTotal}`} />
-        <StatCard label="Drill answers" value={formatInt(Object.values(progress.drills).reduce((s, d) => s + d.history.reduce((a, h) => a + h.total, 0), 0))} />
+        <StatCard
+          label="Drill answers"
+          value={formatInt(
+            Object.values(progress.drills).reduce(
+              (s, d) => s + d.history.reduce((a, h) => a + h.total, 0),
+              0,
+            ),
+          )}
+        />
       </div>
 
       <Section title="Campaign">
@@ -126,7 +153,9 @@ export default function Progress() {
                   </li>
                 ))}
               </ul>
-              {progress.campaign.badges.includes(w.badge.id) && <p className="mt-2 text-sm text-accent">🏅 {badgeById(w.badge.id)?.name}</p>}
+              {progress.campaign.badges.includes(w.badge.id) && (
+                <p className="mt-2 text-sm text-accent">🏅 {badgeById(w.badge.id)?.name}</p>
+              )}
             </li>
           ))}
         </ul>
@@ -146,7 +175,9 @@ export default function Progress() {
                     <li key={l.id} className="flex justify-between gap-2">
                       <span>
                         <span aria-hidden="true">{progress.lessons[l.id] ? '✓ ' : '○ '}</span>
-                        <span className="sr-only">{progress.lessons[l.id] ? 'Completed: ' : 'Not started: '}</span>
+                        <span className="sr-only">
+                          {progress.lessons[l.id] ? 'Completed: ' : 'Not started: '}
+                        </span>
                         {l.title}
                       </span>
                       <span className="num text-muted">{q ? `${Math.round(q.best * 100)}%` : '—'}</span>
@@ -164,8 +195,21 @@ export default function Progress() {
           <p className="text-muted">No drills yet. Try the Train tab of any game.</p>
         ) : (
           <div className="space-y-3">
-            <Select label="Drill" value={activeKey} onChange={setDrillKey} options={drillKeys.map((k) => ({ value: k, label: poolForKey(k)?.title ?? k }))} />
-            <SimpleLine label="Daily drill accuracy" data={chart as unknown as Record<string, number>[]} x="day" lines={[{ key: 'accuracy', name: 'Accuracy' }]} yDomain={[0, 1]} yFormat={(v) => `${Math.round(v * 100)}%`} height={220} />
+            <Select
+              label="Drill"
+              value={activeKey}
+              onChange={setDrillKey}
+              options={drillKeys.map((k) => ({ value: k, label: poolForKey(k)?.title ?? k }))}
+            />
+            <SimpleLine
+              label="Daily drill accuracy"
+              data={chart as unknown as Record<string, number>[]}
+              x="day"
+              lines={[{ key: 'accuracy', name: 'Accuracy' }]}
+              yDomain={[0, 1]}
+              yFormat={(v) => `${Math.round(v * 100)}%`}
+              height={220}
+            />
             <div>
               <h3 className="font-semibold">Weakest spots</h3>
               {weakSpots(progress.drills[activeKey], 8).length ? (
@@ -173,7 +217,9 @@ export default function Progress() {
                   {weakSpots(progress.drills[activeKey], 8).map((id) => (
                     <li key={id} className="flex justify-between gap-2">
                       <span>{poolForKey(activeKey)?.label?.(id) ?? id}</span>
-                      <span className="num text-muted">missed {progress.drills[activeKey].misses[id] ?? 0}×</span>
+                      <span className="num text-muted">
+                        missed {progress.drills[activeKey].misses[id] ?? 0}×
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -203,7 +249,9 @@ export default function Progress() {
                     <dt className="text-muted">Mistake cost</dt>
                     <dd>{p.mistakeCost.toFixed(2)} units</dd>
                     <dt className="text-muted">{g.houseBanked ? 'Result vs expected' : 'Result'}</dt>
-                    <dd>{g.houseBanked ? `${p.net.toFixed(0)} vs ${p.expected.toFixed(1)}` : p.net.toFixed(0)}</dd>
+                    <dd>
+                      {g.houseBanked ? `${p.net.toFixed(0)} vs ${p.expected.toFixed(1)}` : p.net.toFixed(0)}
+                    </dd>
                   </dl>
                 ) : (
                   <p className="mt-1 text-muted">No hands played yet.</p>

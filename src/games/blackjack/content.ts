@@ -6,7 +6,10 @@ export const NATURAL_DERIVATION = (decks: number): Derivation => {
   const n = 52 * decks;
   return {
     steps: [
-      { tex: String.raw`P(\text{natural}) = 2 \cdot \frac{\text{aces}}{N}\cdot\frac{\text{tens}}{N-1}`, note: 'Two orders: ace first or ten first. N is the number of cards in the shoe.' },
+      {
+        tex: String.raw`P(\text{natural}) = 2 \cdot \frac{\text{aces}}{N}\cdot\frac{\text{tens}}{N-1}`,
+        note: 'Two orders: ace first or ten first. N is the number of cards in the shoe.',
+      },
       { tex: String.raw`= 2\cdot\frac{${4 * decks}}{${n}}\cdot\frac{${16 * decks}}{${n - 1}}` },
     ],
   };
@@ -15,8 +18,14 @@ export const NATURAL_DERIVATION = (decks: number): Derivation => {
 export const DEALER_DERIVATION: Derivation = {
   intro: 'The dealer has no choices, so we can follow every possible sequence of cards.',
   steps: [
-    { tex: String.raw`P(\text{final} = x \mid \text{hand}) = \sum_{c} P(c)\,P(\text{final} = x \mid \text{hand} + c)`, note: 'Recursion: draw each possible next card, weighted by how many of it remain.' },
-    { tex: String.raw`\text{stop when total} \ge 17 \;(\text{or soft }17\text{ under S17})`, note: 'In the exact version the shoe shrinks after every card. The infinite-deck version keeps every card at 1/13 (tens 4/13).' },
+    {
+      tex: String.raw`P(\text{final} = x \mid \text{hand}) = \sum_{c} P(c)\,P(\text{final} = x \mid \text{hand} + c)`,
+      note: 'Recursion: draw each possible next card, weighted by how many of it remain.',
+    },
+    {
+      tex: String.raw`\text{stop when total} \ge 17 \;(\text{or soft }17\text{ under S17})`,
+      note: 'In the exact version the shoe shrinks after every card. The infinite-deck version keeps every card at 1/13 (tens 4/13).',
+    },
   ],
 };
 
@@ -37,9 +46,32 @@ You play against the dealer, not against other players. Each player and the deal
 6. Closer to 21 than the dealer wins 1 to 1; a tie is a push (bet returned).
 `,
     quiz: [
-      { kind: 'choice', prompt: 'You bust, then the dealer also busts. What happens to your bet?', options: ['You lose it', 'Push', 'You win', 'It depends on the table'], answer: 0, explain: 'Players act first. A bust loses immediately; this is where the house edge comes from.' },
-      { kind: 'numeric', prompt: 'You bet 10 and get a blackjack at a 3:2 table. How much do you win?', answer: 15, tolerance: 0, explain: '3:2 means 3 for every 2 bet: 10 × 1.5 = 15.' },
-      { kind: 'choice', prompt: 'What does "double down" mean?', options: ['Double your bet and take exactly one more card', 'Take two more cards', 'Split your hand in two', 'Double your bet and keep hitting'], answer: 0, explain: 'You double the bet and receive exactly one card.' },
+      {
+        kind: 'choice',
+        prompt: 'You bust, then the dealer also busts. What happens to your bet?',
+        options: ['You lose it', 'Push', 'You win', 'It depends on the table'],
+        answer: 0,
+        explain: 'Players act first. A bust loses immediately; this is where the house edge comes from.',
+      },
+      {
+        kind: 'numeric',
+        prompt: 'You bet 10 and get a blackjack at a 3:2 table. How much do you win?',
+        answer: 15,
+        tolerance: 0,
+        explain: '3:2 means 3 for every 2 bet: 10 × 1.5 = 15.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'What does "double down" mean?',
+        options: [
+          'Double your bet and take exactly one more card',
+          'Take two more cards',
+          'Split your hand in two',
+          'Double your bet and keep hitting',
+        ],
+        answer: 0,
+        explain: 'You double the bet and receive exactly one card.',
+      },
     ],
   },
   {
@@ -55,9 +87,27 @@ Every other hand is [[hard-total|hard]]: 10-7 is **hard 17**, and so is A-6-10 (
 Soft hands matter because the right play is often different. Basic strategy hits or doubles soft 17, but always stands on hard 17.
 `,
     quiz: [
-      { kind: 'choice', prompt: 'A, 6 is…', options: ['Soft 17', 'Hard 17', 'Soft 7', 'Hard 7'], answer: 0, explain: 'The ace counts 11: 11 + 6 = soft 17.' },
-      { kind: 'choice', prompt: 'A, 6, 10 is…', options: ['Hard 17', 'Soft 17', 'Bust', 'Soft 27'], answer: 0, explain: 'Counting the ace as 11 would make 27, so it counts 1: hard 17.' },
-      { kind: 'choice', prompt: 'Can a soft hand bust on the next card?', options: ['No', 'Yes'], answer: 0, explain: 'The ace can switch from 11 to 1, which absorbs up to 10 points.' },
+      {
+        kind: 'choice',
+        prompt: 'A, 6 is…',
+        options: ['Soft 17', 'Hard 17', 'Soft 7', 'Hard 7'],
+        answer: 0,
+        explain: 'The ace counts 11: 11 + 6 = soft 17.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'A, 6, 10 is…',
+        options: ['Hard 17', 'Soft 17', 'Bust', 'Soft 27'],
+        answer: 0,
+        explain: 'Counting the ace as 11 would make 27, so it counts 1: hard 17.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Can a soft hand bust on the next card?',
+        options: ['No', 'Yes'],
+        answer: 0,
+        explain: 'The ace can switch from 11 to 1, which absorbs up to 10 points.',
+      },
     ],
   },
   {
@@ -73,9 +123,27 @@ Most US tables use a hole card and a **peek**: with an ace or ten showing, the d
 Because the dealer's play is fixed, we can compute exactly how often the dealer finishes on each total. See the Odds tab.
 `,
     quiz: [
-      { kind: 'choice', prompt: 'The dealer has 16. What must the dealer do?', options: ['Hit', 'Stand', 'Depends on the players'], answer: 0, explain: 'The dealer always hits 16 or less.' },
-      { kind: 'choice', prompt: 'At an H17 table, the dealer holds A, 6. What happens?', options: ['The dealer hits', 'The dealer stands'], answer: 0, explain: 'H17: the dealer hits soft 17.' },
-      { kind: 'choice', prompt: 'Which rule is better for the player?', options: ['S17 (dealer stands on soft 17)', 'H17 (dealer hits soft 17)'], answer: 0, explain: 'Hitting soft 17 lets the dealer improve more often. The Odds tab measures the difference.' },
+      {
+        kind: 'choice',
+        prompt: 'The dealer has 16. What must the dealer do?',
+        options: ['Hit', 'Stand', 'Depends on the players'],
+        answer: 0,
+        explain: 'The dealer always hits 16 or less.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'At an H17 table, the dealer holds A, 6. What happens?',
+        options: ['The dealer hits', 'The dealer stands'],
+        answer: 0,
+        explain: 'H17: the dealer hits soft 17.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Which rule is better for the player?',
+        options: ['S17 (dealer stands on soft 17)', 'H17 (dealer hits soft 17)'],
+        answer: 0,
+        explain: 'Hitting soft 17 lets the dealer improve more often. The Odds tab measures the difference.',
+      },
     ],
   },
   {
@@ -94,9 +162,37 @@ Casinos ask you to signal decisions with your hands so the overhead cameras can 
 In a face-up shoe game, **don't touch the cards**. Don't touch your bet once the cards are out. Buy in by placing cash on the table, not in the dealer's hand.
 `,
     quiz: [
-      { kind: 'choice', prompt: 'Face-up shoe game. How do you ask for a hit?', options: ['Tap the table behind your cards', 'Pick up your cards', 'Wave your hand over the cards', 'Push your chips forward'], answer: 0, explain: 'Tap or point at the table behind your cards.' },
-      { kind: 'choice', prompt: 'How do you double down?', options: ['Put equal chips next to your bet and point one finger', 'Stack more chips on top of your bet', 'Say "double" and wave', 'Hand chips to the dealer'], answer: 0, explain: 'Next to, not on top of, the original bet.' },
-      { kind: 'choice', prompt: 'In a face-up shoe game, may you touch your cards?', options: ['No', 'Yes, to look at them', 'Only to split'], answer: 0, explain: 'In face-up games players never touch the cards.' },
+      {
+        kind: 'choice',
+        prompt: 'Face-up shoe game. How do you ask for a hit?',
+        options: [
+          'Tap the table behind your cards',
+          'Pick up your cards',
+          'Wave your hand over the cards',
+          'Push your chips forward',
+        ],
+        answer: 0,
+        explain: 'Tap or point at the table behind your cards.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'How do you double down?',
+        options: [
+          'Put equal chips next to your bet and point one finger',
+          'Stack more chips on top of your bet',
+          'Say "double" and wave',
+          'Hand chips to the dealer',
+        ],
+        answer: 0,
+        explain: 'Next to, not on top of, the original bet.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'In a face-up shoe game, may you touch your cards?',
+        options: ['No', 'Yes, to look at them', 'Only to split'],
+        answer: 0,
+        explain: 'In face-up games players never touch the cards.',
+      },
     ],
   },
 ];
@@ -114,9 +210,37 @@ The chart above is generated by Odds Lab for the rules you selected: it follows 
 Basic strategy **reduces** the house edge to roughly half a percent at a typical 6-deck table. It never removes it, because you act first and can bust before the dealer does.
 `,
     quiz: [
-      { kind: 'choice', prompt: 'Basic strategy is…', options: ['The play with the highest EV for your hand and the upcard', 'A system that beats the casino', 'The way most players play', 'Hit until 17 like the dealer'], answer: 0, explain: 'It is an EV maximizer for each situation, given the rules.' },
-      { kind: 'choice', prompt: 'Why does the house keep an edge against perfect basic strategy?', options: ['You act first and lose if you bust, even if the dealer busts too', 'The dealer cheats', 'The cards are marked', 'It does not; basic strategy wins'], answer: 0, explain: 'The double-bust rule is the core of the house edge.' },
-      { kind: 'choice', prompt: 'If the table rules change (say H17 instead of S17), the best play…', options: ['Can change in a few cells', 'Never changes', 'Always becomes "hit"'], answer: 0, explain: 'Strategy depends on the rules, which is why Odds Lab computes it for your rule set.' },
+      {
+        kind: 'choice',
+        prompt: 'Basic strategy is…',
+        options: [
+          'The play with the highest EV for your hand and the upcard',
+          'A system that beats the casino',
+          'The way most players play',
+          'Hit until 17 like the dealer',
+        ],
+        answer: 0,
+        explain: 'It is an EV maximizer for each situation, given the rules.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Why does the house keep an edge against perfect basic strategy?',
+        options: [
+          'You act first and lose if you bust, even if the dealer busts too',
+          'The dealer cheats',
+          'The cards are marked',
+          'It does not; basic strategy wins',
+        ],
+        answer: 0,
+        explain: 'The double-bust rule is the core of the house edge.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'If the table rules change (say H17 instead of S17), the best play…',
+        options: ['Can change in a few cells', 'Never changes', 'Always becomes "hit"'],
+        answer: 0,
+        explain: 'Strategy depends on the rules, which is why Odds Lab computes it for your rule set.',
+      },
     ],
   },
   {
@@ -130,9 +254,28 @@ The dealer must keep hitting until 17, so a dealer showing **4, 5 or 6** often e
 That's why basic strategy **stands on 12–16 against 4–6** (let the dealer take the risk) but **hits 12–16 against 7–A** (standing only wins if the dealer busts, which is unlikely). It's also why you double most often against weak upcards.
 `,
     quiz: [
-      { kind: 'choice', prompt: 'Which upcard makes the dealer bust most often?', options: ['6', '7', '10', 'A'], answer: 0, explain: 'Around 42% for a 6 (S17).' },
-      { kind: 'choice', prompt: 'You have hard 15. The dealer shows 10. Standing wins only if…', options: ['The dealer busts', 'The dealer gets 17', 'Never', 'You get lucky on the next card'], answer: 0, explain: 'The dealer always finishes on 17+ or busts, so 15 only wins on a dealer bust (about 21% against a 10).' },
-      { kind: 'choice', prompt: 'Against a 5, basic strategy usually…', options: ['Stands on stiff hands and doubles more', 'Hits everything', 'Surrenders'], answer: 0, explain: 'A 5 upcard busts about 42% of the time.' },
+      {
+        kind: 'choice',
+        prompt: 'Which upcard makes the dealer bust most often?',
+        options: ['6', '7', '10', 'A'],
+        answer: 0,
+        explain: 'Around 42% for a 6 (S17).',
+      },
+      {
+        kind: 'choice',
+        prompt: 'You have hard 15. The dealer shows 10. Standing wins only if…',
+        options: ['The dealer busts', 'The dealer gets 17', 'Never', 'You get lucky on the next card'],
+        answer: 0,
+        explain:
+          'The dealer always finishes on 17+ or busts, so 15 only wins on a dealer bust (about 21% against a 10).',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Against a 5, basic strategy usually…',
+        options: ['Stands on stiff hands and doubles more', 'Hits everything', 'Surrenders'],
+        answer: 0,
+        explain: 'A 5 upcard busts about 42% of the time.',
+      },
     ],
   },
   {
@@ -150,19 +293,45 @@ That's a **separate bet**, and it only breaks even if more than one third of the
     derivation: {
       steps: [
         { tex: String.raw`EV = 2\cdot P(\text{ten}) - 1\cdot(1 - P(\text{ten})) = 3P(\text{ten}) - 1` },
-        { tex: String.raw`P(\text{ten}) = \tfrac{4}{13} \Rightarrow EV = \tfrac{12}{13} - 1 = -\tfrac{1}{13} \approx -7.69\%` },
+        {
+          tex: String.raw`P(\text{ten}) = \tfrac{4}{13} \Rightarrow EV = \tfrac{12}{13} - 1 = -\tfrac{1}{13} \approx -7.69\%`,
+        },
       ],
     },
     quiz: [
-      { kind: 'numeric', prompt: 'Infinite deck: what is the EV of insurance per unit bet? (in %, e.g. −5)', answer: -7.69, tolerance: 0.1, unit: '%', explain: '3 × 4/13 − 1 = −1/13 ≈ −7.69%.' },
-      { kind: 'choice', prompt: 'You have blackjack and the dealer shows an ace. "Even money?"', options: ['Decline: it is insurance in disguise', 'Always take it', 'Only at 6-deck tables'], answer: 0, explain: 'Even money is exactly insurance on your blackjack. It has the same negative EV.' },
-      { kind: 'choice', prompt: 'Insurance would be a good bet only if…', options: ['More than 1/3 of the unseen cards were tens', 'The dealer looked nervous', 'You had a big hand to protect'], answer: 0, explain: '3P − 1 > 0 means P > 1/3.' },
+      {
+        kind: 'numeric',
+        prompt: 'Infinite deck: what is the EV of insurance per unit bet? (in %, e.g. −5)',
+        answer: -7.69,
+        tolerance: 0.1,
+        unit: '%',
+        explain: '3 × 4/13 − 1 = −1/13 ≈ −7.69%.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'You have blackjack and the dealer shows an ace. "Even money?"',
+        options: ['Decline: it is insurance in disguise', 'Always take it', 'Only at 6-deck tables'],
+        answer: 0,
+        explain: 'Even money is exactly insurance on your blackjack. It has the same negative EV.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Insurance would be a good bet only if…',
+        options: [
+          'More than 1/3 of the unseen cards were tens',
+          'The dealer looked nervous',
+          'You had a big hand to protect',
+        ],
+        answer: 0,
+        explain: '3P − 1 > 0 means P > 1/3.',
+      },
     ],
   },
   {
     id: 'bj-counting',
     title: 'Card counting: what it is and why casinos fight it',
-    summary: 'The cards left in the shoe change the odds. Casinos respond by shuffling early and barring counters.',
+    summary:
+      'The cards left in the shoe change the odds. Casinos respond by shuffling early and barring counters.',
     demo: 'bj-counting',
     body: String.raw`
 Blackjack is dealt from a shoe, so the cards already played change what's left ([[dependent|dependent events]]). A shoe rich in tens and aces helps the player: more blackjacks (paid 3 to 2) and more dealer busts.
@@ -177,9 +346,27 @@ Why it rarely makes money in practice:
 Odds Lab teaches this to explain the math. It isn't a plan to profit.
 `,
     quiz: [
-      { kind: 'choice', prompt: 'In Hi-Lo, which cards make the running count go down?', options: ['Tens and aces', '2 through 6', '7 through 9', 'Only aces'], answer: 0, explain: 'Tens and aces count −1; 2–6 count +1.' },
-      { kind: 'choice', prompt: 'Running count +6 with 3 decks left. True count?', options: ['+2', '+6', '+18', '+3'], answer: 0, explain: '6 ÷ 3 = +2.' },
-      { kind: 'choice', prompt: 'What can a casino legally do about a suspected counter in most places?', options: ['Shuffle more often, limit bets or ask them to leave', 'Nothing', 'Fine them'], answer: 0, explain: 'Casinos can refuse play. Counting is not cheating, but it is unwelcome.' },
+      {
+        kind: 'choice',
+        prompt: 'In Hi-Lo, which cards make the running count go down?',
+        options: ['Tens and aces', '2 through 6', '7 through 9', 'Only aces'],
+        answer: 0,
+        explain: 'Tens and aces count −1; 2–6 count +1.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Running count +6 with 3 decks left. True count?',
+        options: ['+2', '+6', '+18', '+3'],
+        answer: 0,
+        explain: '6 ÷ 3 = +2.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'What can a casino legally do about a suspected counter in most places?',
+        options: ['Shuffle more often, limit bets or ask them to leave', 'Nothing', 'Fine them'],
+        answer: 0,
+        explain: 'Casinos can refuse play. Counting is not cheating, but it is unwelcome.',
+      },
     ],
   },
 ];

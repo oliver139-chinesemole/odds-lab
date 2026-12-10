@@ -64,7 +64,10 @@ export interface StreakStats {
   afterBankerRun: Record<Short, number>;
 }
 
-export function baccaratStreakStats({ shoes, seed, decks = 8 }: { shoes: number; seed: number; decks?: number }, onProgress?: (d: number, t: number) => void): StreakStats {
+export function baccaratStreakStats(
+  { shoes, seed, decks = 8 }: { shoes: number; seed: number; decks?: number },
+  onProgress?: (d: number, t: number) => void,
+): StreakStats {
   const rng = mulberry32(seed);
   const longest: Record<number, number> = {};
   const overall: Record<Short, number> = { B: 0, P: 0, T: 0 };

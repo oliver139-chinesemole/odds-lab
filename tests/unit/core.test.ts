@@ -12,7 +12,15 @@ import {
   parseCard,
   parseCards,
 } from '../../src/core/cards';
-import { factorial, frac, fracAdd, fracMul, fracToNumber, nCr, nCrNumber } from '../../src/core/combinatorics';
+import {
+  factorial,
+  frac,
+  fracAdd,
+  fracMul,
+  fracToNumber,
+  nCr,
+  nCrNumber,
+} from '../../src/core/combinatorics';
 import {
   formatEV,
   formatEVPer100,
@@ -22,7 +30,14 @@ import {
 } from '../../src/core/format';
 import { deriveSeed, formatSeed, mulberry32, parseSeed, randInt, shuffle } from '../../src/core/rng';
 import { meanValue, proportion, simulate } from '../../src/core/simulate';
-import { confidenceInterval95, mean, meanInterval95, percentileSorted, stdDev, variance } from '../../src/core/stats';
+import {
+  confidenceInterval95,
+  mean,
+  meanInterval95,
+  percentileSorted,
+  stdDev,
+  variance,
+} from '../../src/core/stats';
 
 describe('cards', () => {
   it('creates a 52-card deck with unique cards', () => {

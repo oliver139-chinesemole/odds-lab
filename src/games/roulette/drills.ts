@@ -10,7 +10,10 @@ const TYPES = Object.keys(BET_INFO) as BetType[];
 
 function payoutSpot(t: BetType, rng: Rng): DrillSpot {
   const pays = BET_INFO[t].pays;
-  const opts = shuffle([...new Set([pays, 35, 17, 11, 8, 5, 2, 1].filter((x) => x !== pays))].slice(0, 3).concat(pays), rng);
+  const opts = shuffle(
+    [...new Set([pays, 35, 17, 11, 8, 5, 2, 1].filter((x) => x !== pays))].slice(0, 3).concat(pays),
+    rng,
+  );
   return {
     id: `pays:${t}`,
     prompt: `What does a **${BET_INFO[t].label.toLowerCase()}** bet pay?`,
@@ -45,5 +48,8 @@ export const roulettePool: DrillPool = {
   id: 'roulette-bets',
   title: 'Roulette bets',
   drillKey: 'roulette-bets',
-  generate: (rng) => (rng() < 0.5 ? payoutSpot(TYPES[randInt(rng, TYPES.length)], rng) : edgeSpot(rng() < 0.5 ? 'european' : 'american', rng)),
+  generate: (rng) =>
+    rng() < 0.5
+      ? payoutSpot(TYPES[randInt(rng, TYPES.length)], rng)
+      : edgeSpot(rng() < 0.5 ? 'european' : 'american', rng),
 };

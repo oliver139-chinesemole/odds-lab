@@ -8,12 +8,17 @@ import { Loading } from '../components/ui';
 
 function useHouseEdge(game: GameId): HouseEdge | null {
   const rules = useApp((s) => s.settings.bjRules);
-  const [edge, setEdge] = useState<HouseEdge | null>(null);
+  // Synchronous values render on the first paint (no "Computing…" flash, no layout shift).
+  const [edge, setEdge] = useState<HouseEdge | null>(() => {
+    const v = GAME_MODULES[game].houseEdge?.();
+    return v && !(v instanceof Promise) ? v : null;
+  });
   useEffect(() => {
     let live = true;
-    setEdge(null);
     const v = GAME_MODULES[game].houseEdge?.();
-    if (v) Promise.resolve(v).then((e) => live && setEdge(e));
+    if (!v) return;
+    if (!(v instanceof Promise)) setEdge(v);
+    else v.then((e) => live && setEdge(e));
     return () => {
       live = false;
     };
@@ -38,14 +43,23 @@ export default function GameHub({ game }: { game: GameId }) {
           <p className="mt-1 text-muted">{info.blurb}</p>
         </div>
         {info.houseBanked && (
-          <Link to={`/bankroll?game=${game}`} className="rounded-xl border border-border bg-surface px-4 py-2 text-sm hover:border-best" data-testid="house-edge-banner">
+          <Link
+            to={`/bankroll?game=${game}`}
+            className="rounded-xl border border-border bg-surface px-4 py-2 text-sm hover:border-best"
+            data-testid="house-edge-banner"
+          >
             <span className="chip-label block">House edge</span>
-            <span className="num text-lg font-bold">{edge ? `${formatPercent(edge.value)} ${edge.label}` : 'Computing…'}</span>
+            <span className="num text-lg font-bold">
+              {edge ? `${formatPercent(edge.value)} ${edge.label}` : 'Computing…'}
+            </span>
             <span className="block text-xs text-best underline">What to expect after N hands →</span>
           </Link>
         )}
       </div>
-      <nav aria-label={`${info.name} sections`} className="mb-5 flex gap-1 overflow-x-auto border-b border-border">
+      <nav
+        aria-label={`${info.name} sections`}
+        className="mb-5 flex gap-1 overflow-x-auto border-b border-border"
+      >
         {GAME_TABS.map((t) => (
           <NavLink
             key={t}
@@ -53,7 +67,9 @@ export default function GameHub({ game }: { game: GameId }) {
             end
             className={({ isActive }) =>
               `-mb-px whitespace-nowrap border-b-2 px-2.5 py-2.5 text-[15px] font-semibold sm:px-4 sm:text-base ${
-                isActive || (t === active && !tab && t === 'learn') ? 'border-best text-best' : 'border-transparent text-muted hover:text-ink'
+                isActive || (t === active && !tab && t === 'learn')
+                  ? 'border-best text-best'
+                  : 'border-transparent text-muted hover:text-ink'
               }`
             }
           >
@@ -62,7 +78,13 @@ export default function GameHub({ game }: { game: GameId }) {
         ))}
       </nav>
       <Suspense fallback={<Loading />}>
-        {Tab ? <Tab /> : <p className="py-8 text-muted">The {TAB_LABELS[active]} section for {info.name} is being built.</p>}
+        {Tab ? (
+          <Tab />
+        ) : (
+          <p className="py-8 text-muted">
+            The {TAB_LABELS[active]} section for {info.name} is being built.
+          </p>
+        )}
       </Suspense>
     </div>
   );

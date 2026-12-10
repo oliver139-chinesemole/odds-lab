@@ -34,12 +34,19 @@ function evLossOf(spot: DrillSpot, choice: string): number {
   return Math.max(0, best - (spot.ev[choice] ?? best));
 }
 
-export function gradeSpot(spot: DrillSpot, choice: string, numeric?: number): { correct: boolean; evLoss: number } {
+export function gradeSpot(
+  spot: DrillSpot,
+  choice: string,
+  numeric?: number,
+): { correct: boolean; evLoss: number } {
   if (spot.numeric) {
     const ok = numeric !== undefined && Math.abs(numeric - spot.numeric.answer) <= spot.numeric.tolerance;
     return { correct: ok, evLoss: 0 };
   }
-  return { correct: choice === spot.best || !!spot.acceptable?.includes(choice), evLoss: evLossOf(spot, choice) };
+  return {
+    correct: choice === spot.best || !!spot.acceptable?.includes(choice),
+    evLoss: evLossOf(spot, choice),
+  };
 }
 
 /** Waits for the pool's async setup (if any), then runs the drill. */
@@ -63,13 +70,34 @@ export function DrillPlayer(props: DrillPlayerProps) {
   return <DrillRunner {...props} />;
 }
 
-function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecision, onFinish, mistakeNote, context }: DrillPlayerProps) {
+function DrillRunner({
+  pool,
+  seed,
+  rounds,
+  filter,
+  ids,
+  timerSec,
+  hints,
+  onDecision,
+  onFinish,
+  mistakeNote,
+  context,
+}: DrillPlayerProps) {
   const rng = useMemo(() => mulberry32(seed), [seed]);
   const updateProgress = useApp((s) => s.updateProgress);
   const sound = useApp((s) => s.settings.sound);
-  const weightsRef = useRef<Record<string, number>>(useApp.getState().progress.drills[pool.drillKey]?.weights ?? {});
-  const [spot, setSpot] = useState<DrillSpot>(() => nextSpot(pool, rng, weightsRef.current, { filter, ids, context }));
-  const [answer, setAnswer] = useState<{ choice: string; correct: boolean; evLoss: number; late: boolean } | null>(null);
+  const weightsRef = useRef<Record<string, number>>(
+    useApp.getState().progress.drills[pool.drillKey]?.weights ?? {},
+  );
+  const [spot, setSpot] = useState<DrillSpot>(() =>
+    nextSpot(pool, rng, weightsRef.current, { filter, ids, context }),
+  );
+  const [answer, setAnswer] = useState<{
+    choice: string;
+    correct: boolean;
+    evLoss: number;
+    late: boolean;
+  } | null>(null);
   const [numText, setNumText] = useState('');
   const [count, setCount] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
@@ -103,7 +131,8 @@ function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecis
         return next;
       });
       onDecision?.({ spot: spot.id, choice, bestChoice: spot.best, evLoss, timeMs, correct });
-      const bestLabel = spot.options?.find((o) => o.key === spot.best)?.label ?? String(spot.numeric?.answer ?? spot.best);
+      const bestLabel =
+        spot.options?.find((o) => o.key === spot.best)?.label ?? String(spot.numeric?.answer ?? spot.best);
       announce(correct ? 'Correct.' : `Mistake. Best answer: ${bestLabel}.`);
       setTimeout(() => nextRef.current?.focus(), 0);
     },
@@ -145,7 +174,15 @@ function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecis
   }, [answer, spot, choose, next]);
 
   useEffect(() => {
-    if (spot.cards?.length) announce(spot.cards.map((g) => `${g.label}: ${g.cards.map((c, i) => (g.hideFirst && i === 0 ? 'face-down card' : cardName(c))).join(', ')}`).join('. '));
+    if (spot.cards?.length)
+      announce(
+        spot.cards
+          .map(
+            (g) =>
+              `${g.label}: ${g.cards.map((c, i) => (g.hideFirst && i === 0 ? 'face-down card' : cardName(c))).join(', ')}`,
+          )
+          .join('. '),
+      );
   }, [spot]);
 
   const elapsed = (now - started.current) / 1000;
@@ -155,7 +192,10 @@ function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecis
   return (
     <div className="space-y-4" data-testid="drill">
       <div className="grid grid-cols-3 gap-2">
-        <StatCard label={rounds ? 'Progress' : 'Answered'} value={rounds ? `${Math.min(count, rounds)} / ${rounds}` : count} />
+        <StatCard
+          label={rounds ? 'Progress' : 'Answered'}
+          value={rounds ? `${Math.min(count, rounds)} / ${rounds}` : count}
+        />
         <StatCard label="Accuracy" value={count ? `${Math.round((correctCount / count) * 100)}%` : '—'} />
         <StatCard label="Streak" value={streak} />
       </div>
@@ -164,7 +204,13 @@ function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecis
         {spot.cards && (
           <div className="flex flex-wrap gap-6">
             {spot.cards.map((g, i) => (
-              <Hand key={`${spot.id}-${i}-${count}`} label={g.label} cards={g.cards} hideFirst={g.hideFirst} size="md" />
+              <Hand
+                key={`${spot.id}-${i}-${count}`}
+                label={g.label}
+                cards={g.cards}
+                hideFirst={g.hideFirst}
+                size="md"
+              />
             ))}
           </div>
         )}
@@ -173,9 +219,14 @@ function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecis
         {timerSec !== undefined && !answer && (
           <div className="flex items-center gap-2 text-sm" aria-hidden="true">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/30">
-              <div className={`h-full ${remaining > 0 ? 'bg-accent' : 'bg-mistake'}`} style={{ width: `${(remaining / timerSec) * 100}%` }} />
+              <div
+                className={`h-full ${remaining > 0 ? 'bg-accent' : 'bg-mistake'}`}
+                style={{ width: `${(remaining / timerSec) * 100}%` }}
+              />
             </div>
-            <span className="num w-20 text-right">{remaining > 0 ? `${remaining.toFixed(1)}s` : 'Dealer waiting'}</span>
+            <span className="num w-20 text-right">
+              {remaining > 0 ? `${remaining.toFixed(1)}s` : 'Dealer waiting'}
+            </span>
           </div>
         )}
       </div>
@@ -190,7 +241,9 @@ function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecis
           }}
         >
           <label className="flex flex-col gap-1">
-            <span className="chip-label">Your answer{spot.numeric.unit ? ` (${spot.numeric.unit})` : ''}</span>
+            <span className="chip-label">
+              Your answer{spot.numeric.unit ? ` (${spot.numeric.unit})` : ''}
+            </span>
             <input
               autoFocus
               inputMode="decimal"
@@ -207,7 +260,13 @@ function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecis
       ) : (
         <div role="group" aria-label="Your decision" className="flex flex-wrap gap-2">
           {spot.options?.map((o) => {
-            const state = answer ? (o.key === spot.best ? 'best' : o.key === answer.choice ? 'mistake' : '') : '';
+            const state = answer
+              ? o.key === spot.best
+                ? 'best'
+                : o.key === answer.choice
+                  ? 'mistake'
+                  : ''
+              : '';
             return (
               <button
                 key={o.key}
@@ -216,7 +275,11 @@ function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecis
                 onClick={() => choose(o.key)}
                 aria-keyshortcuts={o.hotkey}
                 className={`btn min-w-[6.5rem] border disabled:opacity-100 ${
-                  state === 'best' ? 'border-best bg-best/20' : state === 'mistake' ? 'border-mistake bg-mistake/20' : 'border-border bg-surface2 hover:border-best'
+                  state === 'best'
+                    ? 'border-best bg-best/20'
+                    : state === 'mistake'
+                      ? 'border-mistake bg-mistake/20'
+                      : 'border-border bg-surface2 hover:border-best'
                 }`}
               >
                 {o.label}
@@ -269,14 +332,23 @@ function DrillRunner({ pool, seed, rounds, filter, ids, timerSec, hints, onDecis
           data-testid="drill-feedback"
         >
           <p className="font-bold">
-            {answer.correct ? '✓ Correct' : `✗ Best answer: ${bestOpt?.label ?? spot.numeric?.answer ?? spot.best}`}
-            {!answer.correct && answer.evLoss > 0 && <span className="num font-normal"> · this choice costs {answer.evLoss.toFixed(3)} units</span>}
+            {answer.correct
+              ? '✓ Correct'
+              : `✗ Best answer: ${bestOpt?.label ?? spot.numeric?.answer ?? spot.best}`}
+            {!answer.correct && answer.evLoss > 0 && (
+              <span className="num font-normal"> · this choice costs {answer.evLoss.toFixed(3)} units</span>
+            )}
           </p>
-          {answer.late && <p className="text-sm text-mistake">The dealer had to wait: you took longer than {timerSec}s.</p>}
+          {answer.late && (
+            <p className="text-sm text-mistake">The dealer had to wait: you took longer than {timerSec}s.</p>
+          )}
           <p className="mt-1 text-sm">{renderInline(spot.explain)}</p>
-          {!answer.correct && mistakeNote && <p className="mt-1 text-sm italic text-muted">Ace: {mistakeNote}</p>}
+          {!answer.correct && mistakeNote && (
+            <p className="mt-1 text-sm italic text-muted">Ace: {mistakeNote}</p>
+          )}
           <button ref={nextRef} type="button" className="btn-primary mt-3" onClick={next}>
-            {rounds !== undefined && count >= rounds ? 'See results' : 'Next'} <kbd className="text-xs opacity-70">↵</kbd>
+            {rounds !== undefined && count >= rounds ? 'See results' : 'Next'}{' '}
+            <kbd className="text-xs opacity-70">↵</kbd>
           </button>
         </div>
       )}

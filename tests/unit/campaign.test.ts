@@ -24,7 +24,15 @@ const KNOWN_DEMOS = Object.keys(DEMOS);
 const GAMES_WITH_BOSS = Object.keys(BOSS_PLAYERS);
 const GAMES_WITH_DEAL = Object.keys(DEAL_RENDERERS);
 
-const good = (n: number): DecisionLog[] => Array.from({ length: n }, (_, i) => ({ spot: `s${i}`, choice: 'banker', bestChoice: 'banker', evLoss: 0, timeMs: 1000, correct: true }));
+const good = (n: number): DecisionLog[] =>
+  Array.from({ length: n }, (_, i) => ({
+    spot: `s${i}`,
+    choice: 'banker',
+    bestChoice: 'banker',
+    evLoss: 0,
+    timeMs: 1000,
+    correct: true,
+  }));
 
 describe('grading: stars come from decisions, not chips', () => {
   const boss = getLevel('bac-06')!;
@@ -43,33 +51,70 @@ describe('grading: stars come from decisions, not chips', () => {
     expect(g.stars).toBe(3); // loss limit (150) not reached, no mistakes
   });
   it('perfect decisions, loss limit hit and ignored: ★★ (not ★★★)', () => {
-    const log: SessionLog = { levelId: boss.id, decisions: good(50), hintsUsed: 0, roundsCompleted: 50, roundsPlanned: 50, chips: { start: 500, end: 300, expected: -5 }, lossLimitHit: true, walkedAway: false };
+    const log: SessionLog = {
+      levelId: boss.id,
+      decisions: good(50),
+      hintsUsed: 0,
+      roundsCompleted: 50,
+      roundsPlanned: 50,
+      chips: { start: 500, end: 300, expected: -5 },
+      lossLimitHit: true,
+      walkedAway: false,
+    };
     expect(gradeSession(boss, log).stars).toBe(2);
   });
   it('walking away at the loss limit completes the level and keeps ★★★', () => {
-    const log: SessionLog = { levelId: boss.id, decisions: good(20), hintsUsed: 0, roundsCompleted: 20, roundsPlanned: 50, lossLimitHit: true, walkedAway: true };
+    const log: SessionLog = {
+      levelId: boss.id,
+      decisions: good(20),
+      hintsUsed: 0,
+      roundsCompleted: 20,
+      roundsPlanned: 50,
+      lossLimitHit: true,
+      walkedAway: true,
+    };
     expect(gradeSession(boss, log).stars).toBe(3);
   });
   it('a big chip win with bad decisions gets no extra credit', () => {
-    const bad: DecisionLog[] = good(50).map((d, i) => (i % 3 === 0 ? { ...d, choice: 'tie', correct: false, evLoss: 0.133 } : d));
-    const log: SessionLog = { levelId: boss.id, decisions: bad, hintsUsed: 0, roundsCompleted: 50, roundsPlanned: 50, chips: { start: 500, end: 1400, expected: -80 } };
+    const bad: DecisionLog[] = good(50).map((d, i) =>
+      i % 3 === 0 ? { ...d, choice: 'tie', correct: false, evLoss: 0.133 } : d,
+    );
+    const log: SessionLog = {
+      levelId: boss.id,
+      decisions: bad,
+      hintsUsed: 0,
+      roundsCompleted: 50,
+      roundsPlanned: 50,
+      chips: { start: 500, end: 1400, expected: -80 },
+    };
     expect(gradeSession(boss, log).stars).toBe(1);
   });
   it('using a hint caps the run at ★★', () => {
-    const log: SessionLog = { levelId: boss.id, decisions: good(50), hintsUsed: 1, roundsCompleted: 50, roundsPlanned: 50 };
+    const log: SessionLog = {
+      levelId: boss.id,
+      decisions: good(50),
+      hintsUsed: 1,
+      roundsCompleted: 50,
+      roundsPlanned: 50,
+    };
     const g = gradeSession(boss, log);
     expect(g.stars).toBe(2);
     expect(g.cappedByHints).toBe(true);
   });
   it('quitting a drill early earns no stars', () => {
     const drill = getLevel('bac-02')!;
-    expect(gradeSession(drill, { levelId: drill.id, decisions: good(4), hintsUsed: 0, roundsCompleted: 4 }).stars).toBe(0);
+    expect(
+      gradeSession(drill, { levelId: drill.id, decisions: good(4), hintsUsed: 0, roundsCompleted: 4 }).stars,
+    ).toBe(0);
   });
   it('timer bonus fails if any decision was slow', () => {
     const drill = getLevel('bac-03')!;
     const decisions = good(20);
     decisions[5] = { ...decisions[5], timeMs: 15_000 };
-    expect(gradeSession(drill, { levelId: drill.id, decisions, hintsUsed: 0, roundsCompleted: 20, timerSec: 10 }).stars).toBe(2);
+    expect(
+      gradeSession(drill, { levelId: drill.id, decisions, hintsUsed: 0, roundsCompleted: 20, timerSec: 10 })
+        .stars,
+    ).toBe(2);
   });
 });
 
@@ -83,7 +128,10 @@ describe('level data is complete and self-consistent', () => {
     expect(world.levels).toContain(l);
     for (const r of l.unlock.requires) expect(getLevel(r), `unlock ${r}`).toBeTruthy();
     const s = l.setup;
-    const runnable = !!s.steps || !!(s.spotFilter && DRILL_POOLS[s.spotFilter.pool]) || (l.type === 'boss' && GAMES_WITH_BOSS.includes(s.game));
+    const runnable =
+      !!s.steps ||
+      !!(s.spotFilter && DRILL_POOLS[s.spotFilter.pool]) ||
+      (l.type === 'boss' && GAMES_WITH_BOSS.includes(s.game));
     expect(runnable).toBe(true);
     if (s.spotFilter) expect(DRILL_POOLS[s.spotFilter.pool], `pool ${s.spotFilter.pool}`).toBeTruthy();
     for (const step of s.steps ?? []) {
@@ -93,7 +141,8 @@ describe('level data is complete and self-consistent', () => {
         expect(h, `scripted hand ${step.hand}`).toBeTruthy();
         for (const x of h!.hands) expect(parseCards(x.cards).length).toBeGreaterThan(0);
       }
-      if (step.kind === 'question' && step.q.kind === 'choice') expect(step.q.answer).toBeLessThan(step.q.options.length);
+      if (step.kind === 'question' && step.q.kind === 'choice')
+        expect(step.q.answer).toBeLessThan(step.q.options.length);
       if (step.kind === 'deal') {
         expect(GAMES_WITH_DEAL).toContain(s.game);
         expect(s.seed).toBeTypeOf('number');
@@ -108,7 +157,9 @@ describe('level data is complete and self-consistent', () => {
       const boss = w.levels.find((l) => l.type === 'boss');
       expect(boss, w.id).toBeTruthy();
       if (w.id === 'casino-night') {
-        const otherBosses = WORLDS.filter((x) => x.id !== 'casino-night' && x.id !== 'basics').map((x) => x.levels.find((l) => l.type === 'boss')!.id);
+        const otherBosses = WORLDS.filter((x) => x.id !== 'casino-night' && x.id !== 'basics').map(
+          (x) => x.levels.find((l) => l.type === 'boss')!.id,
+        );
         expect([...boss!.unlock.requires].sort()).toEqual(otherBosses.sort());
       } else expect(boss!.unlock.minWorldStars).toBeGreaterThan(0);
     }
@@ -131,7 +182,8 @@ describe('blackjack scenario EV numbers match the engine', () => {
     return step.options.find((o) => o.label.startsWith(label))!.evLoss;
   };
   it('bad-advice spots', () => {
-    const e = (c: { evs: Record<string, number | undefined> }, a: string, b: string) => (c.evs[a] as number) - (c.evs[b] as number);
+    const e = (c: { evs: Record<string, number | undefined> }, a: string, b: string) =>
+      (c.evs[a] as number) - (c.evs[b] as number);
     expect(opt('bj-13', 'advice-12v2', 'Stand')).toBeCloseTo(e(t.hard[12][2], 'hit', 'stand'), 3);
     expect(opt('bj-13', 'advice-11v10', 'Just hit')).toBeCloseTo(e(t.hard[11][10], 'double', 'hit'), 3);
     expect(opt('bj-13', 'advice-88v10', 'Hit')).toBeCloseTo(e(t.pair[8][10], 'split', 'hit'), 3);
@@ -146,8 +198,14 @@ describe('blackjack scenario EV numbers match the engine', () => {
   it('placard choices', () => {
     const edge = (r: Partial<typeof DEFAULT_RULES>) => -buildStrategy({ ...DEFAULT_RULES, ...r }).overallEV;
     const base = edge({});
-    expect(opt('bj-10', 'placard', 'Single deck')).toBeCloseTo(edge({ decks: 1, blackjackPays: 1.2 }) - base, 3);
-    expect(opt('bj-10', 'placard', '8 decks')).toBeCloseTo(edge({ decks: 8, dealerHitsSoft17: true }) - base, 3);
+    expect(opt('bj-10', 'placard', 'Single deck')).toBeCloseTo(
+      edge({ decks: 1, blackjackPays: 1.2 }) - base,
+      3,
+    );
+    expect(opt('bj-10', 'placard', '8 decks')).toBeCloseTo(
+      edge({ decks: 8, dealerHitsSoft17: true }) - base,
+      3,
+    );
   });
 });
 
@@ -155,7 +213,13 @@ describe('unlocks and badges', () => {
   it('first levels are open, later ones need the previous level', () => {
     expect(isUnlocked(getLevel('basics-01')!, EMPTY_PROGRESS)).toBe(true);
     expect(isUnlocked(getLevel('basics-02')!, EMPTY_PROGRESS)).toBe(false);
-    const p = { ...EMPTY_PROGRESS, campaign: { badges: [], levels: { 'basics-01': { stars: 1 as const, bestAccuracy: 1, completions: 1, lastPlayed: 0 } } } };
+    const p = {
+      ...EMPTY_PROGRESS,
+      campaign: {
+        badges: [],
+        levels: { 'basics-01': { stars: 1 as const, bestAccuracy: 1, completions: 1, lastPlayed: 0 } },
+      },
+    };
     expect(isUnlocked(getLevel('basics-02')!, p)).toBe(true);
   });
   it('bosses need enough world stars', () => {
@@ -179,7 +243,9 @@ describe('scripted lesson deals are deterministic', () => {
     const a = scriptedBaccaratRounds(seed, 3).map((r) => [...r.player, ...r.banker].map(cardCode).join(' '));
     const b = scriptedBaccaratRounds(seed, 3).map((r) => [...r.player, ...r.banker].map(cardCode).join(' '));
     expect(a).toEqual(b);
-    expect(scriptedBaccaratRounds(seed + 1, 3).map((r) => r.player.map(cardCode).join())).not.toEqual(scriptedBaccaratRounds(seed, 3).map((r) => r.player.map(cardCode).join()));
+    expect(scriptedBaccaratRounds(seed + 1, 3).map((r) => r.player.map(cardCode).join())).not.toEqual(
+      scriptedBaccaratRounds(seed, 3).map((r) => r.player.map(cardCode).join()),
+    );
   });
 });
 
@@ -243,7 +309,7 @@ describe('baccarat bet grading', () => {
   });
 });
 
-describe("lesson claims are backed by simulation", () => {
+describe('lesson claims are backed by simulation', () => {
   it('a run of 6+ of one color happens in most 200-spin sessions', () => {
     const runs = longestRuns({ sessions: 5000, spins: 200, seed: 11 });
     expect(runs.filter((r) => r >= 6).length / runs.length).toBeGreaterThan(0.8);

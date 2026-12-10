@@ -15,7 +15,13 @@ Everything in craps comes from this grid. The table's numbers (4, 5, 6, 8, 9, 10
     quiz: [
       { kind: 'numeric', prompt: 'P(sum = 7)?', answer: 16.67, tolerance: 0.1, unit: '%', explain: '6/36.' },
       { kind: 'numeric', prompt: 'P(sum = 6)?', answer: 13.89, tolerance: 0.1, unit: '%', explain: '5/36.' },
-      { kind: 'choice', prompt: 'Which is more likely: a 6 or a 4?', options: ['6 (5 ways)', '4 (3 ways)', 'Equal'], answer: 0, explain: '5 ways vs 3 ways.' },
+      {
+        kind: 'choice',
+        prompt: 'Which is more likely: a 6 or a 4?',
+        options: ['6 (5 ways)', '4 (3 ways)', 'Equal'],
+        answer: 0,
+        explain: '5 ways vs 3 ways.',
+      },
     ],
   },
   {
@@ -33,15 +39,39 @@ Add up every way to win and the pass line wins $\tfrac{244}{495} \approx 49.29\%
 `,
     derivation: {
       steps: [
-        { tex: String.raw`P(\text{point } p \text{ before } 7) = \frac{\text{ways}(p)}{\text{ways}(p) + 6}`, note: 'Only rolls of p or 7 matter once the point is set.' },
-        { tex: String.raw`P(\text{win}) = \tfrac{8}{36} + \sum_{p} P(p)\,\frac{\text{ways}(p)}{\text{ways}(p)+6} = \tfrac{244}{495}` },
+        {
+          tex: String.raw`P(\text{point } p \text{ before } 7) = \frac{\text{ways}(p)}{\text{ways}(p) + 6}`,
+          note: 'Only rolls of p or 7 matter once the point is set.',
+        },
+        {
+          tex: String.raw`P(\text{win}) = \tfrac{8}{36} + \sum_{p} P(p)\,\frac{\text{ways}(p)}{\text{ways}(p)+6} = \tfrac{244}{495}`,
+        },
         { tex: String.raw`\text{edge} = 1 - 2\cdot\tfrac{244}{495} = \tfrac{7}{495} \approx 1.414\%` },
       ],
     },
     quiz: [
-      { kind: 'choice', prompt: 'Come-out roll is 11. Pass line…', options: ['Wins', 'Loses', 'Point is set'], answer: 0, explain: '7 or 11 wins on the come-out.' },
-      { kind: 'choice', prompt: 'Point is 6. Next roll is 7. Pass line…', options: ['Loses', 'Wins', 'Nothing happens'], answer: 0, explain: 'Seven before the point loses.' },
-      { kind: 'numeric', prompt: 'Point is 4. Chance to make it before a 7?', answer: 33.33, tolerance: 0.2, unit: '%', explain: '3 ways vs 6 ways: 3/9 = 1/3.' },
+      {
+        kind: 'choice',
+        prompt: 'Come-out roll is 11. Pass line…',
+        options: ['Wins', 'Loses', 'Point is set'],
+        answer: 0,
+        explain: '7 or 11 wins on the come-out.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Point is 6. Next roll is 7. Pass line…',
+        options: ['Loses', 'Wins', 'Nothing happens'],
+        answer: 0,
+        explain: 'Seven before the point loses.',
+      },
+      {
+        kind: 'numeric',
+        prompt: 'Point is 4. Chance to make it before a 7?',
+        answer: 33.33,
+        tolerance: 0.2,
+        unit: '%',
+        explain: '3 ways vs 6 ways: 3/9 = 1/3.',
+      },
     ],
   },
 ];
@@ -62,13 +92,33 @@ At the other end of the table, **proposition bets** (any 7, hard ways, yo, any c
     derivation: {
       steps: [
         { tex: String.raw`EV(\text{odds on }4) = \tfrac{3}{9}\cdot 2 - \tfrac{6}{9}\cdot 1 = 0` },
-        { tex: String.raw`EV(\text{any }7) = \tfrac{6}{36}\cdot 4 - \tfrac{30}{36} = -\tfrac{1}{6} \approx -16.7\%` },
+        {
+          tex: String.raw`EV(\text{any }7) = \tfrac{6}{36}\cdot 4 - \tfrac{30}{36} = -\tfrac{1}{6} \approx -16.7\%`,
+        },
       ],
     },
     quiz: [
-      { kind: 'choice', prompt: 'Which bet has a 0% house edge?', options: ['The odds bet behind the line', 'Any seven', 'The field', 'Hard 8'], answer: 0, explain: 'It pays true odds.' },
-      { kind: 'numeric', prompt: 'Odds bet on the 6 pays 6 to 5. You bet 10 and win. How much do you win?', answer: 12, tolerance: 0, explain: '10 × 6/5 = 12.' },
-      { kind: 'choice', prompt: 'Which is the most expensive bet?', options: ['Any seven (≈16.7%)', 'Place 6 (≈1.5%)', 'Pass line (≈1.4%)', 'Odds (0%)'], answer: 0, explain: 'One-roll bets on 7 pay 4:1 but should pay 5:1.' },
+      {
+        kind: 'choice',
+        prompt: 'Which bet has a 0% house edge?',
+        options: ['The odds bet behind the line', 'Any seven', 'The field', 'Hard 8'],
+        answer: 0,
+        explain: 'It pays true odds.',
+      },
+      {
+        kind: 'numeric',
+        prompt: 'Odds bet on the 6 pays 6 to 5. You bet 10 and win. How much do you win?',
+        answer: 12,
+        tolerance: 0,
+        explain: '10 × 6/5 = 12.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Which is the most expensive bet?',
+        options: ['Any seven (≈16.7%)', 'Place 6 (≈1.5%)', 'Pass line (≈1.4%)', 'Odds (0%)'],
+        answer: 0,
+        explain: 'One-roll bets on 7 pay 4:1 but should pay 5:1.',
+      },
     ],
   },
 ];

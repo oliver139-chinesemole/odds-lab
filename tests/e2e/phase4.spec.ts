@@ -6,7 +6,17 @@ async function seed(page: Page, levels: Record<string, ReturnType<typeof lv>> = 
   await page.addInitScript((levels) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
-    localStorage.setItem('oddslab:v1', JSON.stringify({ version: 1, state: { ageGate: 'adult', settings: { reducedMotion: 'on' }, progress: { campaign: { levels, badges: [] } } } }));
+    localStorage.setItem(
+      'oddslab:v1',
+      JSON.stringify({
+        version: 1,
+        state: {
+          ageGate: 'adult',
+          settings: { reducedMotion: 'on' },
+          progress: { campaign: { levels, badges: [] } },
+        },
+      }),
+    );
   }, levels);
 }
 
@@ -17,7 +27,9 @@ async function playHands(page: Page, n: number) {
     if (await page.getByTestId('level-results').isVisible()) break;
     const actions = page.getByRole('group', { name: 'Your action' });
     const next = page.getByRole('button', { name: /^(Deal|Next hand)/ });
-    await expect(actions.or(next).or(page.getByTestId('level-results')).first()).toBeVisible({ timeout: 15_000 });
+    await expect(actions.or(next).or(page.getByTestId('level-results')).first()).toBeVisible({
+      timeout: 15_000,
+    });
     if (await actions.isVisible()) await page.keyboard.press('c');
     else if (await next.isVisible()) {
       if ((await next.textContent())?.startsWith('Next')) done++;
@@ -59,7 +71,9 @@ test.describe('phone, keyboard only', () => {
     await expect(page.getByRole('button', { name: 'Start level' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByTestId('poker-table')).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
     expect(overflow).toBeLessThanOrEqual(1);
     await playHands(page, 31);
     await expect(page.getByTestId('level-results')).toBeVisible();

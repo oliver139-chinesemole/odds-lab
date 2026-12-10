@@ -7,7 +7,8 @@ import { mulberry32, type Rng } from '../../core/rng';
 import { evaluate } from './evaluator';
 import { rangeCombos } from './ranges';
 
-export type Villain = { kind: 'hand'; cards: [number, number] } | { kind: 'range'; labels: string[] } | { kind: 'random' };
+export type Villain =
+  { kind: 'hand'; cards: [number, number] } | { kind: 'range'; labels: string[] } | { kind: 'random' };
 
 export interface EquityParams {
   hero: [number, number];
@@ -37,8 +38,13 @@ const ALL = Array.from({ length: 52 }, (_, i) => i);
 export function equity(p: EquityParams, onProgress?: (d: number, t: number) => void): EquityResult {
   const t0 = performance.now();
   const fixed = p.villains.every((v) => v.kind === 'hand');
-  const dead = new Set<number>([...p.hero, ...p.board, ...p.villains.flatMap((v) => (v.kind === 'hand' ? v.cards : []))]);
-  if (dead.size !== 2 + p.board.length + p.villains.filter((v) => v.kind === 'hand').length * 2) throw new Error('The same card is used twice.');
+  const dead = new Set<number>([
+    ...p.hero,
+    ...p.board,
+    ...p.villains.flatMap((v) => (v.kind === 'hand' ? v.cards : [])),
+  ]);
+  if (dead.size !== 2 + p.board.length + p.villains.filter((v) => v.kind === 'hand').length * 2)
+    throw new Error('The same card is used twice.');
   const need = 5 - p.board.length;
   const rest = ALL.filter((c) => !dead.has(c));
   const runouts = nCrNumber(rest.length, need);
@@ -50,7 +56,11 @@ export function equity(p: EquityParams, onProgress?: (d: number, t: number) => v
   return { ...res, exact: false, ms: performance.now() - t0 };
 }
 
-function score(hands: [number, number][], board: Int32Array, buf: Int32Array): { heroShare: number; heroWins: boolean; tie: boolean } {
+function score(
+  hands: [number, number][],
+  board: Int32Array,
+  buf: Int32Array,
+): { heroShare: number; heroWins: boolean; tie: boolean } {
   buf.set(board, 2);
   let best = -1;
   let heroScore = 0;
@@ -69,8 +79,16 @@ function score(hands: [number, number][], board: Int32Array, buf: Int32Array): {
   return { heroShare: 1 / nBest, heroWins: nBest === 1, tie: nBest > 1 };
 }
 
-function enumerateExact(p: EquityParams, rest: number[], need: number, onProgress?: (d: number, t: number) => void) {
-  const hands: [number, number][] = [p.hero, ...p.villains.map((v) => (v as { cards: [number, number] }).cards)];
+function enumerateExact(
+  p: EquityParams,
+  rest: number[],
+  need: number,
+  onProgress?: (d: number, t: number) => void,
+) {
+  const hands: [number, number][] = [
+    p.hero,
+    ...p.villains.map((v) => (v as { cards: [number, number] }).cards),
+  ];
   const board = new Int32Array(5);
   board.set(p.board);
   const buf = new Int32Array(7);
@@ -98,16 +116,27 @@ function enumerateExact(p: EquityParams, rest: number[], need: number, onProgres
   };
   if (need === 0) {
     const r = score(hands, board, buf);
-    return { win: r.heroWins ? 1 : 0, tie: r.tie ? 1 : 0, lose: r.heroShare === 0 ? 1 : 0, equity: r.heroShare, n: 1 };
+    return {
+      win: r.heroWins ? 1 : 0,
+      tie: r.tie ? 1 : 0,
+      lose: r.heroShare === 0 ? 1 : 0,
+      equity: r.heroShare,
+      n: 1,
+    };
   }
   rec(0, 0);
   return { win: win / n, tie: tie / n, lose: (n - win - tie) / n, equity: share / n, n };
 }
 
 function monteCarlo(p: EquityParams, samples: number, rng: Rng, onProgress?: (d: number, t: number) => void) {
-  const baseDead = new Set<number>([...p.hero, ...p.board, ...p.villains.flatMap((v) => (v.kind === 'hand' ? v.cards : []))]);
+  const baseDead = new Set<number>([
+    ...p.hero,
+    ...p.board,
+    ...p.villains.flatMap((v) => (v.kind === 'hand' ? v.cards : [])),
+  ]);
   const ranges = p.villains.map((v) => (v.kind === 'range' ? rangeCombos(v.labels, [...baseDead]) : null));
-  if (ranges.some((r) => r && r.length === 0)) throw new Error('A villain range has no possible hands with these cards.');
+  if (ranges.some((r) => r && r.length === 0))
+    throw new Error('A villain range has no possible hands with these cards.');
   const board = new Int32Array(5);
   const buf = new Int32Array(7);
   const used = new Uint8Array(52);
@@ -155,7 +184,14 @@ function monteCarlo(p: EquityParams, samples: number, rng: Rng, onProgress?: (d:
   }
   const eq = share / n;
   const variance = Math.max(0, sumSq / n - eq * eq);
-  return { win: win / n, tie: tie / n, lose: (n - win - tie) / n, equity: eq, n, halfWidth: 1.96 * Math.sqrt(variance / n) };
+  return {
+    win: win / n,
+    tie: tie / n,
+    lose: (n - win - tie) / n,
+    equity: eq,
+    n,
+    halfWidth: 1.96 * Math.sqrt(variance / n),
+  };
 }
 
 function drawFree(used: Uint8Array, rng: Rng): number {
@@ -167,8 +203,13 @@ function drawFree(used: Uint8Array, rng: Rng): number {
 }
 
 /** Equity of a hand against `k` random opponents (Monte Carlo), used by bots and the overlay. */
-export function equityVsRandom(hero: [number, number], board: number[], k: number, samples: number, rng: Rng): number {
+export function equityVsRandom(
+  hero: [number, number],
+  board: number[],
+  k: number,
+  samples: number,
+  rng: Rng,
+): number {
   const villains: Villain[] = Array.from({ length: Math.max(1, k) }, () => ({ kind: 'random' }));
   return monteCarlo({ hero, villains, board }, samples, rng).equity;
 }
-

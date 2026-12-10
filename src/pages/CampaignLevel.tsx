@@ -21,7 +21,11 @@ export default function CampaignLevel() {
   const next = world.levels[idx + 1];
   return (
     <Shell world={world.title} worldId={world.id} title={level.title}>
-      <LevelRunner key={level.id} level={level} nextHref={next ? `/campaign/${world.id}/${next.id}` : '/campaign'} />
+      <LevelRunner
+        key={level.id}
+        level={level}
+        nextHref={next ? `/campaign/${world.id}/${next.id}` : '/campaign'}
+      />
     </Shell>
   );
 }
@@ -36,9 +40,23 @@ function WeakSpot({ worldId }: { worldId: string }) {
     world: world.id,
     title: 'Weak-spot drill',
     type: 'drill',
-    coach: { intro: ['These are the spots you have missed most often.', 'Get them right and they will show up less.'], outro: ['Nice work. Your weak spots list updates as you improve.'] },
-    setup: { game: world.id, spotFilter: { pool: world.weakSpot!.pool, ids }, rounds: Math.min(15, Math.max(5, ids.length * 2)) },
-    objectives: { complete: [], accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }], bonus: [{ kind: 'noHints' }, { kind: 'accuracyAtLeast', value: 1 }] },
+    coach: {
+      intro: [
+        'These are the spots you have missed most often.',
+        'Get them right and they will show up less.',
+      ],
+      outro: ['Nice work. Your weak spots list updates as you improve.'],
+    },
+    setup: {
+      game: world.id,
+      spotFilter: { pool: world.weakSpot!.pool, ids },
+      rounds: Math.min(15, Math.max(5, ids.length * 2)),
+    },
+    objectives: {
+      complete: [],
+      accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+      bonus: [{ kind: 'noHints' }, { kind: 'accuracyAtLeast', value: 1 }],
+    },
     unlock: { requires: [] },
   };
   return (
@@ -48,7 +66,17 @@ function WeakSpot({ worldId }: { worldId: string }) {
   );
 }
 
-function Shell({ world, worldId, title, children }: { world: string; worldId: string; title: string; children: React.ReactNode }) {
+function Shell({
+  world,
+  worldId,
+  title,
+  children,
+}: {
+  world: string;
+  worldId: string;
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="space-y-4">
       <nav aria-label="Breadcrumb" className="text-sm text-muted">

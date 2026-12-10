@@ -13,9 +13,28 @@ A poker hand is the best **five cards** you can make. Hands are ranked by catego
 The counts come from counting combinations: there are $\binom{52}{5} = 2{,}598{,}960$ five-card hands. Open "Show the math" on any row to see its formula. Odds Lab also checks every count by evaluating all 2,598,960 hands one by one.
 `,
     quiz: [
-      { kind: 'choice', prompt: 'Which hand is rarer?', options: ['Flush', 'Straight'], answer: 0, explain: '5,108 flushes vs 10,200 straights.' },
-      { kind: 'choice', prompt: 'You hold A♥K♦ and the board is Q♣J♠T♥2♦3♣. What do you have?', options: ['Straight, ace high', 'High card ace', 'Royal flush', 'Two pair'], answer: 0, explain: 'A-K-Q-J-T in mixed suits: a straight.' },
-      { kind: 'choice', prompt: 'Both players have a pair of aces on the board A♠A♦9♣7♥2♠. You hold K♣3♦, they hold Q♥J♥. Who wins?', options: ['You: king kicker', 'They do: two high cards', 'Split pot'], answer: 0, explain: 'Best five: A A K 9 7 vs A A Q 9 7. Your king kicker wins.' },
+      {
+        kind: 'choice',
+        prompt: 'Which hand is rarer?',
+        options: ['Flush', 'Straight'],
+        answer: 0,
+        explain: '5,108 flushes vs 10,200 straights.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'You hold A♥K♦ and the board is Q♣J♠T♥2♦3♣. What do you have?',
+        options: ['Straight, ace high', 'High card ace', 'Royal flush', 'Two pair'],
+        answer: 0,
+        explain: 'A-K-Q-J-T in mixed suits: a straight.',
+      },
+      {
+        kind: 'choice',
+        prompt:
+          'Both players have a pair of aces on the board A♠A♦9♣7♥2♠. You hold K♣3♦, they hold Q♥J♥. Who wins?',
+        options: ['You: king kicker', 'They do: two high cards', 'Split pot'],
+        answer: 0,
+        explain: 'Best five: A A K 9 7 vs A A Q 9 7. Your king kicker wins.',
+      },
     ],
   },
   {
@@ -34,9 +53,27 @@ On your turn you can **fold** (give up), **check** (pass, if no one has bet), **
 Acting later in a round is an advantage: you see what others do first. That's called [[position|position]].
 `,
     quiz: [
-      { kind: 'choice', prompt: 'How many community cards are dealt in total?', options: ['5', '3', '4', '7'], answer: 0, explain: 'Flop (3) + turn (1) + river (1).' },
-      { kind: 'choice', prompt: 'Nobody has bet on the turn. Which actions can you take?', options: ['Check or bet', 'Call or raise', 'Only fold', 'Only check'], answer: 0, explain: 'With no bet to match, you can check or bet.' },
-      { kind: 'choice', prompt: 'At showdown, how many of your hole cards must you use?', options: ['Zero, one or two: whatever makes the best five', 'Exactly two', 'Exactly one'], answer: 0, explain: "Hold'em uses the best five of seven. You could even play the board." },
+      {
+        kind: 'choice',
+        prompt: 'How many community cards are dealt in total?',
+        options: ['5', '3', '4', '7'],
+        answer: 0,
+        explain: 'Flop (3) + turn (1) + river (1).',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Nobody has bet on the turn. Which actions can you take?',
+        options: ['Check or bet', 'Call or raise', 'Only fold', 'Only check'],
+        answer: 0,
+        explain: 'With no bet to match, you can check or bet.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'At showdown, how many of your hole cards must you use?',
+        options: ['Zero, one or two: whatever makes the best five', 'Exactly two', 'Exactly one'],
+        answer: 0,
+        explain: "Hold'em uses the best five of seven. You could even play the board.",
+      },
     ],
   },
 ];
@@ -45,7 +82,8 @@ export const POKER_STRATEGY: LessonDef[] = [
   {
     id: 'poker-different',
     title: 'Why poker is different',
-    summary: 'You play against people, not the house, so skill can win in the long run, but the short run is wild.',
+    summary:
+      'You play against people, not the house, so skill can win in the long run, but the short run is wild.',
     body: String.raw`
 In blackjack or roulette you bet against the casino, and the house edge is built into the rules. In poker you play against **other players**. The casino makes its money from the [[rake|rake]], a small cut of each pot (or a fee per hour).
 
@@ -57,9 +95,39 @@ That changes the math: a player who makes better decisions than the others can h
 So poker is the one casino game where studying can make you a long-run winner, and also the one where a bad run is easiest to mistake for bad skill, or a good run for good skill.
 `,
     quiz: [
-      { kind: 'choice', prompt: 'How does a casino make money from poker?', options: ['The rake: a cut of each pot or a time fee', 'A house edge on every hand', 'The dealer plays against you'], answer: 0, explain: 'Players play each other; the house takes the rake.' },
-      { kind: 'choice', prompt: 'A strong player loses over 200 hands. What does that show?', options: ['Very little: 200 hands is mostly variance', 'They are a losing player', 'The cards are rigged'], answer: 0, explain: 'Short samples are dominated by luck.' },
-      { kind: 'choice', prompt: 'Can a poker player have a positive long-run expectation?', options: ['Yes, if they outplay opponents by more than the rake', 'No, the house always wins', 'Only with card counting'], answer: 0, explain: 'Unlike house-banked games, poker edges come from opponents’ mistakes.' },
+      {
+        kind: 'choice',
+        prompt: 'How does a casino make money from poker?',
+        options: [
+          'The rake: a cut of each pot or a time fee',
+          'A house edge on every hand',
+          'The dealer plays against you',
+        ],
+        answer: 0,
+        explain: 'Players play each other; the house takes the rake.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'A strong player loses over 200 hands. What does that show?',
+        options: [
+          'Very little: 200 hands is mostly variance',
+          'They are a losing player',
+          'The cards are rigged',
+        ],
+        answer: 0,
+        explain: 'Short samples are dominated by luck.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Can a poker player have a positive long-run expectation?',
+        options: [
+          'Yes, if they outplay opponents by more than the rake',
+          'No, the house always wins',
+          'Only with card counting',
+        ],
+        answer: 0,
+        explain: 'Unlike house-banked games, poker edges come from opponents’ mistakes.',
+      },
     ],
   },
   {
@@ -85,9 +153,30 @@ Example: the pot is 100 and your opponent bets 50. The pot is now 150, and calli
       ],
     },
     quiz: [
-      { kind: 'numeric', prompt: 'Pot is 60, opponent bets 30. What equity do you need to call?', answer: 25, tolerance: 0.5, unit: '%', explain: '30 / (60 + 30 + 30) = 30/120 = 25%.' },
-      { kind: 'numeric', prompt: 'Pot is 100, opponent bets 100 (pot-sized). Needed equity?', answer: 33.3, tolerance: 0.5, unit: '%', explain: '100 / 300 ≈ 33.3%.' },
-      { kind: 'choice', prompt: 'You have a flush draw (≈35% by the river) facing an all-in pot-sized bet on the flop. Call?', options: ['Yes: 35% beats the 33% needed', 'No: you are behind', 'Only with implied odds'], answer: 0, explain: 'Equity 35% > 33.3% needed, so calling has positive EV. (Being behind right now doesn’t matter; equity does.)' },
+      {
+        kind: 'numeric',
+        prompt: 'Pot is 60, opponent bets 30. What equity do you need to call?',
+        answer: 25,
+        tolerance: 0.5,
+        unit: '%',
+        explain: '30 / (60 + 30 + 30) = 30/120 = 25%.',
+      },
+      {
+        kind: 'numeric',
+        prompt: 'Pot is 100, opponent bets 100 (pot-sized). Needed equity?',
+        answer: 33.3,
+        tolerance: 0.5,
+        unit: '%',
+        explain: '100 / 300 ≈ 33.3%.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'You have a flush draw (≈35% by the river) facing an all-in pot-sized bet on the flop. Call?',
+        options: ['Yes: 35% beats the 33% needed', 'No: you are behind', 'Only with implied odds'],
+        answer: 0,
+        explain:
+          'Equity 35% > 33.3% needed, so calling has positive EV. (Being behind right now doesn’t matter; equity does.)',
+      },
     ],
   },
   {
@@ -103,9 +192,27 @@ Your [[position|position]] matters as much as your cards. Acting **last** (on th
 The ranges here are **simplified starting points for beginners**, not solver output. They're tighter than what strong players use. The Odds tab shows each hand's equity against 1 to 9 random opponents.
 `,
     quiz: [
-      { kind: 'choice', prompt: 'Which seat should play the most hands?', options: ['The button', 'Under the gun', 'Small blind', 'It doesn’t matter'], answer: 0, explain: 'The button acts last after the flop.' },
-      { kind: 'numeric', prompt: 'How many two-card starting hands are there?', answer: 1326, tolerance: 0, explain: 'C(52,2) = 1,326.' },
-      { kind: 'choice', prompt: 'AKs is how many combinations?', options: ['4', '6', '12', '16'], answer: 0, explain: 'One per suit: 4.' },
+      {
+        kind: 'choice',
+        prompt: 'Which seat should play the most hands?',
+        options: ['The button', 'Under the gun', 'Small blind', 'It doesn’t matter'],
+        answer: 0,
+        explain: 'The button acts last after the flop.',
+      },
+      {
+        kind: 'numeric',
+        prompt: 'How many two-card starting hands are there?',
+        answer: 1326,
+        tolerance: 0,
+        explain: 'C(52,2) = 1,326.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'AKs is how many combinations?',
+        options: ['4', '6', '12', '16'],
+        answer: 0,
+        explain: 'One per suit: 4.',
+      },
     ],
   },
   {
@@ -124,13 +231,34 @@ The flip side: if you're facing a bet and you never call, a bluffer profits. Tha
     derivation: {
       steps: [
         { tex: String.raw`EV = fP - (1-f)B = 0 \iff f = \frac{B}{P + B}` },
-        { tex: String.raw`B = P \Rightarrow f = \tfrac{1}{2};\qquad B = \tfrac{P}{2} \Rightarrow f = \tfrac{1}{3}` },
+        {
+          tex: String.raw`B = P \Rightarrow f = \tfrac{1}{2};\qquad B = \tfrac{P}{2} \Rightarrow f = \tfrac{1}{3}`,
+        },
       ],
     },
     quiz: [
-      { kind: 'numeric', prompt: 'You bluff 50 into a pot of 100. How often must they fold for it to break even?', answer: 33.3, tolerance: 0.5, unit: '%', explain: '50 / (100 + 50) ≈ 33.3%.' },
-      { kind: 'choice', prompt: 'Against a player who calls almost every bet, bluffing is…', options: ['Usually a losing play', 'Always profitable', 'Required'], answer: 0, explain: 'If f is near zero, EV ≈ −B.' },
-      { kind: 'numeric', prompt: 'Pot 100, you bluff 100, they fold 60% of the time. EV in chips?', answer: 20, tolerance: 0.5, explain: '0.6 × 100 − 0.4 × 100 = 20.' },
+      {
+        kind: 'numeric',
+        prompt: 'You bluff 50 into a pot of 100. How often must they fold for it to break even?',
+        answer: 33.3,
+        tolerance: 0.5,
+        unit: '%',
+        explain: '50 / (100 + 50) ≈ 33.3%.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Against a player who calls almost every bet, bluffing is…',
+        options: ['Usually a losing play', 'Always profitable', 'Required'],
+        answer: 0,
+        explain: 'If f is near zero, EV ≈ −B.',
+      },
+      {
+        kind: 'numeric',
+        prompt: 'Pot 100, you bluff 100, they fold 60% of the time. EV in chips?',
+        answer: 20,
+        tolerance: 0.5,
+        explain: '0.6 × 100 − 0.4 × 100 = 20.',
+      },
     ],
   },
 ];

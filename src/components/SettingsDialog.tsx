@@ -72,7 +72,12 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
             { value: 'off', label: 'Off' },
           ]}
         />
-        <Toggle label="Sound" checked={settings.sound} onChange={(v) => update({ sound: v })} description="Short tones for correct and mistaken decisions." />
+        <Toggle
+          label="Sound"
+          checked={settings.sound}
+          onChange={(v) => update({ sound: v })}
+          description="Short tones for correct and mistaken decisions."
+        />
         <Toggle
           label="Four-color deck"
           checked={settings.fourColorDeck}
@@ -87,7 +92,10 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
               label="Decks"
               value={r.decks}
               onChange={(v) => updateRules({ decks: v })}
-              options={[1, 2, 6, 8].map((d) => ({ value: d as 1 | 2 | 6 | 8, label: `${d} deck${d > 1 ? 's' : ''}` }))}
+              options={[1, 2, 6, 8].map((d) => ({
+                value: d as 1 | 2 | 6 | 8,
+                label: `${d} deck${d > 1 ? 's' : ''}`,
+              }))}
             />
             <Select
               label="Dealer soft 17"
@@ -118,8 +126,16 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
               ]}
             />
           </div>
-          <Toggle label="Double after split (DAS)" checked={r.doubleAfterSplit} onChange={(v) => updateRules({ doubleAfterSplit: v })} />
-          <Toggle label="Late surrender" checked={r.lateSurrender} onChange={(v) => updateRules({ lateSurrender: v })} />
+          <Toggle
+            label="Double after split (DAS)"
+            checked={r.doubleAfterSplit}
+            onChange={(v) => updateRules({ doubleAfterSplit: v })}
+          />
+          <Toggle
+            label="Late surrender"
+            checked={r.lateSurrender}
+            onChange={(v) => updateRules({ lateSurrender: v })}
+          />
         </fieldset>
       </div>
     </dialog>

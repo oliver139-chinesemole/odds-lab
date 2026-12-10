@@ -37,7 +37,8 @@ export function formatOddsAgainst(p: number): string {
   if (p >= 1) return 'certain';
   const against = (1 - p) / p;
   if (against < 1) return `1 : ${(p / (1 - p)).toFixed(2).replace(/\.?0+$/, '')} (odds on)`;
-  const shown = against < 10 ? (Math.round(against * 100) / 100).toString() : intFmt.format(Math.round(against));
+  const shown =
+    against < 10 ? (Math.round(against * 100) / 100).toString() : intFmt.format(Math.round(against));
   return `${shown} : 1`;
 }
 

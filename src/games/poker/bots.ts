@@ -23,10 +23,42 @@ export interface BotProfile {
 }
 
 export const BOT_PROFILES: BotProfile[] = [
-  { id: 'rock', name: 'Rocky', style: 'Tight-passive: plays few hands and rarely raises', vpip: 0.14, aggression: 0.2, bluff: 0.02, loose: 0.05 },
-  { id: 'shark', name: 'Sasha', style: 'Tight-aggressive: few hands, played hard', vpip: 0.22, aggression: 0.65, bluff: 0.12, loose: 0.1 },
-  { id: 'maniac', name: 'Max', style: 'Loose-aggressive: plays lots of hands and bets constantly', vpip: 0.55, aggression: 0.8, bluff: 0.35, loose: 0.3 },
-  { id: 'station', name: 'Cal', style: 'Loose-passive “calling station”: calls almost anything', vpip: 0.5, aggression: 0.1, bluff: 0.02, loose: 0.6 },
+  {
+    id: 'rock',
+    name: 'Rocky',
+    style: 'Tight-passive: plays few hands and rarely raises',
+    vpip: 0.14,
+    aggression: 0.2,
+    bluff: 0.02,
+    loose: 0.05,
+  },
+  {
+    id: 'shark',
+    name: 'Sasha',
+    style: 'Tight-aggressive: few hands, played hard',
+    vpip: 0.22,
+    aggression: 0.65,
+    bluff: 0.12,
+    loose: 0.1,
+  },
+  {
+    id: 'maniac',
+    name: 'Max',
+    style: 'Loose-aggressive: plays lots of hands and bets constantly',
+    vpip: 0.55,
+    aggression: 0.8,
+    bluff: 0.35,
+    loose: 0.3,
+  },
+  {
+    id: 'station',
+    name: 'Cal',
+    style: 'Loose-passive “calling station”: calls almost anything',
+    vpip: 0.5,
+    aggression: 0.1,
+    bluff: 0.02,
+    loose: 0.6,
+  },
 ];
 export const PROFILE_BY_ID = Object.fromEntries(BOT_PROFILES.map((p) => [p.id, p]));
 
@@ -40,7 +72,11 @@ export function preflopEquity(hole: number[], k: number): number {
 
 /** Strength percentile (0 = best) of a class by heads-up equity, weighted by combos. */
 const PERCENTILE: Record<string, number> = (() => {
-  const items = grid.classes.map((label, i) => ({ label, eq: grid.equity[i][0], combos: label.length === 2 ? 6 : label.endsWith('s') ? 4 : 12 }));
+  const items = grid.classes.map((label, i) => ({
+    label,
+    eq: grid.equity[i][0],
+    combos: label.length === 2 ? 6 : label.endsWith('s') ? 4 : 12,
+  }));
   items.sort((a, b) => b.eq - a.eq);
   const out: Record<string, number> = {};
   let acc = 0;
@@ -60,7 +96,8 @@ export function botAct(s: HandState, rng: Rng): HandState {
   const L = legal(s);
   const pot = potSize(s);
   const opponents = s.seats.filter((x, i) => i !== s.toAct && !x.folded).length;
-  const raiseTo = (frac: number) => Math.round(Math.max(L.minTo, Math.min(L.maxTo, s.currentBet + frac * (pot + L.toCall))));
+  const raiseTo = (frac: number) =>
+    Math.round(Math.max(L.minTo, Math.min(L.maxTo, s.currentBet + frac * (pot + L.toCall))));
 
   if (s.street === 'preflop') {
     const pct = strengthPercentile(me.hole);
@@ -68,7 +105,8 @@ export function botAct(s: HandState, rng: Rng): HandState {
     const playable = pct <= p.vpip * (facingRaise ? 0.55 : 1);
     const premium = pct <= 0.05;
     if (!playable) return L.canCheck ? act(s, 'check') : act(s, 'fold');
-    if (L.canRaise && (premium || rng() < p.aggression * (facingRaise ? 0.35 : 0.8))) return act(s, 'raise', facingRaise ? s.currentBet * 3 : s.bb * 3);
+    if (L.canRaise && (premium || rng() < p.aggression * (facingRaise ? 0.35 : 0.8)))
+      return act(s, 'raise', facingRaise ? s.currentBet * 3 : s.bb * 3);
     return L.canCheck ? act(s, 'check') : act(s, 'call');
   }
 
@@ -79,6 +117,7 @@ export function botAct(s: HandState, rng: Rng): HandState {
     if (eq >= need - p.loose * 0.25) return act(s, 'call');
     return act(s, 'fold');
   }
-  if (L.canRaise && ((eq > 0.6 && rng() < p.aggression + 0.2) || rng() < p.bluff)) return act(s, 'bet', raiseTo(0.6));
+  if (L.canRaise && ((eq > 0.6 && rng() < p.aggression + 0.2) || rng() < p.bluff))
+    return act(s, 'bet', raiseTo(0.6));
   return act(s, 'check');
 }

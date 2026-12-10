@@ -13,7 +13,12 @@ export function nextWeight(w: number | undefined, correct: boolean): number {
   return correct ? Math.max(1, cur * 0.6) : Math.min(MAX_WEIGHT, cur * 2 + 1);
 }
 
-export function pickWeighted(ids: readonly string[], weights: Record<string, number>, rng: Rng, avoid?: string): string {
+export function pickWeighted(
+  ids: readonly string[],
+  weights: Record<string, number>,
+  rng: Rng,
+  avoid?: string,
+): string {
   const pool = ids.length > 1 && avoid ? ids.filter((i) => i !== avoid) : ids;
   let total = 0;
   for (const id of pool) total += weights[id] ?? 1;
@@ -42,7 +47,8 @@ export function nextSpot(
   opts: { filter?: string; ids?: string[]; avoid?: string; context?: DrillContext },
 ): DrillSpot {
   const ids = opts.ids?.length ? opts.ids : pool.ids?.(opts.filter, opts.context);
-  if (ids?.length && pool.fromId) return pool.fromId(pickWeighted(ids, weights, rng, opts.avoid), rng, opts.context);
+  if (ids?.length && pool.fromId)
+    return pool.fromId(pickWeighted(ids, weights, rng, opts.avoid), rng, opts.context);
   if (pool.generate) return pool.generate(rng, opts.filter, opts.context);
   throw new Error(`Drill pool ${pool.id} cannot produce spots`);
 }
@@ -54,12 +60,23 @@ const dayStart = (t: number) => {
 };
 
 /** Record one answer: update the spot weight, lifetime misses and the per-day accuracy history. */
-export function recordAnswer(p: ProgressState, drillKey: string, spotId: string, correct: boolean, now = Date.now()): ProgressState {
+export function recordAnswer(
+  p: ProgressState,
+  drillKey: string,
+  spotId: string,
+  correct: boolean,
+  now = Date.now(),
+): ProgressState {
   const d = p.drills[drillKey] ?? EMPTY_DRILL;
   const history = d.history.slice();
   const today = dayStart(now);
   const last = history[history.length - 1];
-  if (last && dayStart(last.t) === today) history[history.length - 1] = { t: last.t, correct: last.correct + (correct ? 1 : 0), total: last.total + 1 };
+  if (last && dayStart(last.t) === today)
+    history[history.length - 1] = {
+      t: last.t,
+      correct: last.correct + (correct ? 1 : 0),
+      total: last.total + 1,
+    };
   else history.push({ t: now, correct: correct ? 1 : 0, total: 1 });
   return {
     ...p,

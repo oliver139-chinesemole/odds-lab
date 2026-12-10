@@ -32,11 +32,15 @@ export function checkCondition(c: Condition, log: SessionLog): boolean {
     case 'roundsCompleted':
       return log.roundsCompleted >= c.value;
     case 'sessionFinished':
-      return (log.roundsPlanned !== undefined && log.roundsCompleted >= log.roundsPlanned) || (!!log.lossLimitHit && !!log.walkedAway);
+      return (
+        (log.roundsPlanned !== undefined && log.roundsCompleted >= log.roundsPlanned) ||
+        (!!log.lossLimitHit && !!log.walkedAway)
+      );
   }
 }
 
-export const checkObjective = (o: Objective, log: SessionLog): boolean => o.every((c) => checkCondition(c, log));
+export const checkObjective = (o: Objective, log: SessionLog): boolean =>
+  o.every((c) => checkCondition(c, log));
 
 export function gradeSession(level: LevelDef, log: SessionLog): GradeResult {
   const complete = checkObjective(level.objectives.complete, log);
@@ -45,7 +49,13 @@ export function gradeSession(level: LevelDef, log: SessionLog): GradeResult {
   let stars: Stars = bonus ? 3 : accuracy ? 2 : complete ? 1 : 0;
   const cappedByHints = log.hintsUsed > 0 && stars === 3;
   if (log.hintsUsed > 0 && stars > 2) stars = 2;
-  return { stars, accuracy: accuracyOf(log), mistakeCost: mistakeCostOf(log), checks: { complete, accuracy, bonus }, cappedByHints };
+  return {
+    stars,
+    accuracy: accuracyOf(log),
+    mistakeCost: mistakeCostOf(log),
+    checks: { complete, accuracy, bonus },
+    cappedByHints,
+  };
 }
 
 /** Plain-language description of a condition (for the level intro and results). */
@@ -70,4 +80,5 @@ export function describeCondition(c: Condition): string {
   }
 }
 
-export const describeObjective = (o: Objective): string => (o.length ? o.map(describeCondition).join(' · ') : 'Finish the level');
+export const describeObjective = (o: Objective): string =>
+  o.length ? o.map(describeCondition).join(' · ') : 'Finish the level';

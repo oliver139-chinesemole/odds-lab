@@ -14,7 +14,14 @@ export default function CrapsBoss({ level, seed, bankroll, onDecision, onFinish 
       events={level.setup.events}
       overlay={level.setup.overlay ?? false}
       onDecision={onDecision}
-      onFinish={(s) => onFinish({ roundsCompleted: s.rolls, chips: { start: s.start, end: s.end, expected: s.expected }, lossLimitHit: s.lossLimitHit, walkedAway: s.walkedAway })}
+      onFinish={(s) =>
+        onFinish({
+          roundsCompleted: s.rolls,
+          chips: { start: s.start, end: s.end, expected: s.expected },
+          lossLimitHit: s.lossLimitHit,
+          walkedAway: s.walkedAway,
+        })
+      }
     />
   );
 }

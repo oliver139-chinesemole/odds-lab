@@ -78,13 +78,21 @@ export function DiceGridDemo() {
     <div className="space-y-3">
       <div role="group" aria-label="Choose a sum" className="flex flex-wrap gap-1">
         {Array.from({ length: 11 }, (_, i) => i + 2).map((s) => (
-          <button key={s} type="button" aria-pressed={sum === s} onClick={() => setSum(s)} className={`num h-11 w-11 rounded-lg font-bold ${sum === s ? 'bg-best text-bg' : 'bg-surface2'}`}>
+          <button
+            key={s}
+            type="button"
+            aria-pressed={sum === s}
+            onClick={() => setSum(s)}
+            className={`num h-11 w-11 rounded-lg font-bold ${sum === s ? 'bg-best text-bg' : 'bg-surface2'}`}
+          >
             {s}
           </button>
         ))}
       </div>
       <table className="num mx-auto border-separate border-spacing-1 text-center text-sm">
-        <caption className="mb-2 text-muted">All 36 equally likely rolls of two dice. Highlighted: rolls that sum to {sum}.</caption>
+        <caption className="mb-2 text-muted">
+          All 36 equally likely rolls of two dice. Highlighted: rolls that sum to {sum}.
+        </caption>
         <thead>
           <tr>
             <th scope="col" className="w-10 text-muted">
@@ -104,7 +112,10 @@ export function DiceGridDemo() {
                 {a}
               </th>
               {[1, 2, 3, 4, 5, 6].map((b) => (
-                <td key={b} className={`h-10 w-10 rounded-md ${a + b === sum ? 'bg-best font-bold text-bg' : 'bg-surface2'}`}>
+                <td
+                  key={b}
+                  className={`h-10 w-10 rounded-md ${a + b === sum ? 'bg-best font-bold text-bg' : 'bg-surface2'}`}
+                >
                   {a + b}
                   {a + b === sum && <span className="sr-only"> (match)</span>}
                 </td>
@@ -144,7 +155,12 @@ export function DrawCardsDemo() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn-primary" disabled={remaining === 0} onClick={() => setDrawn((d) => d + 1)}>
+          <button
+            type="button"
+            className="btn-primary"
+            disabled={remaining === 0}
+            onClick={() => setDrawn((d) => d + 1)}
+          >
             Draw a card
           </button>
           <button
@@ -168,7 +184,11 @@ export function DrawCardsDemo() {
           tone="best"
         />
         <h3 className="pt-2 font-semibold">Independent: next roulette spin</h3>
-        <ProbabilityBar label="P(next spin is red)" p={18 / 37} detail="18 of 37 pockets, no matter what came before" />
+        <ProbabilityBar
+          label="P(next spin is red)"
+          p={18 / 37}
+          detail="18 of 37 pockets, no matter what came before"
+        />
       </div>
     </div>
   );
@@ -231,7 +251,7 @@ export function CombinationsDemo() {
 
 /* ---------------- EV builder ---------------- */
 export function EVBuilderDemo() {
-  const [pWin, setPWin] = useState(1 / 37 * 100);
+  const [pWin, setPWin] = useState((1 / 37) * 100);
   const [win, setWin] = useState(35);
   const [lose, setLose] = useState(1);
   const [rng] = useSeededRng();
@@ -250,7 +270,15 @@ export function EVBuilderDemo() {
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">
-        <NumberField label="Chance to win" value={Math.round(pWin * 100) / 100} min={0} max={100} step={0.1} suffix="%" onChange={setPWin} />
+        <NumberField
+          label="Chance to win"
+          value={Math.round(pWin * 100) / 100}
+          min={0}
+          max={100}
+          step={0.1}
+          suffix="%"
+          onChange={setPWin}
+        />
         <NumberField label="Win amount" value={win} min={0} onChange={setWin} suffix="units" />
         <NumberField label="Loss amount" value={lose} min={0} onChange={setLose} suffix="units" />
       </div>
@@ -293,12 +321,22 @@ export function HouseEdgeDemo() {
   return (
     <div className="space-y-3">
       {rows.map((r, i) => (
-        <ProbabilityBar key={r.name} label={r.name} p={r.edge} max={0.15} tone={i === pick ? 'accent' : r.edge > 0.05 ? 'mistake' : 'neutral'} />
+        <ProbabilityBar
+          key={r.name}
+          label={r.name}
+          p={r.edge}
+          max={0.15}
+          tone={i === pick ? 'accent' : r.edge > 0.05 ? 'mistake' : 'neutral'}
+        />
       ))}
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1 text-sm">
           <span className="chip-label">Bet</span>
-          <select className="min-h-[44px] rounded-lg border border-border bg-surface2 px-2" value={pick} onChange={(e) => setPick(Number(e.target.value))}>
+          <select
+            className="min-h-[44px] rounded-lg border border-border bg-surface2 px-2"
+            value={pick}
+            onChange={(e) => setPick(Number(e.target.value))}
+          >
             {rows.map((r, i) => (
               <option key={r.name} value={i}>
                 {r.name}
@@ -313,13 +351,21 @@ export function HouseEdgeDemo() {
         Expected loss = {bet} × {formatInt(n)} × {formatPercent(rows[pick].edge)} ={' '}
         <strong className="text-mistake">${(bet * n * rows[pick].edge).toFixed(2)}</strong>
       </p>
-      <p className="text-xs text-muted">Baccarat values: exact enumeration of an 8-deck shoe. Roulette: 1/37 and 2/38.</p>
+      <p className="text-xs text-muted">
+        Baccarat values: exact enumeration of an 8-deck shoe. Roulette: 1/37 and 2/38.
+      </p>
     </div>
   );
 }
 
 /* ---------------- Variance: same EV, different spread ---------------- */
-function sessionResults(rng: Rng, spins: number, sessions: number, win: number, pocketsWin: number): number[] {
+function sessionResults(
+  rng: Rng,
+  spins: number,
+  sessions: number,
+  win: number,
+  pocketsWin: number,
+): number[] {
   const out: number[] = [];
   for (let s = 0; s < sessions; s++) {
     let t = 0;
@@ -348,12 +394,18 @@ export function VarianceDemo() {
   const hr = histogram(red, lo, hi, 22);
   const hs = histogram(single, lo, hi, 22);
   const data = hr.map((b, i) => ({ range: `${b.from}`, red: b.count, single: hs[i].count }));
-  const stat = (xs: number[]) => ({ m: mean(xs), sd: stdDev(xs), ahead: xs.filter((x) => x > 0).length / xs.length });
+  const stat = (xs: number[]) => ({
+    m: mean(xs),
+    sd: stdDev(xs),
+    ahead: xs.filter((x) => x > 0).length / xs.length,
+  });
   const a = stat(red);
   const b = stat(single);
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted">1,000 simulated sessions of {spins} one-unit spins on a European wheel, for each bet.</p>
+      <p className="text-sm text-muted">
+        1,000 simulated sessions of {spins} one-unit spins on a European wheel, for each bet.
+      </p>
       <SimpleBars
         label="Distribution of session results"
         data={data}
@@ -364,8 +416,16 @@ export function VarianceDemo() {
         ]}
       />
       <div className="grid gap-2 sm:grid-cols-2">
-        <StatCard label="Red: average · SD · sessions ahead" value={`${formatSigned(a.m, 1)} · ${a.sd.toFixed(1)} · ${formatPercent(a.ahead, 0)}`} sub="Expected: −2.7 per session" />
-        <StatCard label="One number: average · SD · sessions ahead" value={`${formatSigned(b.m, 1)} · ${b.sd.toFixed(1)} · ${formatPercent(b.ahead, 0)}`} sub="Expected: −2.7 per session" />
+        <StatCard
+          label="Red: average · SD · sessions ahead"
+          value={`${formatSigned(a.m, 1)} · ${a.sd.toFixed(1)} · ${formatPercent(a.ahead, 0)}`}
+          sub="Expected: −2.7 per session"
+        />
+        <StatCard
+          label="One number: average · SD · sessions ahead"
+          value={`${formatSigned(b.m, 1)} · ${b.sd.toFixed(1)} · ${formatPercent(b.ahead, 0)}`}
+          sub="Expected: −2.7 per session"
+        />
       </div>
       <button type="button" className="btn-secondary" onClick={() => setSeed(randomSeed())}>
         Run 1,000 new sessions
@@ -406,17 +466,38 @@ export function LLNDiceDemo() {
       </div>
       <div className="grid grid-cols-2 gap-2">
         <StatCard label="Rolls" value={formatInt(rolls.length)} />
-        <StatCard label="Average" value={Number.isFinite(lastAvg) ? lastAvg.toFixed(3) : '—'} sub="Expected 3.5" />
+        <StatCard
+          label="Average"
+          value={Number.isFinite(lastAvg) ? lastAvg.toFixed(3) : '—'}
+          sub="Expected 3.5"
+        />
       </div>
       {rolls.length > 1 && (
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <h3 className="text-sm font-semibold">The average settles near 3.5…</h3>
-            <SimpleLine label="Running average" data={data} x="rolls" lines={[{ key: 'avg', name: 'Average' }]} reference={{ y: 3.5, label: '3.5' }} yDomain={[1, 6]} yFormat={(v) => v.toFixed(1)} height={200} />
+            <SimpleLine
+              label="Running average"
+              data={data}
+              x="rolls"
+              lines={[{ key: 'avg', name: 'Average' }]}
+              reference={{ y: 3.5, label: '3.5' }}
+              yDomain={[1, 6]}
+              yFormat={(v) => v.toFixed(1)}
+              height={200}
+            />
           </div>
           <div>
             <h3 className="text-sm font-semibold">…but the total doesn't "even out"</h3>
-            <SimpleLine label="Total minus expected total" data={data} x="rolls" lines={[{ key: 'gap', name: 'Total − 3.5 × rolls', color: C.mistake }]} reference={{ y: 0, label: '0' }} yFormat={(v) => v.toFixed(0)} height={200} />
+            <SimpleLine
+              label="Total minus expected total"
+              data={data}
+              x="rolls"
+              lines={[{ key: 'gap', name: 'Total − 3.5 × rolls', color: C.mistake }]}
+              reference={{ y: 0, label: '0' }}
+              yFormat={(v) => v.toFixed(0)}
+              height={200}
+            />
           </div>
         </div>
       )}
@@ -435,8 +516,19 @@ export function GamblersFallacyDemo() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-3">
-        <NumberField label="Red streak length" value={streak} min={2} max={12} onChange={(v) => setStreak(Math.round(v))} />
-        <button type="button" className="btn-primary" disabled={status === 'running'} onClick={() => run({ streak, spins: 3_000_000, seed: randomSeed() })}>
+        <NumberField
+          label="Red streak length"
+          value={streak}
+          min={2}
+          max={12}
+          onChange={(v) => setStreak(Math.round(v))}
+        />
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={status === 'running'}
+          onClick={() => run({ streak, spins: 3_000_000, seed: randomSeed() })}
+        >
           Spin 3,000,000 times
         </button>
         {status === 'running' && (
@@ -451,17 +543,33 @@ export function GamblersFallacyDemo() {
           <p className="text-sm text-muted">
             Found {formatInt(total)} moments right after {streak}+ reds in a row. What came next?
           </p>
-          <ProbabilityBar label="Black on the next spin (simulated)" p={pBlack} ci={confidenceInterval95(pBlack, total)} tone="best" />
-          <ProbabilityBar label="Black on any spin (exact)" p={18 / 37} detail="18/37: the wheel has no memory" />
+          <ProbabilityBar
+            label="Black on the next spin (simulated)"
+            p={pBlack}
+            ci={confidenceInterval95(pBlack, total)}
+            tone="best"
+          />
+          <ProbabilityBar
+            label="Black on any spin (exact)"
+            p={18 / 37}
+            detail="18/37: the wheel has no memory"
+          />
         </div>
       )}
       <div className="border-t border-border pt-3">
-        <button type="button" className="btn-secondary" disabled={runs.status === 'running'} onClick={() => runs.run({ sessions: 10000, spins: 200, seed: randomSeed() })}>
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={runs.status === 'running'}
+          onClick={() => runs.run({ sessions: 10000, spins: 200, seed: randomSeed() })}
+        >
           How long are streaks in 200 spins? (10,000 sessions)
         </button>
         {longest && (
           <p className="mt-2 text-sm">
-            A run of 6+ of one color happened in <strong>{formatPercent(longest.filter((x) => x >= 6).length / longest.length)}</strong> of sessions. Median longest run:{' '}
+            A run of 6+ of one color happened in{' '}
+            <strong>{formatPercent(longest.filter((x) => x >= 6).length / longest.length)}</strong> of
+            sessions. Median longest run:{' '}
             <strong>{[...longest].sort((x, y) => x - y)[Math.floor(longest.length / 2)]}</strong>.
           </p>
         )}

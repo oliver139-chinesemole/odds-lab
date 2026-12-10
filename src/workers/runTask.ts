@@ -30,7 +30,14 @@ export function runTask<T extends TaskId>(
   const promise = new Promise<TaskResult<T>>((resolve, reject) => {
     rejectFn = reject;
     worker.onmessage = (e: MessageEvent) => {
-      const msg = e.data as { id: number; type: string; done?: number; total?: number; result?: unknown; message?: string };
+      const msg = e.data as {
+        id: number;
+        type: string;
+        done?: number;
+        total?: number;
+        result?: unknown;
+        message?: string;
+      };
       if (msg.id !== id) return;
       if (msg.type === 'progress' && msg.total) onProgress?.(msg.done! / msg.total);
       else if (msg.type === 'done') {

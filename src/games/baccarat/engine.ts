@@ -144,7 +144,11 @@ export function dealRound(draw: () => Card): BaccaratRound {
     }
   }
   const outcome: BaccaratOutcome = pt > bt ? 'player' : bt > pt ? 'banker' : 'tie';
-  steps.push(outcome === 'tie' ? `Tie at ${pt}.` : `${outcome === 'player' ? 'Player' : 'Banker'} wins, ${Math.max(pt, bt)} to ${Math.min(pt, bt)}.`);
+  steps.push(
+    outcome === 'tie'
+      ? `Tie at ${pt}.`
+      : `${outcome === 'player' ? 'Player' : 'Banker'} wins, ${Math.max(pt, bt)} to ${Math.min(pt, bt)}.`,
+  );
   return {
     player,
     banker,

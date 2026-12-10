@@ -52,7 +52,10 @@ export interface BankrollResult {
   rounds: number;
 }
 
-export function simulateBankroll(params: BankrollParams, onProgress?: (d: number, t: number) => void): BankrollResult {
+export function simulateBankroll(
+  params: BankrollParams,
+  onProgress?: (d: number, t: number) => void,
+): BankrollResult {
   const { outcomes, bet, rounds, paths, start, seed } = params;
   const stopWhenBroke = params.stopWhenBroke ?? true;
   const nCheck = Math.max(2, Math.min(params.checkpoints ?? 60, rounds + 1));

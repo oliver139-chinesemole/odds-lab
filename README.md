@@ -15,7 +15,10 @@ npm run build      # typecheck + production build into dist/
 npm run preview    # serve the production build
 ```
 
-Deploy `dist/` to any static host. SPA fallbacks are included for Netlify (`public/_redirects`) and Vercel (`vercel.json`).
+Deploy `dist/` to any static host. SPA fallbacks are included for Netlify (`public/_redirects`) and Vercel (`vercel.json`):
+
+- **Vercel:** import the repo; framework preset "Vite", build command `npm run build`, output directory `dist`.
+- **Netlify:** build command `npm run build`, publish directory `dist`.
 
 ## Test
 
@@ -27,6 +30,17 @@ npm run typecheck
 ```
 
 The first Playwright run may need `npx playwright install chromium`.
+
+The end-to-end suite includes an accessibility audit (axe-core, WCAG 2.1 A/AA, both themes, 25 routes plus interactive states such as dialogs, drills and mid-hand tables) and a check that no page scrolls sideways on a 360px phone.
+
+## Quality results (last run)
+
+| Check | Result |
+|---|---|
+| Unit tests (Vitest) | 188 passing, including every §11 reference value |
+| End-to-end (Playwright) | 26 passing; every boss level is played at 360px with the keyboard only |
+| axe-core | No serious or critical violations |
+| Lighthouse, game hubs (mobile, simulated throttling, first visit) | Performance 96–100, Accessibility 100 |
 
 ## Regenerate precomputed data
 

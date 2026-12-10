@@ -55,7 +55,13 @@ export default function CampaignWorld() {
               <span
                 aria-hidden="true"
                 className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-xl font-extrabold ${
-                  l.type === 'boss' ? 'bg-accent text-bg' : s > 0 ? 'bg-best text-bg' : unlocked ? 'bg-felt text-feltInk ring-2 ring-best' : 'bg-surface2 text-muted'
+                  l.type === 'boss'
+                    ? 'bg-accent text-bg'
+                    : s > 0
+                      ? 'bg-best text-bg'
+                      : unlocked
+                        ? 'bg-felt text-feltInk ring-2 ring-best'
+                        : 'bg-surface2 text-muted'
                 }`}
               >
                 {unlocked ? (l.type === 'boss' ? '👑' : i + 1) : '🔒'}
@@ -65,18 +71,28 @@ export default function CampaignWorld() {
                   <span aria-hidden="true">{TYPE_ICON[l.type]}</span> {l.type}
                 </span>
                 <span className="font-bold">{l.title}</span>
-                {unlocked ? <StarRow stars={s} size="text-base" /> : <span className="text-xs text-muted">{lockReason(l, progress)}</span>}
+                {unlocked ? (
+                  <StarRow stars={s} size="text-base" />
+                ) : (
+                  <span className="text-xs text-muted">{lockReason(l, progress)}</span>
+                )}
               </span>
             </>
           );
           return (
             <li key={l.id} className={offset}>
               {unlocked ? (
-                <Link to={`/campaign/${world.id}/${l.id}`} className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 hover:border-best">
+                <Link
+                  to={`/campaign/${world.id}/${l.id}`}
+                  className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 hover:border-best"
+                >
                   {body}
                 </Link>
               ) : (
-                <div className="flex items-center gap-3 rounded-2xl border border-dashed border-border p-3 opacity-80" aria-disabled="true">
+                <div
+                  className="flex items-center gap-3 rounded-2xl border border-dashed border-border p-3 opacity-80"
+                  aria-disabled="true"
+                >
                   {body}
                 </div>
               )}

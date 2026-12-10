@@ -16,15 +16,27 @@ export interface HandClass {
 export function classAt(row: number, col: number): HandClass {
   const a = 12 - row;
   const b = 12 - col;
-  if (a === b) return { label: `${RANK_CHARS[a]}${RANK_CHARS[a]}`, hi: a, lo: a, suited: false, pair: true, combos: 6 };
+  if (a === b)
+    return { label: `${RANK_CHARS[a]}${RANK_CHARS[a]}`, hi: a, lo: a, suited: false, pair: true, combos: 6 };
   const hi = Math.max(a, b);
   const lo = Math.min(a, b);
   const suited = col > row;
-  return { label: `${RANK_CHARS[hi]}${RANK_CHARS[lo]}${suited ? 's' : 'o'}`, hi, lo, suited, pair: false, combos: suited ? 4 : 12 };
+  return {
+    label: `${RANK_CHARS[hi]}${RANK_CHARS[lo]}${suited ? 's' : 'o'}`,
+    hi,
+    lo,
+    suited,
+    pair: false,
+    combos: suited ? 4 : 12,
+  };
 }
 
-export const ALL_CLASSES: HandClass[] = Array.from({ length: 169 }, (_, i) => classAt(Math.floor(i / 13), i % 13));
-export const CLASS_INDEX: Record<string, number> = Object.fromEntries(ALL_CLASSES.map((c, i) => [c.label, i]));
+export const ALL_CLASSES: HandClass[] = Array.from({ length: 169 }, (_, i) =>
+  classAt(Math.floor(i / 13), i % 13),
+);
+export const CLASS_INDEX: Record<string, number> = Object.fromEntries(
+  ALL_CLASSES.map((c, i) => [c.label, i]),
+);
 
 /** The class of two hole cards (as 0..51 ints). */
 export function classOf(c1: number, c2: number): HandClass {
@@ -126,7 +138,10 @@ export const OPENING_RANGES: Record<string, { label: string; range: string }> = 
   UTG: { label: 'Under the gun (first to act)', range: '77+, AJs+, KQs, AQo+' },
   MP: { label: 'Middle position', range: '66+, ATs+, KJs+, QJs, JTs, AJo+, KQo' },
   CO: { label: 'Cutoff', range: '44+, A8s+, A5s, KTs+, QTs+, J9s+, T9s, 98s, ATo+, KJo+' },
-  BTN: { label: 'Button', range: '22+, A2s+, K8s+, Q9s+, J9s+, T8s+, 97s+, 86s+, 76s, 65s, A8o+, KTo+, QTo+, JTo' },
+  BTN: {
+    label: 'Button',
+    range: '22+, A2s+, K8s+, Q9s+, J9s+, T8s+, 97s+, 86s+, 76s, 65s, A8o+, KTo+, QTo+, JTo',
+  },
   SB: { label: 'Small blind', range: '55+, A7s+, A5s, KTs+, QTs+, JTs, T9s, ATo+, KJo+' },
   BB: { label: 'Big blind (when folded to you, you win the blinds)', range: '' },
 };

@@ -10,8 +10,14 @@ export type System = 'flat' | 'martingale' | 'fibonacci' | 'dalembert';
 
 export const SYSTEM_INFO: Record<System, { label: string; rule: string }> = {
   flat: { label: 'Flat betting', rule: 'Bet the same amount every spin.' },
-  martingale: { label: 'Martingale', rule: 'Double the bet after every loss; go back to the base bet after a win.' },
-  fibonacci: { label: 'Fibonacci', rule: 'After a loss move one step up 1, 1, 2, 3, 5, 8…; after a win move two steps back.' },
+  martingale: {
+    label: 'Martingale',
+    rule: 'Double the bet after every loss; go back to the base bet after a win.',
+  },
+  fibonacci: {
+    label: 'Fibonacci',
+    rule: 'After a loss move one step up 1, 1, 2, 3, 5, 8…; after a win move two steps back.',
+  },
   dalembert: { label: "D'Alembert", rule: 'Add one unit after a loss, remove one after a win.' },
 };
 
@@ -55,7 +61,13 @@ export function simulateSystem(p: SystemParams, onProgress?: (d: number, t: numb
     let wasBroke = false;
     for (let i = 0; i < p.spins; i++) {
       const want =
-        p.system === 'flat' ? p.base : p.system === 'martingale' ? bet : p.system === 'fibonacci' ? p.base * FIB[Math.min(fibIdx, FIB.length - 1)] : p.base * units;
+        p.system === 'flat'
+          ? p.base
+          : p.system === 'martingale'
+            ? bet
+            : p.system === 'fibonacci'
+              ? p.base * FIB[Math.min(fibIdx, FIB.length - 1)]
+              : p.base * units;
       const stake = Math.min(want, p.tableMax, bank);
       if (stake < p.base) {
         wasBroke = true;

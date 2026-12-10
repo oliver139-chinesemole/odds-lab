@@ -6,7 +6,19 @@ import { frac, fracAdd, fracMul, fracSub, type Fraction } from '../../core/combi
 import { randInt, type Rng } from '../../core/rng';
 
 /** Number of ways (out of 36) to roll each sum 2..12. */
-export const WAYS: Record<number, number> = { 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6, 8: 5, 9: 4, 10: 3, 11: 2, 12: 1 };
+export const WAYS: Record<number, number> = {
+  2: 1,
+  3: 2,
+  4: 3,
+  5: 4,
+  6: 5,
+  7: 6,
+  8: 5,
+  9: 4,
+  10: 3,
+  11: 2,
+  12: 1,
+};
 export const POINTS = [4, 5, 6, 8, 9, 10];
 export const pSum = (s: number): Fraction => frac(WAYS[s] ?? 0, 36);
 
@@ -49,7 +61,14 @@ export function dontPassEV(): Fraction {
 }
 
 /** Free odds pay true odds, so their EV is exactly 0. */
-export const ODDS_PAYS: Record<number, [number, number]> = { 4: [2, 1], 10: [2, 1], 5: [3, 2], 9: [3, 2], 6: [6, 5], 8: [6, 5] };
+export const ODDS_PAYS: Record<number, [number, number]> = {
+  4: [2, 1],
+  10: [2, 1],
+  5: [3, 2],
+  9: [3, 2],
+  6: [6, 5],
+  8: [6, 5],
+};
 export function oddsEV(point: number): Fraction {
   const [num, den] = ODDS_PAYS[point];
   const p = pPointBefore7(point);
@@ -57,7 +76,14 @@ export function oddsEV(point: number): Fraction {
 }
 
 /** Place bets: pay 9:5 on 4/10, 7:5 on 5/9, 7:6 on 6/8. Win if the number comes before a 7. */
-export const PLACE_PAYS: Record<number, [number, number]> = { 4: [9, 5], 10: [9, 5], 5: [7, 5], 9: [7, 5], 6: [7, 6], 8: [7, 6] };
+export const PLACE_PAYS: Record<number, [number, number]> = {
+  4: [9, 5],
+  10: [9, 5],
+  5: [7, 5],
+  9: [7, 5],
+  6: [7, 6],
+  8: [7, 6],
+};
 export function placeEV(n: number): Fraction {
   const [num, den] = PLACE_PAYS[n];
   const p = pPointBefore7(n);
@@ -94,9 +120,27 @@ export function big6EV(): Fraction {
 export function allCrapsBets(): BetEdge[] {
   return [
     { id: 'pass', label: 'Pass line', pays: '1:1', ev: passEV() },
-    { id: 'dontpass', label: "Don't pass (bar 12)", pays: '1:1', ev: dontPassEV(), note: 'A 12 on the come-out is a push.' },
-    { id: 'come', label: 'Come', pays: '1:1', ev: passEV(), note: 'Same math as the pass line, started on any roll.' },
-    { id: 'odds', label: 'Odds (behind the line)', pays: 'true odds', ev: frac(0), note: '2:1 on 4/10, 3:2 on 5/9, 6:5 on 6/8.' },
+    {
+      id: 'dontpass',
+      label: "Don't pass (bar 12)",
+      pays: '1:1',
+      ev: dontPassEV(),
+      note: 'A 12 on the come-out is a push.',
+    },
+    {
+      id: 'come',
+      label: 'Come',
+      pays: '1:1',
+      ev: passEV(),
+      note: 'Same math as the pass line, started on any roll.',
+    },
+    {
+      id: 'odds',
+      label: 'Odds (behind the line)',
+      pays: 'true odds',
+      ev: frac(0),
+      note: '2:1 on 4/10, 3:2 on 5/9, 6:5 on 6/8.',
+    },
     { id: 'place68', label: 'Place 6 or 8', pays: '7:6', ev: placeEV(6) },
     { id: 'place59', label: 'Place 5 or 9', pays: '7:5', ev: placeEV(5) },
     { id: 'place410', label: 'Place 4 or 10', pays: '9:5', ev: placeEV(4) },

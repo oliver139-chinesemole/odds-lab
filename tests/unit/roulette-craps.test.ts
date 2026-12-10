@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { frac, fracToNumber } from '../../src/core/combinatorics';
 import { meanValue, simulate } from '../../src/core/simulate';
-import { allCrapsBets, dontPassEV, oddsEV, passEV, passLineTrial, passWinFraction, pSum } from '../../src/games/craps/engine';
+import {
+  allCrapsBets,
+  dontPassEV,
+  oddsEV,
+  passEV,
+  passLineTrial,
+  passWinFraction,
+  pSum,
+} from '../../src/games/craps/engine';
 import { BET_INFO, betEV, outsideNumbers, settle, type BetType } from '../../src/games/roulette/engine';
 import { colorOf, RED_NUMBERS } from '../../src/games/roulette/wheel';
 
@@ -39,7 +47,10 @@ describe('§11 craps', () => {
   it('dice sums', () => {
     expect(pSum(7)).toEqual(frac(6, 36));
     expect(pct(fracToNumber(pSum(7)), 2)).toBe(16.67);
-    expect([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].reduce((s, n) => s + fracToNumber(pSum(n)), 0)).toBeCloseTo(1, 12);
+    expect([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].reduce((s, n) => s + fracToNumber(pSum(n)), 0)).toBeCloseTo(
+      1,
+      12,
+    );
   });
   it('pass line 7/495 and don’t pass 3/220', () => {
     expect(passWinFraction()).toEqual(frac(244, 495));
@@ -72,14 +83,32 @@ import { placeEV, oneRollEV, hardwayEV } from '../../src/games/craps/engine';
 
 describe('betting systems', () => {
   it('Martingale wins most sessions but the loss per unit wagered stays near the edge', () => {
-    const r = simulateSystem({ system: 'martingale', wheel: 'european', base: 5, bankroll: 500, spins: 100, tableMax: 500, sessions: 20_000, seed: 3 });
+    const r = simulateSystem({
+      system: 'martingale',
+      wheel: 'european',
+      base: 5,
+      bankroll: 500,
+      spins: 100,
+      tableMax: 500,
+      sessions: 20_000,
+      seed: 3,
+    });
     expect(r.pAhead).toBeGreaterThan(0.5);
     expect(r.lossPerUnit).toBeGreaterThan(0.015);
     expect(r.lossPerUnit).toBeLessThan(0.04);
     expect(r.worst).toBeLessThan(-300);
   });
   it('flat betting loses about the edge per unit', () => {
-    const r = simulateSystem({ system: 'flat', wheel: 'american', base: 5, bankroll: 1000, spins: 200, tableMax: 500, sessions: 20_000, seed: 5 });
+    const r = simulateSystem({
+      system: 'flat',
+      wheel: 'american',
+      base: 5,
+      bankroll: 1000,
+      spins: 200,
+      tableMax: 500,
+      sessions: 20_000,
+      seed: 5,
+    });
     expect(Math.abs(r.lossPerUnit - 2 / 38)).toBeLessThan(0.004);
   });
 });

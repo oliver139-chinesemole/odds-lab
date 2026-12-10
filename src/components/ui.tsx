@@ -1,11 +1,23 @@
 /** Small shared UI pieces: stat cards, segmented controls, tabs, progress bars. */
 import { useId, type ReactNode } from 'react';
 
-export function StatCard({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: 'best' | 'mistake' }) {
+export function StatCard({
+  label,
+  value,
+  sub,
+  tone,
+}: {
+  label: string;
+  value: ReactNode;
+  sub?: ReactNode;
+  tone?: 'best' | 'mistake';
+}) {
   return (
     <div className="rounded-xl border border-border bg-surface p-3">
       <div className="chip-label">{label}</div>
-      <div className={`num mt-1 text-2xl font-bold ${tone === 'best' ? 'text-best' : tone === 'mistake' ? 'text-mistake' : ''}`}>
+      <div
+        className={`num mt-1 text-2xl font-bold ${tone === 'best' ? 'text-best' : tone === 'mistake' ? 'text-mistake' : ''}`}
+      >
         {value}
       </div>
       {sub && <div className="mt-0.5 text-xs text-muted">{sub}</div>}
@@ -32,7 +44,11 @@ export function Segmented<T extends string | number>({
       <span id={id} className={hideLabel ? 'sr-only' : 'chip-label'}>
         {label}
       </span>
-      <div role="radiogroup" aria-labelledby={id} className="inline-flex flex-wrap gap-1 rounded-lg bg-surface2 p-1">
+      <div
+        role="radiogroup"
+        aria-labelledby={id}
+        className="inline-flex flex-wrap gap-1 rounded-lg bg-surface2 p-1"
+      >
         {options.map((o) => (
           <button
             key={String(o.value)}
@@ -67,7 +83,17 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
   );
 }
 
-export function Section({ title, children, id, aside }: { title: ReactNode; children: ReactNode; id?: string; aside?: ReactNode }) {
+export function Section({
+  title,
+  children,
+  id,
+  aside,
+}: {
+  title: ReactNode;
+  children: ReactNode;
+  id?: string;
+  aside?: ReactNode;
+}) {
   return (
     <section className="card" id={id} aria-labelledby={id ? `${id}-h` : undefined}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -81,9 +107,23 @@ export function Section({ title, children, id, aside }: { title: ReactNode; chil
   );
 }
 
-export function Callout({ tone = 'info', title, children }: { tone?: 'info' | 'best' | 'mistake' | 'warn'; title?: ReactNode; children: ReactNode }) {
+export function Callout({
+  tone = 'info',
+  title,
+  children,
+}: {
+  tone?: 'info' | 'best' | 'mistake' | 'warn';
+  title?: ReactNode;
+  children: ReactNode;
+}) {
   const border =
-    tone === 'best' ? 'border-best' : tone === 'mistake' ? 'border-mistake' : tone === 'warn' ? 'border-warn' : 'border-accent';
+    tone === 'best'
+      ? 'border-best'
+      : tone === 'mistake'
+        ? 'border-mistake'
+        : tone === 'warn'
+          ? 'border-warn'
+          : 'border-accent';
   return (
     <div className={`rounded-lg border-l-4 ${border} bg-surface2/60 p-3 text-sm`}>
       {title && <div className="mb-1 font-semibold">{title}</div>}
@@ -125,7 +165,8 @@ export function NumberField({
           step={step}
           onChange={(e) => {
             const v = e.target.valueAsNumber;
-            if (Number.isFinite(v)) onChange(min !== undefined && v < min ? min : max !== undefined && v > max ? max : v);
+            if (Number.isFinite(v))
+              onChange(min !== undefined && v < min ? min : max !== undefined && v > max ? max : v);
           }}
         />
         {suffix && <span className="text-muted">{suffix}</span>}
@@ -169,7 +210,17 @@ export function Select<T extends string | number>({
   );
 }
 
-export function Toggle({ label, checked, onChange, description }: { label: string; checked: boolean; onChange: (v: boolean) => void; description?: string }) {
+export function Toggle({
+  label,
+  checked,
+  onChange,
+  description,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  description?: string;
+}) {
   const id = useId();
   return (
     <div className="flex items-start justify-between gap-3">
@@ -185,7 +236,9 @@ export function Toggle({ label, checked, onChange, description }: { label: strin
         onClick={() => onChange(!checked)}
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${checked ? 'bg-best' : 'bg-surface2 ring-1 ring-border'}`}
       >
-        <span className={`absolute top-1 h-5 w-5 rounded-full bg-ink transition-all ${checked ? 'left-6 bg-bg' : 'left-1'}`} />
+        <span
+          className={`absolute top-1 h-5 w-5 rounded-full bg-ink transition-all ${checked ? 'left-6 bg-bg' : 'left-1'}`}
+        />
       </button>
     </div>
   );

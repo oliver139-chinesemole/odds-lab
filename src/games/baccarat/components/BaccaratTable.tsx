@@ -48,7 +48,11 @@ const NO_BETS: Bets = { player: 0, banker: 0, tie: 0, playerPair: 0, bankerPair:
 /** Player is within this many units per unit bet of Banker, so it counts as a sound choice. */
 const CLOSE_CALL = 0.0025;
 
-export function gradeBaccaratBets(bets: Bets, unit: number, decks = 8): { logs: Omit<DecisionLog, 'timeMs'>[]; expected: number } {
+export function gradeBaccaratBets(
+  bets: Bets,
+  unit: number,
+  decks = 8,
+): { logs: Omit<DecisionLog, 'timeMs'>[]; expected: number } {
   const ex = enumerateBaccarat(decks);
   const logs: Omit<DecisionLog, 'timeMs'>[] = [];
   let expected = 0;
@@ -56,12 +60,24 @@ export function gradeBaccaratBets(bets: Bets, unit: number, decks = 8): { logs: 
     if (!bets[b]) continue;
     expected += bets[b] * ex.ev[b];
     const gap = ex.ev.banker - ex.ev[b];
-    logs.push({ spot: 'main-bet', choice: b, bestChoice: 'banker', evLoss: (gap * bets[b]) / unit, correct: gap <= CLOSE_CALL });
+    logs.push({
+      spot: 'main-bet',
+      choice: b,
+      bestChoice: 'banker',
+      evLoss: (gap * bets[b]) / unit,
+      correct: gap <= CLOSE_CALL,
+    });
   }
   for (const b of SIDE) {
     if (!bets[b]) continue;
     expected += bets[b] * ex.ev[b];
-    logs.push({ spot: 'side-bet', choice: b, bestChoice: 'none', evLoss: (-ex.ev[b] * bets[b]) / unit, correct: false });
+    logs.push({
+      spot: 'side-bet',
+      choice: b,
+      bestChoice: 'none',
+      evLoss: (-ex.ev[b] * bets[b]) / unit,
+      correct: false,
+    });
   }
   return { logs, expected };
 }
@@ -83,7 +99,10 @@ export function BaccaratTable({
 }: BaccaratTableProps) {
   const ex = enumerateBaccarat(decks);
   const shoeNo = useRef(0);
-  const freshShoe = useCallback(() => newShoe(decks, mulberry32(deriveSeed(seed, shoeNo.current++)), 0.9), [decks, seed]);
+  const freshShoe = useCallback(
+    () => newShoe(decks, mulberry32(deriveSeed(seed, shoeNo.current++)), 0.9),
+    [decks, seed],
+  );
   const shoe = useRef<ShoeState>(freshShoe());
   const [chips, setChips] = useState(start);
   const [chip, setChip] = useState(Math.max(minBet, 10));
@@ -168,12 +187,21 @@ export function BaccaratTable({
     }));
     const fb = logs.map((l) =>
       l.spot === 'side-bet'
-        ? { ok: false, text: `✗ ${BET_LABELS[l.choice as BaccaratBet]} side bet: house edge ${formatPercent(ex.houseEdge[l.choice as BaccaratBet])}. Skipping it was the better choice (cost ${l.evLoss.toFixed(2)} units).` }
+        ? {
+            ok: false,
+            text: `✗ ${BET_LABELS[l.choice as BaccaratBet]} side bet: house edge ${formatPercent(ex.houseEdge[l.choice as BaccaratBet])}. Skipping it was the better choice (cost ${l.evLoss.toFixed(2)} units).`,
+          }
         : l.choice === 'banker'
           ? { ok: true, text: '✓ Banker: the lowest house edge on the table.' }
           : l.choice === 'player'
-            ? { ok: true, text: `✓ Player is a sound bet. Banker is slightly better (${formatPercent(ex.houseEdge.player - ex.houseEdge.banker)} less edge).` }
-            : { ok: false, text: `✗ Tie has a ${formatPercent(ex.houseEdge.tie)} house edge. Banker would have saved ${l.evLoss.toFixed(2)} units on this bet.` },
+            ? {
+                ok: true,
+                text: `✓ Player is a sound bet. Banker is slightly better (${formatPercent(ex.houseEdge.player - ex.houseEdge.banker)} less edge).`,
+              }
+            : {
+                ok: false,
+                text: `✗ Tie has a ${formatPercent(ex.houseEdge.tie)} house edge. Banker would have saved ${l.evLoss.toFixed(2)} units on this bet.`,
+              },
     );
     setFeedback(fb);
     if (sound && fb.length) playTone(fb.every((f) => f.ok));
@@ -195,14 +223,22 @@ export function BaccaratTable({
     const step = () => {
       if (cancelled) return;
       if (i >= order.length) {
-        const net = MAIN.concat(SIDE).reduce((s, b) => s + (lastBets[b] ? settleBet(b, lastBets[b], round) : 0), 0);
+        const net = MAIN.concat(SIDE).reduce(
+          (s, b) => s + (lastBets[b] ? settleBet(b, lastBets[b], round) : 0),
+          0,
+        );
         const after = chips + net;
         setLastNet(net);
         setChips(after);
-        setBeads((bd) => [...bd.slice(-59), round.outcome === 'banker' ? 'B' : round.outcome === 'player' ? 'P' : 'T']);
+        setBeads((bd) => [
+          ...bd.slice(-59),
+          round.outcome === 'banker' ? 'B' : round.outcome === 'player' ? 'P' : 'T',
+        ]);
         const done = n + 1;
         setN(done);
-        announce(`${round.steps[round.steps.length - 1]} You ${net >= 0 ? 'won' : 'lost'} ${formatChips(Math.abs(net))}. Chips: ${formatChips(after)}.`);
+        announce(
+          `${round.steps[round.steps.length - 1]} You ${net >= 0 ? 'won' : 'lost'} ${formatChips(Math.abs(net))}. Chips: ${formatChips(after)}.`,
+        );
         if (recordPractice) {
           const g = gradeBaccaratBets(lastBets, minBet, decks);
           updateProgress((p) => {
@@ -235,7 +271,10 @@ export function BaccaratTable({
       }
       const who = order[i++];
       setShown((s) => ({ ...s, [who]: s[who] + 1 }));
-      const card = who === 'p' ? round.player[order.slice(0, i).filter((x) => x === 'p').length - 1] : round.banker[order.slice(0, i).filter((x) => x === 'b').length - 1];
+      const card =
+        who === 'p'
+          ? round.player[order.slice(0, i).filter((x) => x === 'p').length - 1]
+          : round.banker[order.slice(0, i).filter((x) => x === 'b').length - 1];
       if (dealDelay > 0) announce(`${who === 'p' ? 'Player' : 'Banker'}: ${cardName(card)}`);
       setTimeout(step, dealDelay);
     };
@@ -250,7 +289,13 @@ export function BaccaratTable({
   // Keyboard: P/B/T add a chip, R rebet, C clear, D or Enter deals.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLSelectElement ||
+        e.metaKey ||
+        e.ctrlKey
+      )
+        return;
       const k = e.key.toLowerCase();
       if (phase === 'result' && (k === 'enter' || k === ' ' || k === 'n')) {
         if (document.activeElement instanceof HTMLButtonElement && k !== 'n') return;
@@ -264,7 +309,8 @@ export function BaccaratTable({
         e.preventDefault();
         addBet(bet);
       } else if (k === 'c') setBets(NO_BETS);
-      else if (k === 'r') setBets(MAIN.concat(SIDE).reduce((s, b) => s + lastBets[b], 0) <= chips ? lastBets : NO_BETS);
+      else if (k === 'r')
+        setBets(MAIN.concat(SIDE).reduce((s, b) => s + lastBets[b], 0) <= chips ? lastBets : NO_BETS);
       else if (k === 'd') {
         e.preventDefault();
         deal();
@@ -281,16 +327,26 @@ export function BaccaratTable({
     <div className="space-y-4" data-testid="baccarat-table">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatCard label="Chips" value={formatChips(chips)} sub={`Started with ${formatChips(start)}`} />
-        <StatCard label={rounds ? 'Hand' : 'Hands'} value={rounds ? `${Math.min(n + (phase === 'betting' ? 1 : 0), rounds)} / ${rounds}` : n} />
+        <StatCard
+          label={rounds ? 'Hand' : 'Hands'}
+          value={rounds ? `${Math.min(n + (phase === 'betting' ? 1 : 0), rounds)} / ${rounds}` : n}
+        />
         <StatCard label="Decision quality" value={stats.decisions ? `${Math.round(accuracy * 100)}%` : '—'} />
-        <StatCard label="Result vs expected" value={formatChips(chips - start)} sub={`Expected ${formatSigned(stats.expected, 1)}`} tone={chips - start >= 0 ? 'best' : 'mistake'} />
+        <StatCard
+          label="Result vs expected"
+          value={formatChips(chips - start)}
+          sub={`Expected ${formatSigned(stats.expected, 1)}`}
+          tone={chips - start >= 0 ? 'best' : 'mistake'}
+        />
       </div>
 
       {activeEvents.length > 0 && phase === 'betting' && (
         <div className="space-y-2" role="status">
           {activeEvents.map((e, i) => (
             <div key={i} className="flex gap-2 rounded-xl border border-accent/60 bg-surface p-3 text-sm">
-              <span aria-hidden="true">{e.kind === 'advice' ? '🗣️' : e.kind === 'sideBetOffer' ? '✨' : '🎩'}</span>
+              <span aria-hidden="true">
+                {e.kind === 'advice' ? '🗣️' : e.kind === 'sideBetOffer' ? '✨' : '🎩'}
+              </span>
               <p>
                 <strong>{e.kind === 'advice' ? e.speaker : 'Dealer'}:</strong> “{e.text}”
               </p>
@@ -302,14 +358,24 @@ export function BaccaratTable({
       <div className="felt p-4 sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <div className="grid flex-1 grid-cols-2 gap-4">
-            <Hand label={`Player${shown.p ? ` · ${handTotal(round!.player.slice(0, shown.p))}` : ''}`} cards={round ? round.player.slice(0, shown.p) : []} size="md" />
-            <Hand label={`Banker${shown.b ? ` · ${handTotal(round!.banker.slice(0, shown.b))}` : ''}`} cards={round ? round.banker.slice(0, shown.b) : []} size="md" />
+            <Hand
+              label={`Player${shown.p ? ` · ${handTotal(round!.player.slice(0, shown.p))}` : ''}`}
+              cards={round ? round.player.slice(0, shown.p) : []}
+              size="md"
+            />
+            <Hand
+              label={`Banker${shown.b ? ` · ${handTotal(round!.banker.slice(0, shown.b))}` : ''}`}
+              cards={round ? round.banker.slice(0, shown.b) : []}
+              size="md"
+            />
           </div>
           <span className="num text-xs text-feltInk/70">Shoe #{handSeedLabel}</span>
         </div>
         {showResult && round && (
           <p className="mt-3 text-lg font-bold" role="status">
-            {round.outcome === 'tie' ? `Tie ${round.playerTotal}–${round.bankerTotal}` : `${round.outcome === 'player' ? 'Player' : 'Banker'} wins ${Math.max(round.playerTotal, round.bankerTotal)}–${Math.min(round.playerTotal, round.bankerTotal)}`}
+            {round.outcome === 'tie'
+              ? `Tie ${round.playerTotal}–${round.bankerTotal}`
+              : `${round.outcome === 'player' ? 'Player' : 'Banker'} wins ${Math.max(round.playerTotal, round.bankerTotal)}–${Math.min(round.playerTotal, round.bankerTotal)}`}
             <span className={`ml-2 ${lastNet >= 0 ? 'text-best' : 'text-mistake'}`}>
               {lastNet >= 0 ? '+' : '−'}
               {formatChips(Math.abs(lastNet))}
@@ -330,8 +396,14 @@ export function BaccaratTable({
               <span className="font-bold">
                 {BET_LABELS[b]} <kbd className="text-xs opacity-70">{HOTKEYS[b]?.toUpperCase()}</kbd>
               </span>
-              <span className="text-xs opacity-80">{b === 'banker' ? 'pays 0.95:1' : b === 'tie' ? 'pays 8:1' : 'pays 1:1'}</span>
-              {overlay && <span className="num text-xs opacity-80">wins {formatPercent(ex.probs[b as 'player'])} · edge {formatPercent(ex.houseEdge[b])}</span>}
+              <span className="text-xs opacity-80">
+                {b === 'banker' ? 'pays 0.95:1' : b === 'tie' ? 'pays 8:1' : 'pays 1:1'}
+              </span>
+              {overlay && (
+                <span className="num text-xs opacity-80">
+                  wins {formatPercent(ex.probs[b as 'player'])} · edge {formatPercent(ex.houseEdge[b])}
+                </span>
+              )}
               {bets[b] > 0 && (
                 <span className="flex items-center gap-1">
                   <Chip value={bets[b]} size={28} />
@@ -351,7 +423,8 @@ export function BaccaratTable({
                 disabled={phase !== 'betting'}
                 className={`rounded-lg border p-2 text-sm ${bets[b] ? 'border-accent bg-black/20' : 'border-feltInk/30 hover:border-feltInk'}`}
               >
-                {BET_LABELS[b]} · pays 11:1{overlay && <span className="num opacity-80"> · edge {formatPercent(ex.houseEdge[b])}</span>}
+                {BET_LABELS[b]} · pays 11:1
+                {overlay && <span className="num opacity-80"> · edge {formatPercent(ex.houseEdge[b])}</span>}
                 {bets[b] > 0 && <span className="num ml-1 font-semibold">({bets[b]})</span>}
               </button>
             ))}
@@ -362,7 +435,10 @@ export function BaccaratTable({
       {feedback.length > 0 && showResult && (
         <ul className="space-y-1" aria-label="Feedback on your bets">
           {feedback.map((f, i) => (
-            <li key={i} className={`rounded-lg border-l-4 p-2 text-sm ${f.ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}>
+            <li
+              key={i}
+              className={`rounded-lg border-l-4 p-2 text-sm ${f.ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}
+            >
               {f.text}
             </li>
           ))}
@@ -370,7 +446,11 @@ export function BaccaratTable({
       )}
 
       {phase === 'limit' && (
-        <div className="rounded-xl border-2 border-warn bg-surface p-4" role="alertdialog" aria-labelledby="limit-h">
+        <div
+          className="rounded-xl border-2 border-warn bg-surface p-4"
+          role="alertdialog"
+          aria-labelledby="limit-h"
+        >
           <h3 id="limit-h" className="text-lg font-bold">
             You've reached your loss limit ({formatChips(lossLimit!)} chips)
           </h3>
@@ -387,7 +467,13 @@ export function BaccaratTable({
             >
               Stick to my limit and leave
             </button>
-            <button type="button" className="btn-secondary" onClick={() => ((rounds && n >= rounds) || chips < minBet ? finish(chips, n) : setPhase('result'))}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                (rounds && n >= rounds) || chips < minBet ? finish(chips, n) : setPhase('result')
+              }
+            >
               Keep playing
             </button>
           </div>
@@ -396,20 +482,44 @@ export function BaccaratTable({
 
       {!finished && phase !== 'limit' && (
         <div className="flex flex-wrap items-center gap-3">
-          <ChipSelector value={chip} onChange={setChip} values={[5, 10, 25, 100, 500].filter((v) => v >= Math.min(minBet, 5))} max={chips} />
+          <ChipSelector
+            value={chip}
+            onChange={setChip}
+            values={[5, 10, 25, 100, 500].filter((v) => v >= Math.min(minBet, 5))}
+            max={chips}
+          />
           {phase === 'result' ? (
             <button type="button" className="btn-primary" autoFocus onClick={() => setPhase('betting')}>
               Next hand <kbd className="text-xs opacity-70">N</kbd>
             </button>
           ) : (
             <>
-              <button type="button" className="btn-primary" disabled={phase !== 'betting' || total === 0} onClick={deal}>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={phase !== 'betting' || total === 0}
+                onClick={deal}
+              >
                 Deal <kbd className="text-xs opacity-70">D</kbd>
               </button>
-              <button type="button" className="btn-secondary" disabled={phase !== 'betting' || total === 0} onClick={() => setBets(NO_BETS)}>
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={phase !== 'betting' || total === 0}
+                onClick={() => setBets(NO_BETS)}
+              >
                 Clear <kbd className="text-xs opacity-70">C</kbd>
               </button>
-              <button type="button" className="btn-ghost" disabled={phase !== 'betting'} onClick={() => setBets(MAIN.concat(SIDE).reduce((s, b) => s + lastBets[b], 0) <= chips ? lastBets : NO_BETS)}>
+              <button
+                type="button"
+                className="btn-ghost"
+                disabled={phase !== 'betting'}
+                onClick={() =>
+                  setBets(
+                    MAIN.concat(SIDE).reduce((s, b) => s + lastBets[b], 0) <= chips ? lastBets : NO_BETS,
+                  )
+                }
+              >
                 Rebet <kbd className="text-xs opacity-70">R</kbd>
               </button>
             </>
@@ -427,7 +537,10 @@ export function BaccaratTable({
           <span className="chip-label">Scoreboard (it doesn't predict anything)</span>
           <ol className="mt-1 flex flex-wrap gap-1" aria-label="Recent results">
             {beads.map((b, i) => (
-              <li key={i} className={`num flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-bg ${b === 'B' ? 'bg-mistake' : b === 'P' ? 'bg-best' : 'bg-accent'}`}>
+              <li
+                key={i}
+                className={`num flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold text-bg ${b === 'B' ? 'bg-mistake' : b === 'P' ? 'bg-best' : 'bg-accent'}`}
+              >
                 {b}
               </li>
             ))}
@@ -435,7 +548,9 @@ export function BaccaratTable({
         </div>
       )}
       <p className="text-xs text-muted">
-        Keys: <kbd>P</kbd> <kbd>B</kbd> <kbd>T</kbd> add a chip · <kbd>D</kbd> deal · <kbd>C</kbd> clear · <kbd>R</kbd> rebet · <kbd>N</kbd> next hand. Mistake cost so far: {stats.mistakeCost.toFixed(2)} units.
+        Keys: <kbd>P</kbd> <kbd>B</kbd> <kbd>T</kbd> add a chip · <kbd>D</kbd> deal · <kbd>C</kbd> clear ·{' '}
+        <kbd>R</kbd> rebet · <kbd>N</kbd> next hand. Mistake cost so far: {stats.mistakeCost.toFixed(2)}{' '}
+        units.
       </p>
     </div>
   );

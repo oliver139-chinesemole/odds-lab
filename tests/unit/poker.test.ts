@@ -4,15 +4,32 @@ import { fracToNumber } from '../../src/core/combinatorics';
 import { toInt } from '../../src/games/poker/evaluator';
 import { equity } from '../../src/games/poker/equity';
 import { FLUSH, STRAIGHT } from '../../src/games/poker/evaluator';
-import { HAND_RANKINGS, hitByRiver, outsFor, PREFLOP_FACTS, rankingFraction, requiredEquity, callEV } from '../../src/games/poker/probability';
-import { ALL_CLASSES, classOf, combosOf, parseRange, rangeCombos, rangePercent } from '../../src/games/poker/ranges';
+import {
+  HAND_RANKINGS,
+  hitByRiver,
+  outsFor,
+  PREFLOP_FACTS,
+  rankingFraction,
+  requiredEquity,
+  callEV,
+} from '../../src/games/poker/probability';
+import {
+  ALL_CLASSES,
+  classOf,
+  combosOf,
+  parseRange,
+  rangeCombos,
+  rangePercent,
+} from '../../src/games/poker/ranges';
 
 const ints = (s: string) => parseCards(s).map(toInt);
 const pct = (x: number, d: number) => Math.round(x * 100 * 10 ** d) / 10 ** d;
 
 describe('§11 hand counts from formulas', () => {
   it('match the reference table and sum to C(52,5)', () => {
-    expect(HAND_RANKINGS.map((r) => Number(r.count))).toEqual([4, 36, 624, 3744, 5108, 10200, 54912, 123552, 1098240, 1302540]);
+    expect(HAND_RANKINGS.map((r) => Number(r.count))).toEqual([
+      4, 36, 624, 3744, 5108, 10200, 54912, 123552, 1098240, 1302540,
+    ]);
     expect(HAND_RANKINGS.reduce((s, r) => s + r.count, 0n)).toBe(2_598_960n);
     expect(pct(fracToNumber(rankingFraction(HAND_RANKINGS[0])), 6)).toBe(0.000154);
     expect(pct(fracToNumber(rankingFraction(HAND_RANKINGS[3])), 4)).toBe(0.1441);
@@ -45,25 +62,46 @@ describe('§11 Hold’em facts', () => {
 
 describe('equity', () => {
   it('AA vs KK preflop is about 81–82% (Monte Carlo CI overlaps)', () => {
-    const r = equity({ hero: ints('Ah As') as [number, number], villains: [{ kind: 'hand', cards: ints('Kd Kc') as [number, number] }], board: [], exactLimit: 0, samples: 200_000, seed: 3 });
+    const r = equity({
+      hero: ints('Ah As') as [number, number],
+      villains: [{ kind: 'hand', cards: ints('Kd Kc') as [number, number] }],
+      board: [],
+      exactLimit: 0,
+      samples: 200_000,
+      seed: 3,
+    });
     expect(r.exact).toBe(false);
     expect(r.equity - r.halfWidth).toBeLessThanOrEqual(0.82);
     expect(r.equity + r.halfWidth).toBeGreaterThanOrEqual(0.81);
   });
   it('hand vs hand on a flop is exact and fast', () => {
-    const r = equity({ hero: ints('Ah Kh') as [number, number], villains: [{ kind: 'hand', cards: ints('Qs Qd') as [number, number] }], board: ints('7h 2h 9c') });
+    const r = equity({
+      hero: ints('Ah Kh') as [number, number],
+      villains: [{ kind: 'hand', cards: ints('Qs Qd') as [number, number] }],
+      board: ints('7h 2h 9c'),
+    });
     expect(r.exact).toBe(true);
     expect(r.n).toBe(990);
     expect(r.ms).toBeLessThan(2000);
     expect(r.win + r.tie + r.lose).toBeCloseTo(1, 12);
   });
   it('splits ties', () => {
-    const r = equity({ hero: ints('2c 3d') as [number, number], villains: [{ kind: 'hand', cards: ints('2h 3s') as [number, number] }], board: ints('Ah Kh Qh Jh Th') });
+    const r = equity({
+      hero: ints('2c 3d') as [number, number],
+      villains: [{ kind: 'hand', cards: ints('2h 3s') as [number, number] }],
+      board: ints('Ah Kh Qh Jh Th'),
+    });
     expect(r.equity).toBe(0.5);
     expect(r.tie).toBe(1);
   });
   it('handles ranges and random hands with Monte Carlo', () => {
-    const r = equity({ hero: ints('Ah Ad') as [number, number], villains: [{ kind: 'range', labels: parseRange('QQ+, AK') }, { kind: 'random' }], board: [], samples: 20_000, seed: 1 });
+    const r = equity({
+      hero: ints('Ah Ad') as [number, number],
+      villains: [{ kind: 'range', labels: parseRange('QQ+, AK') }, { kind: 'random' }],
+      board: [],
+      samples: 20_000,
+      seed: 1,
+    });
     expect(r.equity).toBeGreaterThan(0.5);
     expect(r.halfWidth).toBeGreaterThan(0);
   });
@@ -99,7 +137,8 @@ import { botAct, preflopEquity, strengthPercentile } from '../../src/games/poker
 import { mulberry32 } from '../../src/core/rng';
 
 describe('hold’em table engine', () => {
-  const players = (n: number, stack = 200) => Array.from({ length: n }, (_, i) => ({ name: `P${i}`, stack, isHero: i === 0, profileId: 'shark' }));
+  const players = (n: number, stack = 200) =>
+    Array.from({ length: n }, (_, i) => ({ name: `P${i}`, stack, isHero: i === 0, profileId: 'shark' }));
   it('posts blinds and deals two cards each', () => {
     const s = newHand(players(6), 0, 1, 2, mulberry32(1));
     expect(s.seats.map((x) => x.hole.length)).toEqual([2, 2, 2, 2, 2, 2]);
@@ -133,7 +172,17 @@ describe('hold’em table engine', () => {
     expect(legal(s).canCheck).toBe(true);
   });
   it('builds side pots for all-ins of different sizes', () => {
-    const seat = (total: number, folded = false): Seat => ({ name: '', stack: 0, hole: [], folded, allIn: true, bet: 0, total, acted: true, isHero: false });
+    const seat = (total: number, folded = false): Seat => ({
+      name: '',
+      stack: 0,
+      hole: [],
+      folded,
+      allIn: true,
+      bet: 0,
+      total,
+      acted: true,
+      isHero: false,
+    });
     const pots = sidePots([seat(50), seat(100), seat(300), seat(100, true)]);
     expect(pots).toEqual([
       { amount: 200, eligible: [0, 1, 2] },

@@ -65,20 +65,56 @@ const live = (s: HandState) => s.seats.filter((x) => !x.folded);
 
 function put(seat: Seat, amount: number): Seat {
   const a = Math.min(amount, seat.stack);
-  return { ...seat, stack: seat.stack - a, bet: seat.bet + a, total: seat.total + a, allIn: seat.stack - a === 0 };
+  return {
+    ...seat,
+    stack: seat.stack - a,
+    bet: seat.bet + a,
+    total: seat.total + a,
+    allIn: seat.stack - a === 0,
+  };
 }
 
 /** Start a hand. Seats with no chips are skipped by the caller. */
-export function newHand(players: { name: string; stack: number; isHero: boolean; profileId?: string }[], button: number, sb: number, bb: number, rng: Rng): HandState {
-  const deck = shuffle(Array.from({ length: 52 }, (_, i) => i), rng);
-  let seats: Seat[] = players.map((p) => ({ ...p, hole: [], folded: false, allIn: false, bet: 0, total: 0, acted: false }));
+export function newHand(
+  players: { name: string; stack: number; isHero: boolean; profileId?: string }[],
+  button: number,
+  sb: number,
+  bb: number,
+  rng: Rng,
+): HandState {
+  const deck = shuffle(
+    Array.from({ length: 52 }, (_, i) => i),
+    rng,
+  );
+  let seats: Seat[] = players.map((p) => ({
+    ...p,
+    hole: [],
+    folded: false,
+    allIn: false,
+    bet: 0,
+    total: 0,
+    acted: false,
+  }));
   const n = seats.length;
   for (let r = 0; r < 2; r++) for (let k = 1; k <= n; k++) seats[(button + k) % n].hole.push(deck.pop()!);
   const heads = n === 2;
   const sbSeat = heads ? button : (button + 1) % n;
   const bbSeat = heads ? (button + 1) % n : (button + 2) % n;
   seats = seats.map((x, i) => (i === sbSeat ? put(x, sb) : i === bbSeat ? put(x, bb) : x));
-  const s: HandState = { seats, button, sb, bb, street: 'preflop', board: [], deck, toAct: 0, currentBet: bb, minRaise: bb, preflopRaised: false, log: [] };
+  const s: HandState = {
+    seats,
+    button,
+    sb,
+    bb,
+    street: 'preflop',
+    board: [],
+    deck,
+    toAct: 0,
+    currentBet: bb,
+    minRaise: bb,
+    preflopRaised: false,
+    log: [],
+  };
   s.log.push(`${seats[sbSeat].name} posts ${sb}, ${seats[bbSeat].name} posts ${bb}.`);
   s.toAct = nextIdx(s, bbSeat, canAct);
   return s.toAct < 0 ? runOut(s) : s;
@@ -90,7 +126,13 @@ export function legal(s: HandState): Legal {
   const maxTo = x.bet + x.stack;
   const minTo = Math.min(s.currentBet + s.minRaise, maxTo);
   const others = s.seats.some((o, i) => i !== s.toAct && canAct(o));
-  return { canCheck: toCall === 0, toCall, canRaise: maxTo > s.currentBet && (others || toCall > 0) && x.stack > toCall, minTo, maxTo };
+  return {
+    canCheck: toCall === 0,
+    toCall,
+    canRaise: maxTo > s.currentBet && (others || toCall > 0) && x.stack > toCall,
+    minTo,
+    maxTo,
+  };
 }
 
 export function act(s: HandState, type: ActionType, to = 0): HandState {
@@ -134,7 +176,14 @@ export function act(s: HandState, type: ActionType, to = 0): HandState {
   let seats = s.seats.slice();
   seats[i] = x;
   if (reopened) seats = seats.map((o, k) => (k === i ? o : { ...o, acted: false }));
-  const next: HandState = { ...s, seats, currentBet, minRaise, preflopRaised, log: [...s.log, `${x.name} ${text}.`] };
+  const next: HandState = {
+    ...s,
+    seats,
+    currentBet,
+    minRaise,
+    preflopRaised,
+    log: [...s.log, `${x.name} ${text}.`],
+  };
   if (live(next).length === 1) return awardUncontested(next);
   const roundDone = next.seats.every((o) => !canAct(o) || (o.acted && o.bet === next.currentBet));
   if (!roundDone) {
@@ -148,7 +197,13 @@ function awardUncontested(s: HandState): HandState {
   const w = s.seats.findIndex((x) => !x.folded);
   const pot = potSize(s);
   const seats = s.seats.map((x, i) => (i === w ? { ...x, stack: x.stack + pot } : x));
-  return { ...s, seats, street: 'done', result: { winners: [{ seat: w, amount: pot, hand: 'everyone else folded' }], showdown: false }, log: [...s.log, `${s.seats[w].name} wins ${pot}.`] };
+  return {
+    ...s,
+    seats,
+    street: 'done',
+    result: { winners: [{ seat: w, amount: pot, hand: 'everyone else folded' }], showdown: false },
+    log: [...s.log, `${s.seats[w].name} wins ${pot}.`],
+  };
 }
 
 function deal(s: HandState, n: number): HandState {
@@ -163,7 +218,12 @@ function nextStreet(s: HandState): HandState {
   const street = order[order.indexOf(s.street) + 1];
   if (street === 'done') return showdown(s);
   let next = deal({ ...s, street }, street === 'flop' ? 3 : 1);
-  next = { ...next, currentBet: 0, minRaise: s.bb, seats: next.seats.map((x) => ({ ...x, bet: 0, acted: false })) };
+  next = {
+    ...next,
+    currentBet: 0,
+    minRaise: s.bb,
+    seats: next.seats.map((x) => ({ ...x, bet: 0, acted: false })),
+  };
   next.log = [...next.log, `${street[0].toUpperCase()}${street.slice(1)}.`];
   const actors = next.seats.filter(canAct).length;
   if (actors <= 1) return runOut(next);
@@ -200,7 +260,11 @@ function showdown(s: HandState): HandState {
     const best = Math.max(...pot.eligible.map((i) => scores[i]));
     const winners = pot.eligible.filter((i) => scores[i] === best);
     // Order winners clockwise from the button for odd chips.
-    winners.sort((a, b) => ((a - s.button + s.seats.length) % s.seats.length) - ((b - s.button + s.seats.length) % s.seats.length));
+    winners.sort(
+      (a, b) =>
+        ((a - s.button + s.seats.length) % s.seats.length) -
+        ((b - s.button + s.seats.length) % s.seats.length),
+    );
     const share = Math.floor(pot.amount / winners.length);
     let odd = pot.amount - share * winners.length;
     for (const w of winners) {
@@ -210,13 +274,20 @@ function showdown(s: HandState): HandState {
     }
   }
   const seats = s.seats.map((x, i) => ({ ...x, stack: stacks[i] }));
-  const winners = [...won.entries()].map(([seat, amount]) => ({ seat, amount, hand: describeScore(scores[seat]) }));
+  const winners = [...won.entries()].map(([seat, amount]) => ({
+    seat,
+    amount,
+    hand: describeScore(scores[seat]),
+  }));
   return {
     ...s,
     seats,
     street: 'done',
     result: { winners, showdown: true },
-    log: [...s.log, ...winners.map((w) => `${s.seats[w.seat].name} wins ${w.amount} with ${w.hand.toLowerCase()}.`)],
+    log: [
+      ...s.log,
+      ...winners.map((w) => `${s.seats[w.seat].name} wins ${w.amount} with ${w.hand.toLowerCase()}.`),
+    ],
   };
 }
 

@@ -3,7 +3,12 @@ import { GAMES, SITE_NAME } from '../config';
 import { useApp } from '../store/appStore';
 
 const PATH = [
-  { to: '/basics', title: 'Probability basics', lesson: 'basics', note: 'Chance, expected value, house edge' },
+  {
+    to: '/basics',
+    title: 'Probability basics',
+    lesson: 'basics',
+    note: 'Chance, expected value, house edge',
+  },
   { to: '/baccarat', title: 'Baccarat', lesson: 'baccarat', note: 'No decisions, only bet choice' },
   { to: '/roulette', title: 'Roulette', lesson: 'roulette', note: 'Independent spins, betting systems' },
   { to: '/blackjack', title: 'Blackjack', lesson: 'blackjack', note: 'Decisions that change the edge' },
@@ -13,7 +18,8 @@ const PATH = [
 export default function Home() {
   const progress = useApp((s) => s.progress);
   const started = Object.keys(progress.campaign.levels).length > 0;
-  const lessonsDoneIn = (prefix: string) => Object.keys(progress.lessons).filter((k) => k.startsWith(prefix)).length;
+  const lessonsDoneIn = (prefix: string) =>
+    Object.keys(progress.lessons).filter((k) => k.startsWith(prefix)).length;
 
   return (
     <div className="space-y-10">
@@ -23,8 +29,8 @@ export default function Home() {
           Learn the math behind casino games, without risking a cent
         </h1>
         <p className="mt-4 max-w-xl text-feltInk/90">
-          Understand the rules, see where every probability comes from, and practice making better decisions with
-          fake chips and instant feedback.
+          Understand the rules, see where every probability comes from, and practice making better decisions
+          with fake chips and instant feedback.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/campaign" className="btn bg-best px-6 py-3 text-lg text-bg hover:bg-best/90">
@@ -75,14 +81,17 @@ export default function Home() {
               <span className="text-xl font-bold">{g.name}</span>
               <span className="text-sm text-muted">{g.blurb}</span>
               <span className="mt-auto text-xs font-semibold uppercase tracking-wide text-muted">
-                {g.houseBanked ? 'House-banked · the house has an edge' : 'Player vs player · the house takes a rake'}
+                {g.houseBanked
+                  ? 'House-banked · the house has an edge'
+                  : 'Player vs player · the house takes a rake'}
               </span>
             </Link>
           ))}
           <Link to="/bankroll" className="card flex flex-col gap-2 border-accent/60 hover:border-accent">
             <span className="text-xl font-bold">“What to expect” simulator</span>
             <span className="text-sm text-muted">
-              Simulate 1,000 evenings at the table and see the real range of results, including the expected loss.
+              Simulate 1,000 evenings at the table and see the real range of results, including the expected
+              loss.
             </span>
           </Link>
         </div>

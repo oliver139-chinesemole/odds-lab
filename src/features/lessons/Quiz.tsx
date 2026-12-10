@@ -100,7 +100,10 @@ export function QuestionCard({
         </form>
       )}
       {submitted && (
-        <div role="status" className={`rounded-lg border-l-4 p-3 text-sm ${ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}>
+        <div
+          role="status"
+          className={`rounded-lg border-l-4 p-3 text-sm ${ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}
+        >
           <strong>{ok ? '✓ Correct.' : '✗ Not quite.'}</strong>{' '}
           {q.kind === 'numeric' && !ok && (
             <span>
@@ -116,7 +119,15 @@ export function QuestionCard({
 }
 
 /** End-of-lesson quiz. Records the score and marks the lesson complete. */
-export function Quiz({ lessonId, questions, onDone }: { lessonId: string; questions: QuizQuestion[]; onDone?: (score: number) => void }) {
+export function Quiz({
+  lessonId,
+  questions,
+  onDone,
+}: {
+  lessonId: string;
+  questions: QuizQuestion[];
+  onDone?: (score: number) => void;
+}) {
   const [index, setIndex] = useState(0);
   const [correct, setCorrect] = useState(0);
   const [answered, setAnswered] = useState(false);
@@ -137,7 +148,11 @@ export function Quiz({ lessonId, questions, onDone }: { lessonId: string; questi
       lessons: { ...p.lessons, [lessonId]: { completedAt: Date.now() } },
       quizzes: {
         ...p.quizzes,
-        [lessonId]: { best: Math.max(score, p.quizzes[lessonId]?.best ?? 0), last: score, attempts: (p.quizzes[lessonId]?.attempts ?? 0) + 1 },
+        [lessonId]: {
+          best: Math.max(score, p.quizzes[lessonId]?.best ?? 0),
+          last: score,
+          attempts: (p.quizzes[lessonId]?.attempts ?? 0) + 1,
+        },
       },
     }));
     onDone?.(score);

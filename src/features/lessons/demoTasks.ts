@@ -18,7 +18,10 @@ export interface StreakResult {
  * Spin a European wheel `spins` times. Every time the previous `streak` spins were all red,
  * record the color of the next spin.
  */
-export function streakNext({ streak, spins, seed }: StreakParams, onProgress?: (d: number, t: number) => void): StreakResult {
+export function streakNext(
+  { streak, spins, seed }: StreakParams,
+  onProgress?: (d: number, t: number) => void,
+): StreakResult {
   const rng = mulberry32(seed);
   let run = 0;
   const next = { red: 0, black: 0, green: 0 };
@@ -33,7 +36,15 @@ export function streakNext({ streak, spins, seed }: StreakParams, onProgress?: (
 }
 
 /** Longest run of one color (red or black; green breaks runs) in each of `sessions` sessions of `spins` spins. */
-export function longestRuns({ sessions, spins, seed }: { sessions: number; spins: number; seed: number }): number[] {
+export function longestRuns({
+  sessions,
+  spins,
+  seed,
+}: {
+  sessions: number;
+  spins: number;
+  seed: number;
+}): number[] {
   const rng = mulberry32(seed);
   const out: number[] = [];
   for (let s = 0; s < sessions; s++) {

@@ -29,8 +29,16 @@ const HARD_ROWS: Row[] = [
   ...[9, 10, 11, 12, 13, 14, 15, 16, 17].map((t) => ({ kind: 'h' as const, total: t, label: String(t) })),
   { kind: 'h', total: 18, label: '18+' },
 ];
-const SOFT_ROWS: Row[] = [13, 14, 15, 16, 17, 18, 19, 20].map((t) => ({ kind: 's', total: t, label: `A,${t - 11} (${t})` }));
-const PAIR_ROWS: Row[] = [1, 10, 9, 8, 7, 6, 5, 4, 3, 2].map((v) => ({ kind: 'p', total: v, label: `${upName(v)},${upName(v)}` }));
+const SOFT_ROWS: Row[] = [13, 14, 15, 16, 17, 18, 19, 20].map((t) => ({
+  kind: 's',
+  total: t,
+  label: `A,${t - 11} (${t})`,
+}));
+const PAIR_ROWS: Row[] = [1, 10, 9, 8, 7, 6, 5, 4, 3, 2].map((v) => ({
+  kind: 'p',
+  total: v,
+  label: `${upName(v)},${upName(v)}`,
+}));
 
 function cellOf(t: StrategyTable, r: Row, up: number): StrategyCell {
   return r.kind === 'p' ? t.pair[r.total][up] : r.kind === 's' ? t.soft[r.total][up] : t.hard[r.total][up];
@@ -46,7 +54,19 @@ function cellText(c: StrategyCell): string {
   return LETTER[a];
 }
 
-function Grid({ title, rows, table, onPick, picked }: { title: string; rows: Row[]; table: StrategyTable; onPick: (r: Row, up: number) => void; picked?: { r: Row; up: number } }) {
+function Grid({
+  title,
+  rows,
+  table,
+  onPick,
+  picked,
+}: {
+  title: string;
+  rows: Row[];
+  table: StrategyTable;
+  onPick: (r: Row, up: number) => void;
+  picked?: { r: Row; up: number };
+}) {
   return (
     <div className="overflow-x-auto">
       <table className="num border-separate border-spacing-0.5 text-center text-sm">
@@ -72,13 +92,14 @@ function Grid({ title, rows, table, onPick, picked }: { title: string; rows: Row
               {UPS.map((u) => {
                 const c = cellOf(table, r, u);
                 const best = c.ranked[0];
-                const active = picked && picked.r.label === r.label && picked.r.kind === r.kind && picked.up === u;
+                const active =
+                  picked && picked.r.label === r.label && picked.r.kind === r.kind && picked.up === u;
                 return (
                   <td key={u}>
                     <button
                       type="button"
                       onClick={() => onPick(r, u)}
-                      aria-label={`${r.kind === 'p' ? 'Pair ' : r.kind === 's' ? 'Soft ' : 'Hard '}${r.label} versus ${upName(u)}: ${ACTION_LABEL[best as Action]}`}
+                      aria-label={`${cellText(c)}: ${r.kind === 'p' ? 'pair ' : r.kind === 's' ? 'soft ' : 'hard '}${r.label} versus ${upName(u)}, ${ACTION_LABEL[best as Action].toLowerCase()}`}
                       className={`h-8 w-9 rounded font-bold ${CLS[best]} ${active ? 'ring-2 ring-accent ring-offset-1 ring-offset-bg' : ''}`}
                     >
                       {cellText(c)}
@@ -95,20 +116,48 @@ function Grid({ title, rows, table, onPick, picked }: { title: string; rows: Row
 }
 
 export function StrategyChart({ table, rules }: { table: StrategyTable; rules: RuleConfig }) {
-  const [picked, setPicked] = useState<{ r: Row; up: number }>({ r: HARD_ROWS.find((r) => r.total === 16)!, up: 10 });
+  const [picked, setPicked] = useState<{ r: Row; up: number }>({
+    r: HARD_ROWS.find((r) => r.total === 16)!,
+    up: 10,
+  });
   const cell = cellOf(table, picked.r, picked.up);
   const bust = dealerTable(rules.decks, rules.dealerHitsSoft17)[picked.up][DBUST];
-  const evs = Object.entries(cell.evs).sort((a, b) => (b[1] as number) - (a[1] as number)) as [ActionKey, number][];
+  const evs = Object.entries(cell.evs).sort((a, b) => (b[1] as number) - (a[1] as number)) as [
+    ActionKey,
+    number,
+  ][];
   const best = cell.ranked[0];
-  const name = picked.r.kind === 'p' ? `${picked.r.label}` : `${picked.r.kind === 's' ? 'Soft' : 'Hard'} ${picked.r.label}`;
+  const name =
+    picked.r.kind === 'p'
+      ? `${picked.r.label}`
+      : `${picked.r.kind === 's' ? 'Soft' : 'Hard'} ${picked.r.label}`;
   return (
     <div className="grid gap-6 xl:grid-cols-[auto_1fr]">
-      <div className="space-y-4">
-        <Grid title="Hard totals" rows={HARD_ROWS} table={table} onPick={(r, up) => setPicked({ r, up })} picked={picked} />
-        <Grid title="Soft totals" rows={SOFT_ROWS} table={table} onPick={(r, up) => setPicked({ r, up })} picked={picked} />
-        <Grid title="Pairs" rows={PAIR_ROWS} table={table} onPick={(r, up) => setPicked({ r, up })} picked={picked} />
+      <div className="min-w-0 space-y-4">
+        <Grid
+          title="Hard totals"
+          rows={HARD_ROWS}
+          table={table}
+          onPick={(r, up) => setPicked({ r, up })}
+          picked={picked}
+        />
+        <Grid
+          title="Soft totals"
+          rows={SOFT_ROWS}
+          table={table}
+          onPick={(r, up) => setPicked({ r, up })}
+          picked={picked}
+        />
+        <Grid
+          title="Pairs"
+          rows={PAIR_ROWS}
+          table={table}
+          onPick={(r, up) => setPicked({ r, up })}
+          picked={picked}
+        />
         <p className="text-xs text-muted">
-          H hit · S stand · D double · P split · R surrender. A lowercase second letter is the play when the first isn't allowed (Dh: double, else hit).
+          H hit · S stand · D double · P split · R surrender. A lowercase second letter is the play when the
+          first isn't allowed (Dh: double, else hit).
         </p>
       </div>
       <aside className="xl:sticky xl:top-32 xl:self-start" aria-live="polite">
@@ -118,14 +167,20 @@ export function StrategyChart({ table, rules }: { table: StrategyTable; rules: R
           </h3>
           <ul className="num space-y-1">
             {evs.map(([a, v]) => (
-              <li key={a} className={`flex justify-between gap-4 rounded px-2 py-1 ${a === best ? 'bg-best/15 font-semibold' : ''}`}>
+              <li
+                key={a}
+                className={`flex justify-between gap-4 rounded px-2 py-1 ${a === best ? 'bg-best/15 font-semibold' : ''}`}
+              >
                 <span>{ACTION_LABEL[a as Action]}</span>
                 <span>{formatSigned(v)}</span>
               </li>
             ))}
           </ul>
           <p className="text-sm">{strategyReason(picked.r.kind, picked.r.total, picked.up, best, bust)}</p>
-          <p className="text-xs text-muted">EV per unit bet, weighted over the two-card hands that make this total. Computed for: {table.rulesKey.split('|')[0]} decks.</p>
+          <p className="text-xs text-muted">
+            EV per unit bet, weighted over the two-card hands that make this total. Computed for:{' '}
+            {table.rulesKey.split('|')[0]} decks.
+          </p>
         </div>
       </aside>
     </div>

@@ -8,13 +8,22 @@ async function seed(page: Page, levels: Record<string, ReturnType<typeof lv>> = 
     sessionStorage.setItem('seeded', '1');
     localStorage.setItem(
       'oddslab:v1',
-      JSON.stringify({ version: 1, state: { ageGate: 'adult', settings: { reducedMotion: 'on' }, progress: { campaign: { levels, badges: [] } } } }),
+      JSON.stringify({
+        version: 1,
+        state: {
+          ageGate: 'adult',
+          settings: { reducedMotion: 'on' },
+          progress: { campaign: { levels, badges: [] } },
+        },
+      }),
     );
   }, levels);
 }
 
 async function noHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(1);
 }
 
@@ -43,7 +52,12 @@ test.describe('phone, keyboard only', () => {
       }
       await page.keyboard.press('b');
       await page.keyboard.press('d');
-      await expect(page.getByRole('button', { name: /Next hand/ }).or(page.getByTestId('level-results')).or(limit)).toBeVisible();
+      await expect(
+        page
+          .getByRole('button', { name: /Next hand/ })
+          .or(page.getByTestId('level-results'))
+          .or(limit),
+      ).toBeVisible();
       if (await page.getByRole('button', { name: /Next hand/ }).isVisible()) await page.keyboard.press('n');
     }
     await expect(page.getByTestId('level-results')).toBeVisible();

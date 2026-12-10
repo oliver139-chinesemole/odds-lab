@@ -30,7 +30,13 @@ export function ProbabilityBar({
   const secondary = oddsFormat === 'against' ? formatOddsAgainst(p) : formatOneIn(p);
   const width = Math.max(0, Math.min(1, p / max)) * 100;
   const color =
-    tone === 'best' ? 'bg-best' : tone === 'mistake' ? 'bg-mistake' : tone === 'accent' ? 'bg-accent' : 'bg-ink/70';
+    tone === 'best'
+      ? 'bg-best'
+      : tone === 'mistake'
+        ? 'bg-mistake'
+        : tone === 'accent'
+          ? 'bg-accent'
+          : 'bg-ink/70';
   return (
     <div className="py-1.5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -38,14 +44,17 @@ export function ProbabilityBar({
         <span className="num text-right">
           <strong>{formatPercent(p)}</strong>
           {ci && <span className="text-muted"> {formatPlusMinusPercent(ci.halfWidth)}</span>}
-          <span className="text-muted"> · {oddsFormat === 'oneIn' ? <strong>{secondary}</strong> : secondary}</span>
+          <span className="text-muted">
+            {' '}
+            · {oddsFormat === 'oneIn' ? <strong>{secondary}</strong> : secondary}
+          </span>
         </span>
       </div>
-      <div
-        className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-surface2"
-        role="presentation"
-      >
-        <div className={`h-full rounded-full ${color}`} style={{ width: `${width}%`, minWidth: p > 0 ? 2 : 0 }} />
+      <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-surface2" role="presentation">
+        <div
+          className={`h-full rounded-full ${color}`}
+          style={{ width: `${width}%`, minWidth: p > 0 ? 2 : 0 }}
+        />
       </div>
       {ci && (
         <p className="num mt-0.5 text-xs text-muted">

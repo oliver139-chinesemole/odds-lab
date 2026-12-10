@@ -118,7 +118,10 @@ function Table({
   table,
 }: BlackjackTableProps & { table: StrategyTable }) {
   const shoeNo = useRef(0);
-  const freshShoe = useCallback(() => newShoe(rules.decks, mulberry32(deriveSeed(seed, shoeNo.current++)), rules.penetration), [rules, seed]);
+  const freshShoe = useCallback(
+    () => newShoe(rules.decks, mulberry32(deriveSeed(seed, shoeNo.current++)), rules.penetration),
+    [rules, seed],
+  );
   const shoe = useRef<ShoeState>(freshShoe());
   const [shoeLabel, setShoeLabel] = useState(formatSeed(deriveSeed(seed, 0)));
   const [chips, setChips] = useState(start);
@@ -126,7 +129,9 @@ function Table({
   const [seats, setSeats] = useState(initialSeats);
   const [side, setSide] = useState(0);
   const [round, setRound] = useState<RoundState | null>(null);
-  const [phase, setPhase] = useState<'betting' | 'insurance' | 'player' | 'dealer' | 'result' | 'limit' | 'done'>('betting');
+  const [phase, setPhase] = useState<
+    'betting' | 'insurance' | 'player' | 'dealer' | 'result' | 'limit' | 'done'
+  >('betting');
   const [dealerShown, setDealerShown] = useState(1);
   const [toasts, setToasts] = useState<{ ok: boolean; text: string }[]>([]);
   const [lastNet, setLastNet] = useState(0);
@@ -153,7 +158,12 @@ function Table({
       const full = { ...d, timeMs: performance.now() - startedAt.current };
       decisions.current.push(full);
       onDecision?.(full);
-      setStats((s) => ({ ...s, decisions: s.decisions + 1, correct: s.correct + (full.correct ? 1 : 0), mistakeCost: s.mistakeCost + full.evLoss }));
+      setStats((s) => ({
+        ...s,
+        decisions: s.decisions + 1,
+        correct: s.correct + (full.correct ? 1 : 0),
+        mistakeCost: s.mistakeCost + full.evLoss,
+      }));
       startedAt.current = performance.now();
       setNow(performance.now());
       return full;
@@ -164,7 +174,15 @@ function Table({
   const finish = useCallback(
     (end: number, done: number) => {
       setPhase('done');
-      onFinish?.({ roundsCompleted: done, start, end, expected: expected.current, decisions: decisions.current, lossLimitHit: limitHit.current, walkedAway: walked.current });
+      onFinish?.({
+        roundsCompleted: done,
+        start,
+        end,
+        expected: expected.current,
+        decisions: decisions.current,
+        lossLimitHit: limitHit.current,
+        walkedAway: walked.current,
+      });
     },
     [onFinish, start],
   );
@@ -180,7 +198,12 @@ function Table({
     if (phase !== 'betting') return;
     const total = bet * seats + side;
     if (total > chips) {
-      setToasts([{ ok: false, text: `Not enough chips for ${seats} × ${bet}${side ? ` plus a ${side} side bet` : ''}.` }]);
+      setToasts([
+        {
+          ok: false,
+          text: `Not enough chips for ${seats} × ${bet}${side ? ` plus a ${side} side bet` : ''}.`,
+        },
+      ]);
       return;
     }
     if (cutCardReached(shoe.current)) {
@@ -192,11 +215,24 @@ function Table({
     // Each round is worth bet × (EV of perfect play) on average; mistakes subtract from that.
     expected.current += seats * bet * table.overallEV;
     if (side) {
-      const l = log({ spot: 'side-bet', choice: 'pair-side', bestChoice: 'none', evLoss: (sideEdge * side) / minBet, correct: false });
+      const l = log({
+        spot: 'side-bet',
+        choice: 'pair-side',
+        bestChoice: 'none',
+        evLoss: (sideEdge * side) / minBet,
+        correct: false,
+      });
       expected.current -= sideEdge * side;
-      fb.push({ ok: false, text: `✗ The pair side bet pays ${PAIR_PAYS}:1 but has a ${formatPercent(sideEdge)} house edge (cost ${l.evLoss.toFixed(2)} units).` });
+      fb.push({
+        ok: false,
+        text: `✗ The pair side bet pays ${PAIR_PAYS}:1 but has a ${formatPercent(sideEdge)} house edge (cost ${l.evLoss.toFixed(2)} units).`,
+      });
     }
-    const r = dealRound(rules, shoe.current, Array.from({ length: seats }, () => bet));
+    const r = dealRound(
+      rules,
+      shoe.current,
+      Array.from({ length: seats }, () => bet),
+    );
     shoe.current = r.shoe;
     sidePair.current = r.hands[0].cards[0].rank === r.hands[0].cards[1].rank;
     setRound(r);
@@ -204,7 +240,9 @@ function Table({
     setDealerShown(1);
     startedAt.current = performance.now();
     const up = r.dealer[0];
-    announce(`Dealer shows ${cardName(up)}. ${r.hands.map((h, i) => `Hand ${i + 1}: ${h.cards.map(cardName).join(' and ')}, ${describeHand(h.cards)}`).join('. ')}`);
+    announce(
+      `Dealer shows ${cardName(up)}. ${r.hands.map((h, i) => `Hand ${i + 1}: ${h.cards.map(cardName).join(' and ')}, ${describeHand(h.cards)}`).join('. ')}`,
+    );
     if (r.phase === 'insurance') setPhase('insurance');
     else if (r.phase === 'player') setPhase('player');
     else setPhase('dealer');
@@ -216,15 +254,27 @@ function Table({
       const known = [cardValue(round.dealer[0]), ...round.hands.flatMap((h) => h.cards.map(cardValue))];
       const ins = insuranceEV(rules.decks, known);
       const amount = take ? bet / 2 : 0;
-      const l = log({ spot: 'insurance', choice: take ? 'take' : 'decline', bestChoice: 'decline', evLoss: take ? (-ins.ev * amount * seats) / minBet : 0, correct: !take });
+      const l = log({
+        spot: 'insurance',
+        choice: take ? 'take' : 'decline',
+        bestChoice: 'decline',
+        evLoss: take ? (-ins.ev * amount * seats) / minBet : 0,
+        correct: !take,
+      });
       if (take) expected.current += ins.ev * amount * seats;
       setToasts((t) => [
         ...t,
         take
-          ? { ok: false, text: `✗ Insurance is a side bet that the hole card is a ten (chance ${formatPercent(ins.pTen)}). It pays 2:1, so its EV is ${formatSigned(ins.ev, 3)} per unit (cost ${l.evLoss.toFixed(2)} units).` }
+          ? {
+              ok: false,
+              text: `✗ Insurance is a side bet that the hole card is a ten (chance ${formatPercent(ins.pTen)}). It pays 2:1, so its EV is ${formatSigned(ins.ev, 3)} per unit (cost ${l.evLoss.toFixed(2)} units).`,
+            }
           : { ok: true, text: '✓ No insurance. It is a losing side bet for a basic-strategy player.' },
       ]);
-      const next = takeInsurance(round, round.hands.map(() => amount));
+      const next = takeInsurance(
+        round,
+        round.hands.map(() => amount),
+      );
       setRound(next);
       if (next.phase === 'settled') {
         setDealerShown(2);
@@ -244,13 +294,22 @@ function Table({
       const g = gradeAction(table, round, a);
       const h = activeHand(round)!;
       const units = h.bet / minBet;
-      const l = log({ spot: `${describeHand(h.cards)} vs ${cardValue(round.dealer[0]) === 1 ? 'A' : cardValue(round.dealer[0])}`, choice: a, bestChoice: g.best, evLoss: g.evLoss * units, correct: g.correct });
+      const l = log({
+        spot: `${describeHand(h.cards)} vs ${cardValue(round.dealer[0]) === 1 ? 'A' : cardValue(round.dealer[0])}`,
+        choice: a,
+        bestChoice: g.best,
+        evLoss: g.evLoss * units,
+        correct: g.correct,
+      });
       expected.current -= l.evLoss * minBet;
       const late = timerSec && l.timeMs > timerSec * 1000;
       const text = g.correct
         ? `✓ Correct${a !== g.best ? ` (${ACTION_LABEL[g.best]} is equally good)` : ''}.`
         : `✗ Basic strategy says ${ACTION_LABEL[g.best]}: ${ACTION_LABEL[a]} costs you ${(g.evLoss * units).toFixed(2)} units here.`;
-      setToasts((t) => [...t.slice(-3), { ok: g.correct, text: late ? `${text} (The dealer had to wait.)` : text }]);
+      setToasts((t) => [
+        ...t.slice(-3),
+        { ok: g.correct, text: late ? `${text} (The dealer had to wait.)` : text },
+      ]);
       if (sound) playTone(g.correct);
       announce(text);
       const next = applyAction(round, a);
@@ -265,7 +324,12 @@ function Table({
     if (phase !== 'dealer' || !round) return;
     let cancelled = false;
     let r = round;
-    const live = r.hands.some((h) => !h.surrendered && handValue(h.cards).total <= 21 && !(h.cards.length === 2 && handValue(h.cards).total === 21 && !h.fromSplit));
+    const live = r.hands.some(
+      (h) =>
+        !h.surrendered &&
+        handValue(h.cards).total <= 21 &&
+        !(h.cards.length === 2 && handValue(h.cards).total === 21 && !h.fromSplit),
+    );
     const steps: (() => void)[] = [];
     steps.push(() => {
       setDealerShown(2);
@@ -290,14 +354,19 @@ function Table({
       shoe.current = final.shoe;
       setRound(final);
       const res = settle(final);
-      const net = res.hands.reduce((s, h) => s + h.net, 0) + res.insurance.reduce((s, x) => s + x, 0) + (side ? (sidePair.current ? side * PAIR_PAYS : -side) : 0);
+      const net =
+        res.hands.reduce((s, h) => s + h.net, 0) +
+        res.insurance.reduce((s, x) => s + x, 0) +
+        (side ? (sidePair.current ? side * PAIR_PAYS : -side) : 0);
       const after = chips + net;
       setChips(after);
       setLastNet(net);
       const done = n + 1;
       setN(done);
       setStats((s) => ({ ...s, expected: expected.current }));
-      announce(`${res.hands.map((h, i) => `Hand ${i + 1}: ${h.outcome}`).join('. ')}. Net ${net >= 0 ? '+' : '−'}${formatChips(Math.abs(net))}. Chips ${formatChips(after)}.`);
+      announce(
+        `${res.hands.map((h, i) => `Hand ${i + 1}: ${h.outcome}`).join('. ')}. Net ${net >= 0 ? '+' : '−'}${formatChips(Math.abs(net))}. Chips ${formatChips(after)}.`,
+      );
       if (recordPractice) {
         const fresh = decisions.current.slice(lastRecorded.current);
         lastRecorded.current = decisions.current.length;
@@ -343,7 +412,14 @@ function Table({
   // Keyboard: H/S/D/P/R act; I/N answer insurance; Enter deals; N next hand.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLSelectElement ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey
+      )
+        return;
       const k = e.key.toLowerCase();
       if (phase === 'player') {
         const a = (Object.entries(HOTKEYS) as [Action, string][]).find(([, h]) => h === k)?.[0];
@@ -355,7 +431,11 @@ function Table({
         if (k === 'i' || k === 'y') insurance(true);
         if (k === 'n') insurance(false);
       } else if (phase === 'betting' && k === 'enter') {
-        if (document.activeElement instanceof HTMLButtonElement && document.activeElement.dataset.deal === undefined) return;
+        if (
+          document.activeElement instanceof HTMLButtonElement &&
+          document.activeElement.dataset.deal === undefined
+        )
+          return;
         e.preventDefault();
         deal();
       } else if (phase === 'result' && (k === 'n' || k === 'enter')) {
@@ -369,7 +449,10 @@ function Table({
   }, [phase, act, insurance, deal]);
 
   const up = round ? cardValue(round.dealer[0]) : 0;
-  const cellInfo = round && hand && phase === 'player' ? cellFor(table, hand.cards.map(cardValue), up, legal.includes('split')) : null;
+  const cellInfo =
+    round && hand && phase === 'player'
+      ? cellFor(table, hand.cards.map(cardValue), up, legal.includes('split'))
+      : null;
   const elapsed = (now - startedAt.current) / 1000;
   const remaining = timerSec ? Math.max(0, timerSec - elapsed) : 0;
   const showDealer = round ? round.dealer.slice(0, dealerShown) : [];
@@ -379,9 +462,21 @@ function Table({
     <div className="space-y-4" data-testid="blackjack-table">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatCard label="Chips" value={formatChips(chips)} sub={`Started with ${formatChips(start)}`} />
-        <StatCard label={rounds ? 'Round' : 'Rounds'} value={rounds ? `${Math.min(n + (phase === 'betting' ? 1 : 0), rounds)} / ${rounds}` : n} />
-        <StatCard label="Decision accuracy" value={stats.decisions ? `${Math.round(accuracy * 100)}%` : '—'} sub={`Mistake cost ${stats.mistakeCost.toFixed(2)} units`} />
-        <StatCard label="Result vs expected" value={formatSigned(chips - start, 0)} sub={`Expected ${formatSigned(stats.expected, 1)}`} tone={chips - start >= 0 ? 'best' : 'mistake'} />
+        <StatCard
+          label={rounds ? 'Round' : 'Rounds'}
+          value={rounds ? `${Math.min(n + (phase === 'betting' ? 1 : 0), rounds)} / ${rounds}` : n}
+        />
+        <StatCard
+          label="Decision accuracy"
+          value={stats.decisions ? `${Math.round(accuracy * 100)}%` : '—'}
+          sub={`Mistake cost ${stats.mistakeCost.toFixed(2)} units`}
+        />
+        <StatCard
+          label="Result vs expected"
+          value={formatSigned(chips - start, 0)}
+          sub={`Expected ${formatSigned(stats.expected, 1)}`}
+          tone={chips - start >= 0 ? 'best' : 'mistake'}
+        />
       </div>
 
       <div className="rounded-lg border border-accent/50 bg-surface px-3 py-2 text-sm">
@@ -393,7 +488,9 @@ function Table({
         <div className="space-y-2" role="status">
           {activeEvents.map((e, i) => (
             <div key={i} className="flex gap-2 rounded-xl border border-accent/60 bg-surface p-3 text-sm">
-              <span aria-hidden="true">{e.kind === 'advice' ? '🗣️' : e.kind === 'sideBetOffer' ? '✨' : '🎩'}</span>
+              <span aria-hidden="true">
+                {e.kind === 'advice' ? '🗣️' : e.kind === 'sideBetOffer' ? '✨' : '🎩'}
+              </span>
               <p>
                 <strong>{e.kind === 'advice' ? e.speaker : 'Dealer'}:</strong> “{e.text}”
               </p>
@@ -405,7 +502,10 @@ function Table({
       <div className="felt space-y-5 p-4 sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <span className="chip-label text-feltInk/80">Dealer{round && dealerShown >= 2 ? ` · ${describeHand(round.dealer.slice(0, dealerShown))}` : ''}</span>
+            <span className="chip-label text-feltInk/80">
+              Dealer
+              {round && dealerShown >= 2 ? ` · ${describeHand(round.dealer.slice(0, dealerShown))}` : ''}
+            </span>
             <div className="mt-1 flex gap-1.5">
               {round ? (
                 <>
@@ -426,7 +526,11 @@ function Table({
           {round?.hands.map((h, i) => {
             const isActive = phase === 'player' && i === round.active;
             return (
-              <div key={i} className={`rounded-xl p-2 ${isActive ? 'bg-black/25 ring-2 ring-accent' : ''}`} aria-current={isActive ? 'true' : undefined}>
+              <div
+                key={i}
+                className={`rounded-xl p-2 ${isActive ? 'bg-black/25 ring-2 ring-accent' : ''}`}
+                aria-current={isActive ? 'true' : undefined}
+              >
                 <Hand
                   label={`${seats > 1 || splitCount(round, h.seat) > 1 ? `Seat ${h.seat + 1}${h.fromSplit ? ' (split)' : ''} · ` : ''}${describeHand(h.cards)} · bet ${h.bet}`}
                   cards={h.cards}
@@ -451,15 +555,22 @@ function Table({
         {phase === 'player' && timerSec !== undefined && (
           <div className="flex items-center gap-2 text-sm" aria-hidden="true">
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-black/30">
-              <div className={`h-full ${remaining > 0 ? 'bg-accent' : 'bg-mistake'}`} style={{ width: `${(remaining / timerSec) * 100}%` }} />
+              <div
+                className={`h-full ${remaining > 0 ? 'bg-accent' : 'bg-mistake'}`}
+                style={{ width: `${(remaining / timerSec) * 100}%` }}
+              />
             </div>
-            <span className="num w-28 text-right">{remaining > 0 ? `${remaining.toFixed(1)}s` : 'Dealer waiting…'}</span>
+            <span className="num w-28 text-right">
+              {remaining > 0 ? `${remaining.toFixed(1)}s` : 'Dealer waiting…'}
+            </span>
           </div>
         )}
 
         {phase === 'insurance' && (
           <div className="rounded-xl bg-black/25 p-3">
-            <p className="font-semibold">Dealer shows an ace. Insurance? (costs half your bet, pays 2:1 if the dealer has blackjack)</p>
+            <p className="font-semibold">
+              Dealer shows an ace. Insurance? (costs half your bet, pays 2:1 if the dealer has blackjack)
+            </p>
             <div className="mt-2 flex gap-2">
               <button type="button" className="btn-secondary" onClick={() => insurance(true)}>
                 Take insurance <kbd className="text-xs opacity-70">I</kbd>
@@ -483,14 +594,25 @@ function Table({
                 className="btn min-w-[5.5rem] border border-feltInk/40 bg-black/20 text-feltInk hover:border-feltInk disabled:opacity-30"
               >
                 {ACTION_LABEL[a]} <kbd className="text-xs opacity-70">{HOTKEYS[a].toUpperCase()}</kbd>
-                {overlay && cellInfo && cellInfo.cell.evs[a] !== undefined && legal.includes(a) && <span className="num text-xs opacity-80">{formatSigned(cellInfo.cell.evs[a] as number, 2)}</span>}
+                {overlay && cellInfo && cellInfo.cell.evs[a] !== undefined && legal.includes(a) && (
+                  <span className="num text-xs opacity-80">
+                    {formatSigned(cellInfo.cell.evs[a] as number, 2)}
+                  </span>
+                )}
               </button>
             ))}
           </div>
         )}
         {phase === 'player' && overlay && hand && (
           <p className="num text-xs text-feltInk/80">
-            Overlay: bust if you hit {formatPercent(bustIfHit(handValue(hand.cards).total, handValue(hand.cards).soft, rules.decks, [up, ...hand.cards.map(cardValue)]))} · EVs per unit shown on the buttons.
+            Overlay: bust if you hit{' '}
+            {formatPercent(
+              bustIfHit(handValue(hand.cards).total, handValue(hand.cards).soft, rules.decks, [
+                up,
+                ...hand.cards.map(cardValue),
+              ]),
+            )}{' '}
+            · EVs per unit shown on the buttons.
           </p>
         )}
       </div>
@@ -498,7 +620,10 @@ function Table({
       {toasts.length > 0 && (
         <ul className="space-y-1" aria-label="Feedback">
           {toasts.map((t, i) => (
-            <li key={i} className={`rounded-lg border-l-4 p-2 text-sm ${t.ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}>
+            <li
+              key={i}
+              className={`rounded-lg border-l-4 p-2 text-sm ${t.ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}
+            >
               {t.text}
             </li>
           ))}
@@ -506,7 +631,11 @@ function Table({
       )}
 
       {phase === 'limit' && (
-        <div className="rounded-xl border-2 border-warn bg-surface p-4" role="alertdialog" aria-labelledby="bj-limit-h">
+        <div
+          className="rounded-xl border-2 border-warn bg-surface p-4"
+          role="alertdialog"
+          aria-labelledby="bj-limit-h"
+        >
           <h3 id="bj-limit-h" className="text-lg font-bold">
             You've reached your loss limit ({formatChips(lossLimit!)} chips)
           </h3>
@@ -523,7 +652,13 @@ function Table({
             >
               Stick to my limit and leave
             </button>
-            <button type="button" className="btn-secondary" onClick={() => ((rounds && n >= rounds) || chips < minBet ? finish(chips, n) : setPhase('result'))}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                (rounds && n >= rounds) || chips < minBet ? finish(chips, n) : setPhase('result')
+              }
+            >
               Keep playing
             </button>
           </div>
@@ -532,11 +667,20 @@ function Table({
 
       {(phase === 'betting' || phase === 'result') && (
         <div className="flex flex-wrap items-center gap-3">
-          <ChipSelector value={bet} onChange={setBet} values={[5, 10, 25, 50, 100, 500].filter((v) => v >= minBet && v <= maxBet)} max={chips} />
+          <ChipSelector
+            value={bet}
+            onChange={setBet}
+            values={[5, 10, 25, 50, 100, 500].filter((v) => v >= minBet && v <= maxBet)}
+            max={chips}
+          />
           {allowSeatChange && phase === 'betting' && (
             <label className="flex items-center gap-2 text-sm">
               Hands
-              <select className="min-h-[40px] rounded-lg border border-border bg-surface2 px-2" value={seats} onChange={(e) => setSeats(Number(e.target.value))}>
+              <select
+                className="min-h-[40px] rounded-lg border border-border bg-surface2 px-2"
+                value={seats}
+                onChange={(e) => setSeats(Number(e.target.value))}
+              >
                 {[1, 2, 3].map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -546,8 +690,14 @@ function Table({
             </label>
           )}
           {sideBet && phase === 'betting' && (
-            <button type="button" aria-pressed={side > 0} className={`btn border text-sm ${side ? 'border-accent bg-accent/15' : 'border-border'}`} onClick={() => setSide(side ? 0 : minBet)}>
-              Pair side bet {side ? `(${side})` : ''} · pays {PAIR_PAYS}:1{overlay ? ` · edge ${formatPercent(sideEdge)}` : ''}
+            <button
+              type="button"
+              aria-pressed={side > 0}
+              className={`btn border text-sm ${side ? 'border-accent bg-accent/15' : 'border-border'}`}
+              onClick={() => setSide(side ? 0 : minBet)}
+            >
+              Pair side bet {side ? `(${side})` : ''} · pays {PAIR_PAYS}:1
+              {overlay ? ` · edge ${formatPercent(sideEdge)}` : ''}
             </button>
           )}
           {phase === 'result' ? (
@@ -568,7 +718,8 @@ function Table({
         </div>
       )}
       <p className="text-xs text-muted">
-        Keys: <kbd>H</kbd> hit · <kbd>S</kbd> stand · <kbd>D</kbd> double · <kbd>P</kbd> split · <kbd>R</kbd> surrender · <kbd>I</kbd>/<kbd>N</kbd> insurance · <kbd>Enter</kbd> deal · <kbd>N</kbd> next round.
+        Keys: <kbd>H</kbd> hit · <kbd>S</kbd> stand · <kbd>D</kbd> double · <kbd>P</kbd> split · <kbd>R</kbd>{' '}
+        surrender · <kbd>I</kbd>/<kbd>N</kbd> insurance · <kbd>Enter</kbd> deal · <kbd>N</kbd> next round.
       </p>
     </div>
   );

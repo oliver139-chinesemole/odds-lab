@@ -1,7 +1,13 @@
 /** "Ace", the campaign coach: an original mascot (a friendly chip with a dealer's visor). */
 import type { ReactNode } from 'react';
 
-export function AceAvatar({ size = 56, mood = 'happy' }: { size?: number; mood?: 'happy' | 'thinking' | 'proud' }) {
+export function AceAvatar({
+  size = 56,
+  mood = 'happy',
+}: {
+  size?: number;
+  mood?: 'happy' | 'thinking' | 'proud';
+}) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">
       <circle cx="32" cy="34" r="26" fill="#0f766e" />
@@ -18,7 +24,13 @@ export function AceAvatar({ size = 56, mood = 'happy' }: { size?: number; mood?:
       {mood === 'thinking' ? (
         <path d="M26 45 L38 44" stroke="#042f2e" strokeWidth="2.5" strokeLinecap="round" />
       ) : (
-        <path d={mood === 'proud' ? 'M24 42 Q32 52 40 42' : 'M25 43 Q32 49 39 43'} stroke="#042f2e" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        <path
+          d={mood === 'proud' ? 'M24 42 Q32 52 40 42' : 'M25 43 Q32 49 39 43'}
+          stroke="#042f2e"
+          strokeWidth="2.5"
+          fill="none"
+          strokeLinecap="round"
+        />
       )}
       {/* A badge */}
       <circle cx="50" cy="50" r="8" fill="#fff" stroke="#0f766e" strokeWidth="2" />
@@ -29,7 +41,15 @@ export function AceAvatar({ size = 56, mood = 'happy' }: { size?: number; mood?:
   );
 }
 
-export function CoachBubble({ lines, mood, children }: { lines?: string[]; mood?: 'happy' | 'thinking' | 'proud'; children?: ReactNode }) {
+export function CoachBubble({
+  lines,
+  mood,
+  children,
+}: {
+  lines?: string[];
+  mood?: 'happy' | 'thinking' | 'proud';
+  children?: ReactNode;
+}) {
   return (
     <div className="flex items-start gap-3">
       <AceAvatar mood={mood} />

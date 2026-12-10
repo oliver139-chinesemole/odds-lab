@@ -81,7 +81,14 @@ export const EMPTY_PROGRESS: ProgressState = {
 };
 
 export const EMPTY_DRILL: DrillStats = { history: [], weights: {}, misses: {}, seen: {} };
-export const EMPTY_PRACTICE: PracticeStats = { hands: 0, decisions: 0, correct: 0, mistakeCost: 0, net: 0, expected: 0 };
+export const EMPTY_PRACTICE: PracticeStats = {
+  hands: 0,
+  decisions: 0,
+  correct: 0,
+  mistakeCost: 0,
+  net: 0,
+  expected: 0,
+};
 
 export interface PersistedState {
   ageGate: AgeAnswer;
@@ -109,7 +116,8 @@ export const useApp = create<AppState>()(
       progress: EMPTY_PROGRESS,
       setAge: (ageGate) => set({ ageGate }),
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
-      updateBjRules: (patch) => set((s) => ({ settings: { ...s.settings, bjRules: { ...s.settings.bjRules, ...patch } } })),
+      updateBjRules: (patch) =>
+        set((s) => ({ settings: { ...s.settings, bjRules: { ...s.settings.bjRules, ...patch } } })),
       updateProgress: (fn) => set((s) => ({ progress: fn(s.progress) })),
       resetProgress: () => set({ progress: EMPTY_PROGRESS }),
       replaceState: (st) => set(st),
@@ -148,7 +156,8 @@ export function sanitizePersisted(raw: unknown): PersistedState {
   if (![1.5, 1.2].includes(bjRules.blackjackPays)) bjRules.blackjackPays = DEFAULT_RULES.blackjackPays;
   if (![2, 3, 4].includes(bjRules.maxSplitHands)) bjRules.maxSplitHands = DEFAULT_RULES.maxSplitHands;
   if (!['any', '9-11', '10-11'].includes(bjRules.doubleOn)) bjRules.doubleOn = DEFAULT_RULES.doubleOn;
-  if (!(bjRules.penetration >= 0.2 && bjRules.penetration <= 0.95)) bjRules.penetration = DEFAULT_RULES.penetration;
+  if (!(bjRules.penetration >= 0.2 && bjRules.penetration <= 0.95))
+    bjRules.penetration = DEFAULT_RULES.penetration;
 
   const settings: Settings = {
     oddsFormat: pick('oddsFormat', (v) => v === 'percent' || v === 'oneIn' || v === 'against'),
@@ -170,7 +179,8 @@ function num(v: unknown, d = 0): number {
 
 function numRecord(v: unknown): Record<string, number> {
   const out: Record<string, number> = {};
-  if (isObj(v)) for (const [k, x] of Object.entries(v)) if (typeof x === 'number' && Number.isFinite(x)) out[k] = x;
+  if (isObj(v))
+    for (const [k, x] of Object.entries(v)) if (typeof x === 'number' && Number.isFinite(x)) out[k] = x;
   return out;
 }
 
@@ -178,7 +188,8 @@ export function sanitizeProgress(raw: unknown): ProgressState {
   const p = isObj(raw) ? raw : {};
   const lessons: ProgressState['lessons'] = {};
   if (isObj(p.lessons))
-    for (const [k, v] of Object.entries(p.lessons)) if (isObj(v)) lessons[k] = { completedAt: num(v.completedAt) };
+    for (const [k, v] of Object.entries(p.lessons))
+      if (isObj(v)) lessons[k] = { completedAt: num(v.completedAt) };
   const quizzes: ProgressState['quizzes'] = {};
   if (isObj(p.quizzes))
     for (const [k, v] of Object.entries(p.quizzes))
@@ -190,15 +201,24 @@ export function sanitizeProgress(raw: unknown): ProgressState {
       const history = Array.isArray(v.history)
         ? v.history.filter(isObj).map((h) => ({ t: num(h.t), correct: num(h.correct), total: num(h.total) }))
         : [];
-      drills[k] = { history: history.slice(-500), weights: numRecord(v.weights), misses: numRecord(v.misses), seen: numRecord(v.seen) };
+      drills[k] = {
+        history: history.slice(-500),
+        weights: numRecord(v.weights),
+        misses: numRecord(v.misses),
+        seen: numRecord(v.seen),
+      };
     }
   const practice: ProgressState['practice'] = {};
   if (isObj(p.practice))
     for (const [k, v] of Object.entries(p.practice))
       if (isObj(v))
         practice[k] = {
-          hands: num(v.hands), decisions: num(v.decisions), correct: num(v.correct),
-          mistakeCost: num(v.mistakeCost), net: num(v.net), expected: num(v.expected),
+          hands: num(v.hands),
+          decisions: num(v.decisions),
+          correct: num(v.correct),
+          mistakeCost: num(v.mistakeCost),
+          net: num(v.net),
+          expected: num(v.expected),
         };
   const c = isObj(p.campaign) ? p.campaign : {};
   const levels: Record<string, LevelProgress> = {};
@@ -206,7 +226,12 @@ export function sanitizeProgress(raw: unknown): ProgressState {
     for (const [k, v] of Object.entries(c.levels)) {
       if (!isObj(v)) continue;
       const stars = Math.max(0, Math.min(3, Math.round(num(v.stars)))) as Stars;
-      levels[k] = { stars, bestAccuracy: num(v.bestAccuracy), completions: num(v.completions), lastPlayed: num(v.lastPlayed) };
+      levels[k] = {
+        stars,
+        bestAccuracy: num(v.bestAccuracy),
+        completions: num(v.completions),
+        lastPlayed: num(v.lastPlayed),
+      };
     }
   const badges = Array.isArray(c.badges) ? c.badges.filter((b): b is string => typeof b === 'string') : [];
   return { lessons, quizzes, drills, practice, campaign: { levels, badges } };
@@ -214,7 +239,11 @@ export function sanitizeProgress(raw: unknown): ProgressState {
 
 /** JSON export of everything saved (for the progress page's "Export"). */
 export function exportState(s: PersistedState): string {
-  return JSON.stringify({ app: 'oddslab', version: 1, exportedAt: new Date().toISOString(), state: s }, null, 2);
+  return JSON.stringify(
+    { app: 'oddslab', version: 1, exportedAt: new Date().toISOString(), state: s },
+    null,
+    2,
+  );
 }
 
 /** Parse an exported file. Returns null if it isn't an Odds Lab export. */

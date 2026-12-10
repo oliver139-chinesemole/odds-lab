@@ -47,7 +47,10 @@ export function GuidedHandDemo() {
   const [seed, setSeed] = useState(0x0b0d1e55);
   const [step, setStep] = useState(0);
   const deal = useMemo(() => {
-    const d = shuffle(Array.from({ length: 52 }, (_, i) => i), mulberry32(seed));
+    const d = shuffle(
+      Array.from({ length: 52 }, (_, i) => i),
+      mulberry32(seed),
+    );
     return { you: d.slice(0, 2), them: d.slice(2, 4), board: d.slice(4, 9) };
   }, [seed]);
   const shown = [0, 3, 4, 5, 5][step];
@@ -64,7 +67,12 @@ export function GuidedHandDemo() {
     <div className="space-y-3">
       <div className="felt space-y-4 p-4">
         <div className="flex flex-wrap gap-6">
-          <Hand label="Opponent" cards={deal.them.map(cardFromIndex)} hideFirst={step < 4} hideSecond={step < 4} />
+          <Hand
+            label="Opponent"
+            cards={deal.them.map(cardFromIndex)}
+            hideFirst={step < 4}
+            hideSecond={step < 4}
+          />
           <Hand label="Board" cards={deal.board.slice(0, shown).map(cardFromIndex)} />
         </div>
         <Hand label="You" cards={deal.you.map(cardFromIndex)} />
@@ -74,7 +82,12 @@ export function GuidedHandDemo() {
         {texts[step]}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn-secondary" disabled={step === 0} onClick={() => setStep(step - 1)}>
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={step === 0}
+          onClick={() => setStep(step - 1)}
+        >
           ← Back
         </button>
         <button
@@ -109,12 +122,27 @@ export function PotOddsDemo() {
       <div className="grid gap-3 sm:grid-cols-3">
         <NumberField label="Pot before the bet" value={pot} min={0} onChange={setPot} />
         <NumberField label="Bet you face" value={bet} min={1} onChange={setBet} />
-        <NumberField label="Your equity" value={eq} min={0} max={100} step={0.5} suffix="%" onChange={setEq} />
+        <NumberField
+          label="Your equity"
+          value={eq}
+          min={0}
+          max={100}
+          step={0.5}
+          suffix="%"
+          onChange={setEq}
+        />
       </div>
-      <ProbabilityBar label="Equity needed to call" p={need} tone="accent" detail={`${bet} to call into a final pot of ${potAfter + bet}: ${bet} ÷ ${potAfter + bet}`} />
+      <ProbabilityBar
+        label="Equity needed to call"
+        p={need}
+        tone="accent"
+        detail={`${bet} to call into a final pot of ${potAfter + bet}: ${bet} ÷ ${potAfter + bet}`}
+      />
       <ProbabilityBar label="Your equity" p={eq / 100} tone={eq / 100 >= need ? 'best' : 'mistake'} />
       <p className="num text-lg">
-        EV of calling: <strong className={ev >= 0 ? 'text-best' : 'text-mistake'}>{formatSigned(ev, 2)}</strong> chips → {ev >= 0 ? 'call' : 'fold'}
+        EV of calling:{' '}
+        <strong className={ev >= 0 ? 'text-best' : 'text-mistake'}>{formatSigned(ev, 2)}</strong> chips →{' '}
+        {ev >= 0 ? 'call' : 'fold'}
       </p>
     </div>
   );
@@ -125,13 +153,29 @@ export function RangesDemo() {
   const labels = useMemo(() => new Set(parseRange(OPENING_RANGES[pos].range)), [pos]);
   return (
     <div className="space-y-3">
-      <Segmented label="Position" value={pos} onChange={setPos} options={(['UTG', 'MP', 'CO', 'BTN', 'SB'] as const).map((p) => ({ value: p, label: p }))} />
+      <Segmented
+        label="Position"
+        value={pos}
+        onChange={setPos}
+        options={(['UTG', 'MP', 'CO', 'BTN', 'SB'] as const).map((p) => ({ value: p, label: p }))}
+      />
       <p className="text-sm">
-        <strong>{OPENING_RANGES[pos].label}:</strong> open-raise <span className="font-mono">{OPENING_RANGES[pos].range}</span> ({formatPercent(rangePercent([...labels]), 1)} of hands). Simplified for beginners.
+        <strong>{OPENING_RANGES[pos].label}:</strong> open-raise{' '}
+        <span className="font-mono">{OPENING_RANGES[pos].range}</span> (
+        {formatPercent(rangePercent([...labels]), 1)} of hands). Simplified for beginners.
       </p>
-      <div className="grid w-full max-w-md grid-cols-13 gap-px" style={{ gridTemplateColumns: 'repeat(13, minmax(0, 1fr))' }} role="img" aria-label={`Opening range for ${pos}: ${OPENING_RANGES[pos].range}`}>
+      <div
+        className="grid w-full max-w-md grid-cols-13 gap-px"
+        style={{ gridTemplateColumns: 'repeat(13, minmax(0, 1fr))' }}
+        role="img"
+        aria-label={`Opening range for ${pos}: ${OPENING_RANGES[pos].range}`}
+      >
         {ALL_CLASSES.map((c) => (
-          <div key={c.label} className={`flex aspect-square items-center justify-center rounded-sm text-[9px] font-bold sm:text-[10px] ${labels.has(c.label) ? 'bg-best text-bg' : 'bg-surface2 text-muted'}`} aria-hidden="true">
+          <div
+            key={c.label}
+            className={`flex aspect-square items-center justify-center rounded-sm text-[9px] font-bold sm:text-[10px] ${labels.has(c.label) ? 'bg-best text-bg' : 'bg-surface2 text-muted'}`}
+            aria-hidden="true"
+          >
             {c.label}
           </div>
         ))}

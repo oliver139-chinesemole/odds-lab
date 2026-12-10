@@ -18,7 +18,9 @@ export default function Certificate() {
           <AceAvatar mood="thinking" size={72} />
         </div>
         <h1 className="mt-3 text-2xl font-extrabold">Your certificate is waiting</h1>
-        <p className="mt-2 text-muted">Finish Casino Night, the final world of the campaign, to earn the {SITE_NAME} Graduate certificate.</p>
+        <p className="mt-2 text-muted">
+          Finish Casino Night, the final world of the campaign, to earn the {SITE_NAME} Graduate certificate.
+        </p>
         <Link to="/campaign" className="btn-primary mt-6">
           Go to the campaign
         </Link>
@@ -35,20 +37,31 @@ export default function Certificate() {
   const drillTotal = drill.reduce((s, h) => s + h.total, 0);
   const drillCorrect = drill.reduce((s, h) => s + h.correct, 0);
   const hands = Object.values(progress.practice).reduce((s, p) => s + p.hands, 0);
-  const date = new Date(progress.campaign.levels['cn-01']?.lastPlayed || Date.now()).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  const date = new Date(progress.campaign.levels['cn-01']?.lastPlayed || Date.now()).toLocaleDateString(
+    undefined,
+    { year: 'numeric', month: 'long', day: 'numeric' },
+  );
 
   return (
     <div className="space-y-4">
       <div className="no-print flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1 text-sm">
           <span className="chip-label">Name on the certificate (optional, not saved)</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} className="rounded-lg border border-border bg-surface2 px-3 py-2" maxLength={60} />
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="rounded-lg border border-border bg-surface2 px-3 py-2"
+            maxLength={60}
+          />
         </label>
         <button type="button" className="btn-primary" onClick={() => window.print()}>
           Print or save as PDF
         </button>
       </div>
-      <article className="certificate mx-auto max-w-3xl rounded-2xl border-4 border-double border-accent bg-surface p-8 text-center sm:p-12" aria-label="Graduate certificate">
+      <article
+        className="certificate mx-auto max-w-3xl rounded-2xl border-4 border-double border-accent bg-surface p-8 text-center sm:p-12"
+        aria-label="Graduate certificate"
+      >
         <div className="flex justify-center">
           <AceAvatar mood="proud" size={72} />
         </div>
@@ -57,7 +70,8 @@ export default function Certificate() {
         <p className="mt-4 text-lg">This certifies that</p>
         <p className="mt-2 min-h-[2.5rem] border-b border-border font-serif text-3xl">{name || ' '}</p>
         <p className="mx-auto mt-4 max-w-xl">
-          has completed every world of the {SITE_NAME} campaign, from probability basics to a full Casino Night, and understands why the house wins and how good decisions reduce its edge.
+          has completed every world of the {SITE_NAME} campaign, from probability basics to a full Casino
+          Night, and understands why the house wins and how good decisions reduce its edge.
         </p>
         <dl className="num mx-auto mt-6 grid max-w-xl grid-cols-2 gap-3 text-left text-sm sm:grid-cols-3">
           <div>
@@ -82,15 +96,23 @@ export default function Certificate() {
           </div>
           <div>
             <dt className="text-muted">Drill accuracy</dt>
-            <dd className="text-xl font-bold">{drillTotal ? `${Math.round((drillCorrect / drillTotal) * 100)}%` : '—'}</dd>
+            <dd className="text-xl font-bold">
+              {drillTotal ? `${Math.round((drillCorrect / drillTotal) * 100)}%` : '—'}
+            </dd>
           </div>
           <div>
             <dt className="text-muted">Practice hands</dt>
             <dd className="text-xl font-bold">{formatInt(hands)}</dd>
           </div>
         </dl>
-        {progress.campaign.badges.length > 0 && <p className="mt-6 text-sm">Badges: {progress.campaign.badges.map((b) => badgeById(b)?.name ?? b).join(' · ')}</p>}
-        <p className="mt-6 text-sm text-muted">Awarded {date}. Fake chips only; no real money was involved.</p>
+        {progress.campaign.badges.length > 0 && (
+          <p className="mt-6 text-sm">
+            Badges: {progress.campaign.badges.map((b) => badgeById(b)?.name ?? b).join(' · ')}
+          </p>
+        )}
+        <p className="mt-6 text-sm text-muted">
+          Awarded {date}. Fake chips only; no real money was involved.
+        </p>
       </article>
     </div>
   );

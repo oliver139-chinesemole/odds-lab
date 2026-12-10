@@ -16,10 +16,20 @@ export interface LessonSet {
 
 export const LESSON_SETS: LessonSet[] = [
   { id: 'basics', title: 'Probability Basics', href: '/basics', lessons: BASICS_LESSONS },
-  { id: 'baccarat', title: 'Baccarat', href: '/baccarat', lessons: [...BACCARAT_LEARN, ...BACCARAT_STRATEGY] },
+  {
+    id: 'baccarat',
+    title: 'Baccarat',
+    href: '/baccarat',
+    lessons: [...BACCARAT_LEARN, ...BACCARAT_STRATEGY],
+  },
   { id: 'blackjack', title: 'Blackjack', href: '/blackjack', lessons: [...BJ_LEARN, ...BJ_STRATEGY] },
   { id: 'poker', title: "Texas Hold'em", href: '/poker', lessons: [...POKER_LEARN, ...POKER_STRATEGY] },
-  { id: 'roulette', title: 'Roulette', href: '/roulette', lessons: [...ROULETTE_LEARN, ...ROULETTE_STRATEGY] },
+  {
+    id: 'roulette',
+    title: 'Roulette',
+    href: '/roulette',
+    lessons: [...ROULETTE_LEARN, ...ROULETTE_STRATEGY],
+  },
   { id: 'craps', title: 'Craps', href: '/craps', lessons: [...CRAPS_LEARN, ...CRAPS_STRATEGY] },
 ];
 

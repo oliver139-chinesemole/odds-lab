@@ -12,7 +12,16 @@
  * - Split hands are valued as 2 × one hand, with re-split options valued recursively.
  */
 import type { RuleConfig } from './rules';
-import { compTotal, dealerDistribution, fullShoe, removeCards, type Comp, type DealerDist, DBJ, DBUST } from './probability';
+import {
+  compTotal,
+  dealerDistribution,
+  fullShoe,
+  removeCards,
+  type Comp,
+  type DealerDist,
+  DBJ,
+  DBUST,
+} from './probability';
 
 export type ActionKey = 'hit' | 'stand' | 'double' | 'split' | 'surrender';
 export type CellEVs = Partial<Record<ActionKey, number>> & { hit: number; stand: number };
@@ -39,7 +48,18 @@ export interface StrategyTable {
 }
 
 export const rulesKey = (r: RuleConfig) =>
-  [r.decks, r.dealerHitsSoft17, r.doubleAfterSplit, r.doubleOn, r.maxSplitHands, r.resplitAces, r.hitSplitAces, r.lateSurrender, r.dealerPeeks, r.blackjackPays].join('|');
+  [
+    r.decks,
+    r.dealerHitsSoft17,
+    r.doubleAfterSplit,
+    r.doubleOn,
+    r.maxSplitHands,
+    r.resplitAces,
+    r.hitSplitAces,
+    r.lateSurrender,
+    r.dealerPeeks,
+    r.blackjackPays,
+  ].join('|');
 
 function canDouble(rules: RuleConfig, hard: number, hasAce: boolean): boolean {
   if (rules.doubleOn === 'any') return true;
@@ -71,7 +91,10 @@ class Player {
   private memo = new Map<string, number>();
   private work: Comp;
   private remaining: number;
-  constructor(base: Comp, private stand: number[]) {
+  constructor(
+    base: Comp,
+    private stand: number[],
+  ) {
     this.work = base.slice();
     this.remaining = compTotal(base);
   }
@@ -158,7 +181,8 @@ export function splitEV(rules: RuleConfig, up: number, r: number): number {
     }
     const p = new Player(comp, stand);
     let best = Math.max(stand[t], p.hit(hard, hasAce));
-    if (rules.doubleAfterSplit && canDouble(rules, hard, hasAce)) best = Math.max(best, p.double(hard, hasAce));
+    if (rules.doubleAfterSplit && canDouble(rules, hard, hasAce))
+      best = Math.max(best, p.double(hard, hasAce));
     play[v] = best;
   }
   const canResplit = !aces || rules.resplitAces;
@@ -247,11 +271,17 @@ export function buildStrategy(rules: RuleConfig): StrategyTable {
 }
 
 /** Which chart cell applies to a hand (value list), for an upcard. */
-export function cellFor(table: StrategyTable, values: number[], up: number, canSplit: boolean): { cell: StrategyCell; kind: 'hard' | 'soft' | 'pair'; total: number } {
+export function cellFor(
+  table: StrategyTable,
+  values: number[],
+  up: number,
+  canSplit: boolean,
+): { cell: StrategyCell; kind: 'hard' | 'soft' | 'pair'; total: number } {
   const hard = values.reduce((a, b) => a + b, 0);
   const hasAce = values.includes(1);
   const total = totalOf(hard, hasAce);
-  if (values.length === 2 && values[0] === values[1] && canSplit) return { cell: table.pair[values[0]][up], kind: 'pair', total };
+  if (values.length === 2 && values[0] === values[1] && canSplit)
+    return { cell: table.pair[values[0]][up], kind: 'pair', total };
   const soft = hasAce && hard + 10 <= 21;
   if (soft) {
     if (total >= 13 && total <= 20) return { cell: table.soft[total][up], kind: 'soft', total };
@@ -259,7 +289,11 @@ export function cellFor(table: StrategyTable, values: number[], up: number, canS
       // A,A when splitting isn't allowed: use the pair's own EVs without the split option.
       const { split: _s, ...evs } = table.pair[1][up].evs;
       void _s;
-      return { cell: { evs: evs as CellEVs, ranked: table.pair[1][up].ranked.filter((a) => a !== 'split') }, kind: 'soft', total };
+      return {
+        cell: { evs: evs as CellEVs, ranked: table.pair[1][up].ranked.filter((a) => a !== 'split') },
+        kind: 'soft',
+        total,
+      };
     }
     return { cell: STAND_CELL, kind: 'soft', total };
   }

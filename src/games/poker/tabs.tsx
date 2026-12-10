@@ -20,7 +20,13 @@ export function OddsTab() {
     <div className="space-y-6">
       <Section id="pk-preflop" title="Starting-hand probabilities">
         {PREFLOP_FACTS.map((f) => (
-          <ProbabilityBar key={f.label} label={f.label} p={fracToNumber(f.frac)} detail={`Exact: ${fracToString(f.frac)}`} derivation={f.derivation} />
+          <ProbabilityBar
+            key={f.label}
+            label={f.label}
+            p={fracToNumber(f.frac)}
+            detail={`Exact: ${fracToString(f.frac)}`}
+            derivation={f.derivation}
+          />
         ))}
       </Section>
       <Section id="pk-grid" title="All 169 starting hands: equity against random opponents">
@@ -71,25 +77,65 @@ export function PlayTab() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-end gap-4">
-        <Segmented label="Table" value={players} onChange={(v) => (setPlayers(v), setSession(randomSeed()), setSummary(null))} options={[{ value: 2, label: 'Heads-up' }, { value: 6, label: '6-max' }]} />
-        <Segmented label="Odds overlay" value={overlay ? 'on' : 'off'} onChange={(v) => setOverlay(v === 'on')} options={[{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]} />
+        <Segmented
+          label="Table"
+          value={players}
+          onChange={(v) => (setPlayers(v), setSession(randomSeed()), setSummary(null))}
+          options={[
+            { value: 2, label: 'Heads-up' },
+            { value: 6, label: '6-max' },
+          ]}
+        />
+        <Segmented
+          label="Odds overlay"
+          value={overlay ? 'on' : 'off'}
+          onChange={(v) => setOverlay(v === 'on')}
+          options={[
+            { value: 'on', label: 'On' },
+            { value: 'off', label: 'Off' },
+          ]}
+        />
       </div>
       <Callout title="Play against simple bots">
-        Opponents follow visible, rule-based styles. They are believable, not strong. Preflop decisions are graded against simplified opening ranges, and every call or fold against a bet is graded by pot odds.
+        Opponents follow visible, rule-based styles. They are believable, not strong. Preflop decisions are
+        graded against simplified opening ranges, and every call or fold against a bet is graded by pot odds.
       </Callout>
       {summary ? (
         <Section title="Session summary">
           <div className="grid gap-2 sm:grid-cols-3">
             <StatCard label="Hands" value={summary.hands} />
-            <StatCard label="Result" value={summary.end - summary.start} tone={summary.end >= summary.start ? 'best' : 'mistake'} />
-            <StatCard label="Graded decisions correct" value={summary.decisions.length ? `${Math.round((summary.decisions.filter((d) => d.correct).length / summary.decisions.length) * 100)}%` : '—'} />
+            <StatCard
+              label="Result"
+              value={summary.end - summary.start}
+              tone={summary.end >= summary.start ? 'best' : 'mistake'}
+            />
+            <StatCard
+              label="Graded decisions correct"
+              value={
+                summary.decisions.length
+                  ? `${Math.round((summary.decisions.filter((d) => d.correct).length / summary.decisions.length) * 100)}%`
+                  : '—'
+              }
+            />
           </div>
-          <button type="button" className="btn-primary mt-3" onClick={() => (setSummary(null), setSession(randomSeed()))}>
+          <button
+            type="button"
+            className="btn-primary mt-3"
+            onClick={() => (setSummary(null), setSession(randomSeed()))}
+          >
             New session
           </button>
         </Section>
       ) : (
-        <PokerTable key={`${session}-${players}`} seed={session} players={players} overlay={overlay} recordPractice rebuy onFinish={setSummary} />
+        <PokerTable
+          key={`${session}-${players}`}
+          seed={session}
+          players={players}
+          overlay={overlay}
+          recordPractice
+          rebuy
+          onFinish={setSummary}
+        />
       )}
     </div>
   );

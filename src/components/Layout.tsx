@@ -30,6 +30,7 @@ function LiveRegion() {
 
 export function Layout() {
   const theme = useApp((s) => s.settings.theme);
+  const gated = useApp((s) => s.ageGate !== 'adult');
   const reduced = useReducedMotion();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -46,87 +47,105 @@ export function Layout() {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <a href="#main" className="sr-only-focusable fixed left-2 top-2 z-50 rounded bg-accent px-3 py-2 font-semibold text-bg">
-        Skip to content
-      </a>
-      <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
-          <Link to="/" className="mr-2 flex items-center gap-2 text-lg font-extrabold tracking-tight">
-            <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-felt font-serif text-best">
-              %
-            </span>
-            {SITE_NAME}
-          </Link>
-          <nav aria-label="Main" className="hidden flex-1 items-center gap-0.5 lg:flex">
-            {PRIMARY.map((n) => (
-              <NavLink key={n.to} to={n.to} className={navCls}>
-                {n.label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="ml-auto flex items-center gap-1">
-            <button type="button" className="btn-ghost px-3" onClick={() => setSettingsOpen(true)} aria-label="Settings">
-              <span aria-hidden="true">⚙</span>
-              <span className="hidden sm:inline">Settings</span>
-            </button>
-            <button
-              type="button"
-              className="btn-ghost px-3 lg:hidden"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav"
-              onClick={() => setMenuOpen((o) => !o)}
-            >
-              <span aria-hidden="true">☰</span> Menu
-            </button>
-          </div>
-        </div>
-        <nav aria-label="Games" className="hidden border-t border-border/60 lg:block">
-          <div className="mx-auto flex max-w-6xl gap-0.5 px-4 py-1">
-            {GAMES.map((g) => (
-              <NavLink key={g.id} to={`/${g.id}`} className={navCls}>
-                {g.name}
-              </NavLink>
-            ))}
-          </div>
-        </nav>
-        {menuOpen && (
-          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border px-4 py-2 lg:hidden">
-            <div className="grid grid-cols-2 gap-1">
-              {[...PRIMARY, ...GAMES.map((g) => ({ to: `/${g.id}`, label: g.name }))].map((n) => (
+    <>
+      {/* While the age gate is open, everything behind it is inert (not focusable, hidden from screen readers). */}
+      <div className="flex min-h-screen flex-col" {...(gated ? { inert: '' } : {})}>
+        <a
+          href="#main"
+          className="sr-only-focusable fixed left-2 top-2 z-50 rounded bg-accent px-3 py-2 font-semibold text-bg"
+        >
+          Skip to content
+        </a>
+        <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur print:hidden">
+          <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
+            <Link to="/" className="mr-2 flex items-center gap-2 text-lg font-extrabold tracking-tight">
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-felt font-serif text-best"
+              >
+                %
+              </span>
+              {SITE_NAME}
+            </Link>
+            <nav aria-label="Main" className="hidden flex-1 items-center gap-0.5 lg:flex">
+              {PRIMARY.map((n) => (
                 <NavLink key={n.to} to={n.to} className={navCls}>
                   {n.label}
                 </NavLink>
               ))}
+            </nav>
+            <div className="ml-auto flex items-center gap-1">
+              <button
+                type="button"
+                className="btn-ghost px-3"
+                onClick={() => setSettingsOpen(true)}
+                aria-label="Settings"
+              >
+                <span aria-hidden="true">⚙</span>
+                <span className="hidden sm:inline">Settings</span>
+              </button>
+              <button
+                type="button"
+                className="btn-ghost px-3 lg:hidden"
+                aria-expanded={menuOpen}
+                aria-controls="mobile-nav"
+                onClick={() => setMenuOpen((o) => !o)}
+              >
+                <span aria-hidden="true">☰</span> Menu
+              </button>
+            </div>
+          </div>
+          <nav aria-label="Games" className="hidden border-t border-border/60 lg:block">
+            <div className="mx-auto flex max-w-6xl gap-0.5 px-4 py-1">
+              {GAMES.map((g) => (
+                <NavLink key={g.id} to={`/${g.id}`} className={navCls}>
+                  {g.name}
+                </NavLink>
+              ))}
             </div>
           </nav>
-        )}
-      </header>
+          {menuOpen && (
+            <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border px-4 py-2 lg:hidden">
+              <div className="grid grid-cols-2 gap-1">
+                {[...PRIMARY, ...GAMES.map((g) => ({ to: `/${g.id}`, label: g.name }))].map((n) => (
+                  <NavLink key={n.to} to={n.to} className={navCls}>
+                    {n.label}
+                  </NavLink>
+                ))}
+              </div>
+            </nav>
+          )}
+        </header>
 
-      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none">
-        <Outlet />
-      </main>
+        <main
+          id="main"
+          tabIndex={-1}
+          className="mx-auto min-h-screen w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none"
+        >
+          <Outlet />
+        </main>
 
-      <footer className="border-t border-border bg-surface/60" data-testid="site-footer">
-        <div className="mx-auto max-w-6xl px-4 py-5 text-sm">
-          <p className="font-medium">{FOOTER_NOTICE}</p>
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muted">
-            <Link to="/responsible-gambling" className="underline hover:text-best">
-              Responsible gambling
-            </Link>
-            <Link to="/about" className="underline hover:text-best">
-              About &amp; methodology
-            </Link>
-            <Link to="/glossary" className="underline hover:text-best">
-              Glossary
-            </Link>
-          </p>
-        </div>
-      </footer>
+        <footer className="border-t border-border bg-surface/60" data-testid="site-footer">
+          <div className="mx-auto max-w-6xl px-4 py-5 text-sm">
+            <p className="font-medium">{FOOTER_NOTICE}</p>
+            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muted">
+              <Link to="/responsible-gambling" className="underline hover:text-best">
+                Responsible gambling
+              </Link>
+              <Link to="/about" className="underline hover:text-best">
+                About &amp; methodology
+              </Link>
+              <Link to="/glossary" className="underline hover:text-best">
+                Glossary
+              </Link>
+            </p>
+          </div>
+        </footer>
 
-      <LiveRegion />
-      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+        <LiveRegion />
+        <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      </div>
       <AgeGate />
-    </div>
+    </>
   );
 }

@@ -36,7 +36,10 @@ function bjEdge(p: { rules: RuleConfig; n: number; seed: number }, onProgress: P
 }
 
 /** Per-hand payoff distribution of basic strategy (for the bankroll simulator). */
-function bjDistribution(p: { rules: RuleConfig; n: number; seed: number }, onProgress: ProgressFn): { p: number; value: number }[] {
+function bjDistribution(
+  p: { rules: RuleConfig; n: number; seed: number },
+  onProgress: ProgressFn,
+): { p: number; value: number }[] {
   const sim = new BlackjackSim(p.rules);
   const rng = mulberry32(p.seed);
   const counts = new Map<number, number>();

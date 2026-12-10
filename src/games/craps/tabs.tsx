@@ -26,12 +26,24 @@ export function OddsTab() {
       </Section>
       <Section title="Each sum">
         {[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((s) => (
-          <ProbabilityBar key={s} label={`Sum ${s}`} p={fracToNumber(pSum(s))} max={6 / 36} tone={s === 7 ? 'accent' : 'neutral'} detail={`${fracToString(pSum(s))}`} />
+          <ProbabilityBar
+            key={s}
+            label={`Sum ${s}`}
+            p={fracToNumber(pSum(s))}
+            max={6 / 36}
+            tone={s === 7 ? 'accent' : 'neutral'}
+            detail={`${fracToString(pSum(s))}`}
+          />
         ))}
       </Section>
       <Section title="Making the point before a 7">
         {POINTS.map((p) => (
-          <ProbabilityBar key={p} label={`Point ${p}`} p={fracToNumber(pPointBefore7(p))} detail={`ways(${p}) ÷ (ways(${p}) + 6) = ${fracToString(pPointBefore7(p))}`} />
+          <ProbabilityBar
+            key={p}
+            label={`Point ${p}`}
+            p={fracToNumber(pPointBefore7(p))}
+            detail={`ways(${p}) ÷ (ways(${p}) + 6) = ${fracToString(pPointBefore7(p))}`}
+          />
         ))}
       </Section>
       <Section title="House edge of every bet">
@@ -60,20 +72,37 @@ export function PlayTab() {
   const [summary, setSummary] = useState<CrapsSummary | null>(null);
   return (
     <div className="space-y-4">
-      <Callout title="Fake chips, real math">Each bet is graded by its house edge: pass, don’t pass, odds and place 6/8 are the sound bets; the center of the table is where the casino earns most.</Callout>
+      <Callout title="Fake chips, real math">
+        Each bet is graded by its house edge: pass, don’t pass, odds and place 6/8 are the sound bets; the
+        center of the table is where the casino earns most.
+      </Callout>
       {summary ? (
         <Section title="Session summary">
           <div className="grid gap-2 sm:grid-cols-3">
             <StatCard label="Rolls" value={summary.rolls} />
-            <StatCard label="Actual result" value={summary.end - summary.start} tone={summary.end >= summary.start ? 'best' : 'mistake'} />
+            <StatCard
+              label="Actual result"
+              value={summary.end - summary.start}
+              tone={summary.end >= summary.start ? 'best' : 'mistake'}
+            />
             <StatCard label="Expected result" value={summary.expected.toFixed(1)} />
           </div>
-          <button type="button" className="btn-primary mt-3" onClick={() => (setSummary(null), setSession(randomSeed()))}>
+          <button
+            type="button"
+            className="btn-primary mt-3"
+            onClick={() => (setSummary(null), setSession(randomSeed()))}
+          >
             New session
           </button>
         </Section>
       ) : (
-        <CrapsTable key={session} seed={session} start={STARTING_CHIPS} recordPractice onFinish={setSummary} />
+        <CrapsTable
+          key={session}
+          seed={session}
+          start={STARTING_CHIPS}
+          recordPractice
+          onFinish={setSummary}
+        />
       )}
     </div>
   );

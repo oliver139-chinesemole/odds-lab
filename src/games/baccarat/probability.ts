@@ -111,7 +111,10 @@ export function enumerateBaccarat(decks = 8): BaccaratExact {
     playerPair: PAYOUTS.playerPair * pPair - (1 - pPair),
     bankerPair: PAYOUTS.bankerPair * pPair - (1 - pPair),
   };
-  const houseEdge = Object.fromEntries(Object.entries(ev).map(([k, v]) => [k, -v])) as Record<BaccaratBet, number>;
+  const houseEdge = Object.fromEntries(Object.entries(ev).map(([k, v]) => [k, -v])) as Record<
+    BaccaratBet,
+    number
+  >;
   const result: BaccaratExact = { decks, counts, total, fractions, probs, ev, houseEdge, pairProb };
   cache.set(decks, result);
   return result;
@@ -189,8 +192,14 @@ export function baccaratTrialFactory(params: { decks?: number; bet?: 'player' | 
     const key: BaccaratOutcome = pt > bt ? 'player' : bt > pt ? 'banker' : 'tie';
     const value =
       bet === 'tie'
-        ? key === 'tie' ? PAYOUTS.tie : -1
-        : key === 'tie' ? 0 : key === bet ? PAYOUTS[bet] : -1;
+        ? key === 'tie'
+          ? PAYOUTS.tie
+          : -1
+        : key === 'tie'
+          ? 0
+          : key === bet
+            ? PAYOUTS[bet]
+            : -1;
     return { key, value };
   };
 }

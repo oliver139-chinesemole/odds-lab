@@ -44,7 +44,9 @@ export default function Glossary() {
           >
             <dt className="text-lg font-bold">{g.term}</dt>
             <dd className="mt-1 text-ink/90">{g.definition}</dd>
-            {g.games && <dd className="mt-2 text-xs uppercase tracking-wide text-muted">{g.games.join(' · ')}</dd>}
+            {g.games && (
+              <dd className="mt-2 text-xs uppercase tracking-wide text-muted">{g.games.join(' · ')}</dd>
+            )}
           </div>
         ))}
       </dl>

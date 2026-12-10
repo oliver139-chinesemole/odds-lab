@@ -18,15 +18,36 @@ The one exception is the American **five-number bet** (0, 00, 1, 2, 3), which pa
 `,
     derivation: {
       steps: [
-        { tex: String.raw`EV = (\text{pays} + 1)\cdot\frac{k}{N} - 1`, note: 'k = numbers covered, N = 37 or 38 pockets.' },
+        {
+          tex: String.raw`EV = (\text{pays} + 1)\cdot\frac{k}{N} - 1`,
+          note: 'k = numbers covered, N = 37 or 38 pockets.',
+        },
         { tex: String.raw`\text{Straight up, European: } 36\cdot\tfrac{1}{37} - 1 = -\tfrac{1}{37}` },
         { tex: String.raw`\text{Five-number, American: } 7\cdot\tfrac{5}{38} - 1 = -\tfrac{3}{38}` },
       ],
     },
     quiz: [
-      { kind: 'numeric', prompt: 'A straight-up bet of 10 wins. How much do you win (not counting your 10 back)?', answer: 350, tolerance: 0, explain: '35 to 1: 10 × 35 = 350.' },
-      { kind: 'choice', prompt: 'On a European wheel, which bet has the lowest house edge?', options: ['They are all the same (2.70%)', 'Red', 'A single number', 'A dozen'], answer: 0, explain: 'Every European bet is −1/37.' },
-      { kind: 'choice', prompt: 'Which bet should you avoid on an American wheel?', options: ['The five-number bet (0-00-1-2-3)', 'Red', 'A column', 'A corner'], answer: 0, explain: '7.89% vs 5.26% for everything else.' },
+      {
+        kind: 'numeric',
+        prompt: 'A straight-up bet of 10 wins. How much do you win (not counting your 10 back)?',
+        answer: 350,
+        tolerance: 0,
+        explain: '35 to 1: 10 × 35 = 350.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'On a European wheel, which bet has the lowest house edge?',
+        options: ['They are all the same (2.70%)', 'Red', 'A single number', 'A dozen'],
+        answer: 0,
+        explain: 'Every European bet is −1/37.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Which bet should you avoid on an American wheel?',
+        options: ['The five-number bet (0-00-1-2-3)', 'Red', 'A column', 'A corner'],
+        answer: 0,
+        explain: '7.89% vs 5.26% for everything else.',
+      },
     ],
   },
 ];
@@ -44,9 +65,28 @@ An American wheel's house edge (5.26%) is almost twice the European wheel's (2.7
 Some European casinos also use "la partage" or "en prison" rules that return half of even-money bets when 0 hits, cutting the edge on those bets further. If a table offers it, the sign will say so.
 `,
     quiz: [
-      { kind: 'numeric', prompt: 'Expected loss on 100 spins of 10 on red, American wheel?', answer: 52.6, tolerance: 0.5, unit: '$', explain: '100 × 10 × 2/38 ≈ $52.63.' },
-      { kind: 'choice', prompt: 'You can choose between a European and an American wheel. Which?', options: ['European', 'American', 'It makes no difference'], answer: 0, explain: '2.70% vs 5.26%.' },
-      { kind: 'choice', prompt: 'On one wheel, betting red instead of a single number changes…', options: ['How much results swing, not the average loss', 'The average loss', 'Nothing at all'], answer: 0, explain: 'Same EV, different variance.' },
+      {
+        kind: 'numeric',
+        prompt: 'Expected loss on 100 spins of 10 on red, American wheel?',
+        answer: 52.6,
+        tolerance: 0.5,
+        unit: '$',
+        explain: '100 × 10 × 2/38 ≈ $52.63.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'You can choose between a European and an American wheel. Which?',
+        options: ['European', 'American', 'It makes no difference'],
+        answer: 0,
+        explain: '2.70% vs 5.26%.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'On one wheel, betting red instead of a single number changes…',
+        options: ['How much results swing, not the average loss', 'The average loss', 'Nothing at all'],
+        answer: 0,
+        explain: 'Same EV, different variance.',
+      },
     ],
   },
   {
@@ -65,9 +105,36 @@ Run the simulation above. You'll see the same pattern every time:
 Spins are independent, so no pattern of past results can change the next spin.
 `,
     quiz: [
-      { kind: 'choice', prompt: 'What does the Martingale change?', options: ['The shape of results: many small wins, rare big losses', 'The house edge', 'The chance of red'], answer: 0, explain: 'The average stays at the edge.' },
-      { kind: 'choice', prompt: 'Why does the Martingale eventually fail?', options: ['A long losing streak hits the table limit or your bankroll', 'Casinos rig the wheel against it', 'It never fails'], answer: 0, explain: 'Bets double quickly: 10 losses in a row need 1,024 units.' },
-      { kind: 'numeric', prompt: 'Martingale with a 1-unit base bet: after 6 straight losses, how big is the next bet?', answer: 64, tolerance: 0, unit: 'units', explain: '2⁶ = 64 units, to win back 63 lost units plus 1.' },
+      {
+        kind: 'choice',
+        prompt: 'What does the Martingale change?',
+        options: [
+          'The shape of results: many small wins, rare big losses',
+          'The house edge',
+          'The chance of red',
+        ],
+        answer: 0,
+        explain: 'The average stays at the edge.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Why does the Martingale eventually fail?',
+        options: [
+          'A long losing streak hits the table limit or your bankroll',
+          'Casinos rig the wheel against it',
+          'It never fails',
+        ],
+        answer: 0,
+        explain: 'Bets double quickly: 10 losses in a row need 1,024 units.',
+      },
+      {
+        kind: 'numeric',
+        prompt: 'Martingale with a 1-unit base bet: after 6 straight losses, how big is the next bet?',
+        answer: 64,
+        tolerance: 0,
+        unit: 'units',
+        explain: '2⁶ = 64 units, to win back 63 lost units plus 1.',
+      },
     ],
   },
   {
@@ -81,9 +148,28 @@ Casino boards show the last results and highlight "hot" and "cold" numbers. Afte
 Streaks are normal in random sequences. Unless a wheel is physically defective (and casinos maintain and rotate them), past spins say nothing about the next one.
 `,
     quiz: [
-      { kind: 'numeric', prompt: 'European wheel, 10 reds in a row. P(black next)?', answer: 48.65, tolerance: 0.05, unit: '%', explain: '18/37.' },
-      { kind: 'choice', prompt: 'Number 17 hasn’t hit in 200 spins. P(17 next spin) on a European wheel?', options: ['1/37, as always', 'Higher: it’s due', 'Lower: it’s cold'], answer: 0, explain: 'Independent spins.' },
-      { kind: 'choice', prompt: 'What does the "hot numbers" board tell you?', options: ['Nothing about future spins', 'Which numbers will hit next', 'Which numbers to avoid'], answer: 0, explain: 'It’s history, not prediction.' },
+      {
+        kind: 'numeric',
+        prompt: 'European wheel, 10 reds in a row. P(black next)?',
+        answer: 48.65,
+        tolerance: 0.05,
+        unit: '%',
+        explain: '18/37.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'Number 17 hasn’t hit in 200 spins. P(17 next spin) on a European wheel?',
+        options: ['1/37, as always', 'Higher: it’s due', 'Lower: it’s cold'],
+        answer: 0,
+        explain: 'Independent spins.',
+      },
+      {
+        kind: 'choice',
+        prompt: 'What does the "hot numbers" board tell you?',
+        options: ['Nothing about future spins', 'Which numbers will hit next', 'Which numbers to avoid'],
+        answer: 0,
+        explain: 'It’s history, not prediction.',
+      },
     ],
   },
 ];

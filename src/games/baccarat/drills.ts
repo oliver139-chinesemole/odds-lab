@@ -40,10 +40,16 @@ function playerSpot(pt: number, rng: Rng): DrillSpot {
 }
 
 function bankerSpot(bt: number, p3: number | null, rng: Rng): DrillSpot {
-  const player = p3 === null ? twoCardsTotaling(6 + randInt(rng, 2), rng) : [...twoCardsTotaling(randInt(rng, 6), rng), cardWithPoints(p3, rng)];
+  const player =
+    p3 === null
+      ? twoCardsTotaling(6 + randInt(rng, 2), rng)
+      : [...twoCardsTotaling(randInt(rng, 6), rng), cardWithPoints(p3, rng)];
   return {
     id: `B:${bt}:${p3 ?? 'S'}`,
-    prompt: p3 === null ? 'The Player stood. Does the **Banker** draw?' : `The Player drew a card worth **${p3}**. Does the **Banker** draw?`,
+    prompt:
+      p3 === null
+        ? 'The Player stood. Does the **Banker** draw?'
+        : `The Player drew a card worth **${p3}**. Does the **Banker** draw?`,
     cards: [
       { label: `Player · ${handTotal(player)}`, cards: player },
       { label: `Banker · ${bt}`, cards: twoCardsTotaling(bt, rng) },
@@ -56,7 +62,8 @@ function bankerSpot(bt: number, p3: number | null, rng: Rng): DrillSpot {
 
 const PLAYER_IDS = Array.from({ length: 10 }, (_, pt) => `P:${pt}`);
 const BANKER_IDS: string[] = [];
-for (let bt = 0; bt <= 7; bt++) for (const x of ['S', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) BANKER_IDS.push(`B:${bt}:${x}`);
+for (let bt = 0; bt <= 7; bt++)
+  for (const x of ['S', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) BANKER_IDS.push(`B:${bt}:${x}`);
 
 export function tableauLabel(id: string): string {
   const [kind, a, b] = id.split(':');
@@ -92,7 +99,8 @@ export const baccaratTableauPool: DrillPool = {
   id: 'baccarat-tableau',
   title: 'All drawing rules',
   drillKey: 'baccarat-tableau',
-  ids: (filter) => (filter === 'player' ? PLAYER_IDS : filter === 'banker' ? BANKER_IDS : [...PLAYER_IDS, ...BANKER_IDS]),
+  ids: (filter) =>
+    filter === 'player' ? PLAYER_IDS : filter === 'banker' ? BANKER_IDS : [...PLAYER_IDS, ...BANKER_IDS],
   fromId,
   label: tableauLabel,
 };
@@ -110,9 +118,16 @@ export const baccaratScorePool: DrillPool = {
       id: `T:${t}`,
       prompt: 'What is this hand worth?',
       cards: [{ label: 'Hand', cards }],
-      options: Array.from({ length: 10 }, (_, i) => ({ key: String(i), label: String(i), hotkey: String(i) })),
+      options: Array.from({ length: 10 }, (_, i) => ({
+        key: String(i),
+        label: String(i),
+        hotkey: String(i),
+      })),
       best: String(t),
-      explain: raw >= 10 ? `The cards add up to ${raw}. Drop the tens digit: the hand is worth ${t}.` : `The cards add up to ${raw}.`,
+      explain:
+        raw >= 10
+          ? `The cards add up to ${raw}. Drop the tens digit: the hand is worth ${t}.`
+          : `The cards add up to ${raw}.`,
     };
   },
 };

@@ -34,7 +34,13 @@ export function naturalFraction(decks: number): Fraction {
 }
 
 /** Indices into a dealer distribution. */
-export const D17 = 0, D18 = 1, D19 = 2, D20 = 3, D21 = 4, DBJ = 5, DBUST = 6;
+export const D17 = 0,
+  D18 = 1,
+  D19 = 2,
+  D20 = 3,
+  D21 = 4,
+  DBJ = 5,
+  DBUST = 6;
 export const DEALER_LABELS = ['17', '18', '19', '20', '21', 'Blackjack', 'Bust'];
 export type DealerDist = number[];
 
@@ -114,7 +120,12 @@ export function dealerTable(decks: number | 'infinite', h17: boolean, peek = fal
  * Chance that one more card busts a hand. Soft hands can't bust on one card.
  * `known` lists card values already out of the shoe (your cards and the dealer's upcard).
  */
-export function bustIfHit(total: number, soft: boolean, decks: number | 'infinite', known: number[] = []): number {
+export function bustIfHit(
+  total: number,
+  soft: boolean,
+  decks: number | 'infinite',
+  known: number[] = [],
+): number {
   if (soft || total <= 11) return 0;
   const comp = decks === 'infinite' ? fullShoe(1) : removeCards(fullShoe(decks), known);
   const n = compTotal(comp);

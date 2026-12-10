@@ -3,8 +3,24 @@ import { newShoe, parseCards, type ShoeState } from '../../src/core/cards';
 import { fracToNumber } from '../../src/core/combinatorics';
 import { mulberry32 } from '../../src/core/rng';
 import { meanValue, simulate } from '../../src/core/simulate';
-import { applyAction, dealRound, handValue, legalActions, playDealer, settle, takeInsurance, type RoundState } from '../../src/games/blackjack/engine';
-import { bustIfHit, dealerTable, DBUST, insuranceEV, naturalFraction, sixFiveCost } from '../../src/games/blackjack/probability';
+import {
+  applyAction,
+  dealRound,
+  handValue,
+  legalActions,
+  playDealer,
+  settle,
+  takeInsurance,
+  type RoundState,
+} from '../../src/games/blackjack/engine';
+import {
+  bustIfHit,
+  dealerTable,
+  DBUST,
+  insuranceEV,
+  naturalFraction,
+  sixFiveCost,
+} from '../../src/games/blackjack/probability';
 import { DEFAULT_RULES, type RuleConfig } from '../../src/games/blackjack/rules';
 import { blackjackTrialFactory } from '../../src/games/blackjack/simulate';
 import { buildStrategy, cellFor, handEVs } from '../../src/games/blackjack/strategy';
@@ -69,7 +85,13 @@ describe('other probabilities', () => {
 });
 
 describe('basic strategy sanity checks (6 decks, S17, DAS, no surrender)', () => {
-  const rules: RuleConfig = { ...DEFAULT_RULES, decks: 6, dealerHitsSoft17: false, doubleAfterSplit: true, lateSurrender: false };
+  const rules: RuleConfig = {
+    ...DEFAULT_RULES,
+    decks: 6,
+    dealerHitsSoft17: false,
+    doubleAfterSplit: true,
+    lateSurrender: false,
+  };
   const t = buildStrategy(rules);
   const best = (values: number[], up: number) => cellFor(t, values, up, true).cell.ranked[0];
   it.each([
@@ -177,7 +199,13 @@ describe('rules engine', () => {
 
 describe('simulated house edge', () => {
   it('6D S17 DAS no surrender: CI overlaps 0.4–0.5%', () => {
-    const rules: RuleConfig = { ...DEFAULT_RULES, decks: 6, dealerHitsSoft17: false, doubleAfterSplit: true, lateSurrender: false };
+    const rules: RuleConfig = {
+      ...DEFAULT_RULES,
+      decks: 6,
+      dealerHitsSoft17: false,
+      doubleAfterSplit: true,
+      lateSurrender: false,
+    };
     const r = simulate({ trial: blackjackTrialFactory(rules), n: 2_000_000, seed: 1 });
     const ci = meanValue(r);
     const edge = { low: -ci.high, high: -ci.low };

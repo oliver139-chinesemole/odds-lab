@@ -17,7 +17,17 @@ export const HIGH_CARD = 0,
   FOUR_OF_A_KIND = 7,
   STRAIGHT_FLUSH = 8;
 
-export const CATEGORY_NAMES = ['High card', 'One pair', 'Two pair', 'Three of a kind', 'Straight', 'Flush', 'Full house', 'Four of a kind', 'Straight flush'];
+export const CATEGORY_NAMES = [
+  'High card',
+  'One pair',
+  'Two pair',
+  'Three of a kind',
+  'Straight',
+  'Flush',
+  'Full house',
+  'Four of a kind',
+  'Straight flush',
+];
 
 /** Our card index (rank-major from core/cards) is (rank-2)*4 + suit, which is exactly this encoding. */
 export const toInt = (c: Card): number => cardIndex(c);
@@ -114,8 +124,36 @@ export function evaluateCards(cards: readonly Card[]): number {
   return evaluate(cards.map(toInt));
 }
 
-const RANK_WORD = ['Twos', 'Threes', 'Fours', 'Fives', 'Sixes', 'Sevens', 'Eights', 'Nines', 'Tens', 'Jacks', 'Queens', 'Kings', 'Aces'];
-const RANK_ONE = ['Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Jack', 'Queen', 'King', 'Ace'];
+const RANK_WORD = [
+  'Twos',
+  'Threes',
+  'Fours',
+  'Fives',
+  'Sixes',
+  'Sevens',
+  'Eights',
+  'Nines',
+  'Tens',
+  'Jacks',
+  'Queens',
+  'Kings',
+  'Aces',
+];
+const RANK_ONE = [
+  'Two',
+  'Three',
+  'Four',
+  'Five',
+  'Six',
+  'Seven',
+  'Eight',
+  'Nine',
+  'Ten',
+  'Jack',
+  'Queen',
+  'King',
+  'Ace',
+];
 
 /** Human-readable hand name, e.g. "Full house, Kings full of Fives". */
 export function describeScore(score: number): string {

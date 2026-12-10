@@ -27,7 +27,8 @@ export function cardOfValue(v: number, rng: Rng): Card {
   return { rank: v as Rank, suit };
 }
 
-const ids = (kind: string, totals: number[], ups = UPS) => totals.flatMap((t) => ups.map((u) => `${kind}${t}v${u}`));
+const ids = (kind: string, totals: number[], ups = UPS) =>
+  totals.flatMap((t) => ups.map((u) => `${kind}${t}v${u}`));
 const range = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 export const FILTERS: Record<string, (rules: RuleConfig) => string[]> = {
@@ -48,7 +49,8 @@ export function parseSpotId(id: string): { kind: 'h' | 's' | 'p'; total: number;
 
 export function spotLabel(id: string): string {
   const { kind, total, up } = parseSpotId(id);
-  const hand = kind === 'p' ? `${upLabel(total)},${upLabel(total)}` : `${kind === 's' ? 'Soft' : 'Hard'} ${total}`;
+  const hand =
+    kind === 'p' ? `${upLabel(total)},${upLabel(total)}` : `${kind === 's' ? 'Soft' : 'Hard'} ${total}`;
   return `${hand} vs ${upLabel(up)}`;
 }
 
@@ -70,27 +72,43 @@ export function legalFor(rules: RuleConfig, values: number[], kind: 'h' | 's' | 
   const hard = values[0] + values[1];
   const soft = values.includes(1) && hard + 10 <= 21;
   const t = soft ? hard + 10 : hard;
-  if (rules.doubleOn === 'any' || (!soft && (rules.doubleOn === '9-11' ? t >= 9 && t <= 11 : t >= 10 && t <= 11))) out.push('double');
+  if (
+    rules.doubleOn === 'any' ||
+    (!soft && (rules.doubleOn === '9-11' ? t >= 9 && t <= 11 : t >= 10 && t <= 11))
+  )
+    out.push('double');
   if (kind === 'p') out.push('split');
   if (rules.lateSurrender) out.push('surrender');
   return out;
 }
 
 /** Plain-language reason for the best play, using the dealer's bust chance. */
-export function strategyReason(kind: 'h' | 's' | 'p', total: number, up: number, best: ActionKey, bust: number): string {
+export function strategyReason(
+  kind: 'h' | 's' | 'p',
+  total: number,
+  up: number,
+  best: ActionKey,
+  bust: number,
+): string {
   const u = upLabel(up);
   const weak = up >= 2 && up <= 6;
   const b = formatPercent(bust, 0);
-  if (best === 'surrender') return `This hand loses more than half the time against a ${u}, so giving up half the bet costs less on average than playing it.`;
+  if (best === 'surrender')
+    return `This hand loses more than half the time against a ${u}, so giving up half the bet costs less on average than playing it.`;
   if (best === 'split') {
-    if (total === 1) return 'Two aces make a soft 12 together. Split, each ace starts a hand that hits 21 with any ten.';
-    if (total === 8) return '8,8 is hard 16, the worst total. Two hands starting with 8 do much better on average.';
+    if (total === 1)
+      return 'Two aces make a soft 12 together. Split, each ace starts a hand that hits 21 with any ten.';
+    if (total === 8)
+      return '8,8 is hard 16, the worst total. Two hands starting with 8 do much better on average.';
     return `Each ${upLabel(total)} makes a better start than the pair's total${weak ? `, and the dealer's ${u} busts about ${b} of the time` : ''}.`;
   }
-  if (best === 'double') return `You're the favorite here (the dealer's ${u} busts about ${b} of the time), so get more money on the table while one card is enough.`;
+  if (best === 'double')
+    return `You're the favorite here (the dealer's ${u} busts about ${b} of the time), so get more money on the table while one card is enough.`;
   if (best === 'stand') {
-    if (kind !== 'p' && total >= 17) return `${total} is strong enough. Hitting risks busting for little gain.`;
-    if (weak) return `The dealer's ${u} busts about ${b} of the time. Don't risk busting first; let the dealer take that risk.`;
+    if (kind !== 'p' && total >= 17)
+      return `${total} is strong enough. Hitting risks busting for little gain.`;
+    if (weak)
+      return `The dealer's ${u} busts about ${b} of the time. Don't risk busting first; let the dealer take that risk.`;
     return `Standing is the best of several bad options here.`;
   }
   if (kind === 's') return `A soft hand can't bust on one card, so improving it is free of bust risk.`;
@@ -107,7 +125,8 @@ export function evLines(evs: CellEVs, legal: ActionKey[]): string {
 export function buildSpot(id: string, rng: Rng, rules: RuleConfig, table: StrategyTable): DrillSpot {
   const { kind, total, up } = parseSpotId(id);
   const values = handCards(kind, total, rng);
-  const cell = kind === 'p' ? table.pair[total][up] : kind === 's' ? table.soft[total][up] : table.hard[total][up];
+  const cell =
+    kind === 'p' ? table.pair[total][up] : kind === 's' ? table.soft[total][up] : table.hard[total][up];
   const legal = legalFor(rules, values, kind).filter((a) => cell.evs[a] !== undefined);
   const best = cell.ranked.find((a) => legal.includes(a))!;
   const bestEV = cell.evs[best] as number;
@@ -118,10 +137,18 @@ export function buildSpot(id: string, rng: Rng, rules: RuleConfig, table: Strate
     prompt: `${spotLabel(id)}. What's the best play?`,
     cards: [
       // Hole card first and face down, so the upcard is the one that shows.
-      { label: `Dealer shows ${upLabel(up)}`, cards: [cardOfValue(10, rng), cardOfValue(up, rng)], hideFirst: true },
+      {
+        label: `Dealer shows ${upLabel(up)}`,
+        cards: [cardOfValue(10, rng), cardOfValue(up, rng)],
+        hideFirst: true,
+      },
       { label: 'You', cards: values.map((v) => cardOfValue(v, rng)) },
     ],
-    options: ORDER.filter((a) => legal.includes(a)).map((a) => ({ key: a, label: ACTION_LABEL[a as Action], hotkey: HOTKEY[a] })),
+    options: ORDER.filter((a) => legal.includes(a)).map((a) => ({
+      key: a,
+      label: ACTION_LABEL[a as Action],
+      hotkey: HOTKEY[a],
+    })),
     best,
     acceptable: legal.filter((a) => (cell.evs[a] as number) >= bestEV - 0.0005),
     ev,

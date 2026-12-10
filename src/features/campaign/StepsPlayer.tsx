@@ -33,7 +33,15 @@ function ScriptedHand({ level, index }: { level: LevelDef; index?: number }) {
 }
 
 /** Runs lesson / scenario / step-based boss levels from their `steps` data. */
-export function StepsPlayer({ level, onDecision, onFinish }: { level: LevelDef; onDecision: (d: DecisionLog) => void; onFinish: (rounds: number) => void }) {
+export function StepsPlayer({
+  level,
+  onDecision,
+  onFinish,
+}: {
+  level: LevelDef;
+  onDecision: (d: DecisionLog) => void;
+  onFinish: (rounds: number) => void;
+}) {
   const steps = level.setup.steps ?? [];
   const [i, setI] = useState(0);
   const [answered, setAnswered] = useState<null | { correct: boolean; consequence?: string }>(null);
@@ -91,7 +99,9 @@ export function StepsPlayer({ level, onDecision, onFinish }: { level: LevelDef; 
           />
           {answered && (
             <>
-              {!answered.correct && level.coach.onMistake && <p className="mt-3 text-sm italic text-muted">Ace: {level.coach.onMistake}</p>}
+              {!answered.correct && level.coach.onMistake && (
+                <p className="mt-3 text-sm italic text-muted">Ace: {level.coach.onMistake}</p>
+              )}
               <button type="button" className="btn-primary mt-3" onClick={next} autoFocus>
                 Continue →
               </button>
@@ -127,18 +137,30 @@ export function StepsPlayer({ level, onDecision, onFinish }: { level: LevelDef; 
                     });
                   }}
                   className={`btn justify-start border text-left disabled:opacity-100 ${
-                    answered ? (good ? 'border-best bg-best/15' : picked ? 'border-mistake bg-mistake/15' : 'border-border opacity-60') : 'border-border bg-surface2 hover:border-best'
+                    answered
+                      ? good
+                        ? 'border-best bg-best/15'
+                        : picked
+                          ? 'border-mistake bg-mistake/15'
+                          : 'border-border opacity-60'
+                      : 'border-border bg-surface2 hover:border-best'
                   }`}
                 >
-                  <span aria-hidden="true">{answered ? (good ? '✓' : picked ? '✗' : '·') : String.fromCharCode(65 + k)}</span>
+                  <span aria-hidden="true">
+                    {answered ? (good ? '✓' : picked ? '✗' : '·') : String.fromCharCode(65 + k)}
+                  </span>
                   {o.label}
                 </button>
               );
             })}
           </div>
           {answered && (
-            <div role="status" className={`rounded-lg border-l-4 p-3 text-sm ${answered.correct ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}>
-              <strong>{answered.correct ? '✓ Good call.' : '✗ Not the best choice.'}</strong> {answered.consequence}
+            <div
+              role="status"
+              className={`rounded-lg border-l-4 p-3 text-sm ${answered.correct ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}
+            >
+              <strong>{answered.correct ? '✓ Good call.' : '✗ Not the best choice.'}</strong>{' '}
+              {answered.consequence}
               <div>
                 <button type="button" className="btn-primary mt-3" onClick={next} autoFocus>
                   Continue →
@@ -152,7 +174,13 @@ export function StepsPlayer({ level, onDecision, onFinish }: { level: LevelDef; 
       {step.kind === 'deal' && (
         <div className="space-y-3">
           {step.text && <CoachBubble lines={[step.text]} />}
-          {DealRenderer ? <DealRenderer seed={level.setup.seed ?? 1} rounds={step.rounds} onDone={next} /> : <button className="btn-primary" onClick={next}>Continue</button>}
+          {DealRenderer ? (
+            <DealRenderer seed={level.setup.seed ?? 1} rounds={step.rounds} onDone={next} />
+          ) : (
+            <button className="btn-primary" onClick={next}>
+              Continue
+            </button>
+          )}
         </div>
       )}
     </div>

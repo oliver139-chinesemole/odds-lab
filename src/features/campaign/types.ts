@@ -5,7 +5,8 @@ import type { RuleConfig } from '../../games/blackjack/rules';
 import type { Stars } from '../../store/appStore';
 
 export type WorldId = 'basics' | 'baccarat' | 'blackjack' | 'poker' | 'roulette' | 'craps' | 'casino-night';
-export type CampaignGame = 'basics' | 'baccarat' | 'blackjack' | 'poker' | 'roulette' | 'craps' | 'casino-night';
+export type CampaignGame =
+  'basics' | 'baccarat' | 'blackjack' | 'poker' | 'roulette' | 'craps' | 'casino-night';
 
 /** Fixed cards for lesson levels: each hand is a label plus card codes, e.g. "Kh 7s". */
 export interface ScriptedHand {

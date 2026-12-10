@@ -12,7 +12,11 @@ export function Term({ id, children }: { id: string; children?: ReactNode }) {
   const [open, setOpen] = useState(false);
   if (!entry) return <>{children}</>;
   return (
-    <span className="relative inline-block" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+    <span
+      className="relative inline-block"
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
       <Link
         to={`/glossary#${id}`}
         aria-describedby={tipId}

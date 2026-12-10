@@ -13,7 +13,11 @@ const CHIP_COLORS: Record<number, { fill: string; ink: string }> = {
 export const CHIP_VALUES = [1, 5, 10, 25, 100, 500];
 
 function colorsFor(value: number) {
-  const key = [...Object.keys(CHIP_COLORS)].map(Number).filter((v) => v <= value).pop() ?? 1;
+  const key =
+    [...Object.keys(CHIP_COLORS)]
+      .map(Number)
+      .filter((v) => v <= value)
+      .pop() ?? 1;
   return CHIP_COLORS[key];
 }
 
@@ -23,8 +27,25 @@ export function Chip({ value, size = 44 }: { value: number; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={`${formatInt(value)} chip`}>
       <circle cx="24" cy="24" r="22" fill={fill} stroke="#00000055" strokeWidth="1.5" />
-      <circle cx="24" cy="24" r="17" fill="none" stroke={ink} strokeOpacity="0.55" strokeWidth="2" strokeDasharray="5 4" />
-      <text x="24" y="28.5" textAnchor="middle" fontSize={value >= 1000 ? 10 : 13} fontWeight="700" fill={ink} aria-hidden="true">
+      <circle
+        cx="24"
+        cy="24"
+        r="17"
+        fill="none"
+        stroke={ink}
+        strokeOpacity="0.55"
+        strokeWidth="2"
+        strokeDasharray="5 4"
+      />
+      <text
+        x="24"
+        y="28.5"
+        textAnchor="middle"
+        fontSize={value >= 1000 ? 10 : 13}
+        fontWeight="700"
+        fill={ink}
+        aria-hidden="true"
+      >
         {value >= 1000 ? `${value / 1000}K` : value}
       </text>
     </svg>

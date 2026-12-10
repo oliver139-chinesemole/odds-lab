@@ -9,7 +9,15 @@ import { ROULETTE_WORLD } from './roulette';
 import { CRAPS_WORLD } from './craps';
 import { CASINO_NIGHT_WORLD } from './casinoNight';
 
-export const WORLDS: WorldDef[] = [BASICS_WORLD, BACCARAT_WORLD, BLACKJACK_WORLD, POKER_WORLD, ROULETTE_WORLD, CRAPS_WORLD, CASINO_NIGHT_WORLD];
+export const WORLDS: WorldDef[] = [
+  BASICS_WORLD,
+  BACCARAT_WORLD,
+  BLACKJACK_WORLD,
+  POKER_WORLD,
+  ROULETTE_WORLD,
+  CRAPS_WORLD,
+  CASINO_NIGHT_WORLD,
+];
 
 export function registerWorld(w: WorldDef): void {
   if (!WORLDS.some((x) => x.id === w.id)) WORLDS.push(w);
@@ -38,17 +46,23 @@ export function worldStars(progress: ProgressState, world: WorldId | WorldDef): 
 
 export function isUnlocked(level: LevelDef, progress: ProgressState): boolean {
   if (!level.unlock.requires.every((id) => starsFor(progress, id) >= 1)) return false;
-  if (level.unlock.minWorldStars !== undefined && worldStars(progress, level.world) < level.unlock.minWorldStars) return false;
+  if (
+    level.unlock.minWorldStars !== undefined &&
+    worldStars(progress, level.world) < level.unlock.minWorldStars
+  )
+    return false;
   return true;
 }
 
 /** Why a level is locked, in plain language (or null if it isn't). */
 export function lockReason(level: LevelDef, progress: ProgressState): string | null {
   const missing = level.unlock.requires.filter((id) => starsFor(progress, id) < 1);
-  if (missing.length) return `Finish ${missing.map((id) => `“${getLevel(id)?.title ?? id}”`).join(' and ')} first.`;
+  if (missing.length)
+    return `Finish ${missing.map((id) => `“${getLevel(id)?.title ?? id}”`).join(' and ')} first.`;
   if (level.unlock.minWorldStars !== undefined) {
     const have = worldStars(progress, level.world);
-    if (have < level.unlock.minWorldStars) return `Needs ${level.unlock.minWorldStars} stars in this world (you have ${have}).`;
+    if (have < level.unlock.minWorldStars)
+      return `Needs ${level.unlock.minWorldStars} stars in this world (you have ${have}).`;
   }
   return null;
 }

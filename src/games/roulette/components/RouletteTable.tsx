@@ -38,9 +38,26 @@ export interface RouletteTableProps {
   onFinish?: (s: RouletteSummary) => void;
 }
 
-const POCKET_CLS = { red: 'bg-[#b91c1c] text-white', black: 'bg-[#111827] text-white', green: 'bg-[#15803d] text-white' };
+const POCKET_CLS = {
+  red: 'bg-[#b91c1c] text-white',
+  black: 'bg-[#111827] text-white',
+  green: 'bg-[#15803d] text-white',
+};
 
-export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit, minBet = 5, maxShare, events = [], overlay = true, recordPractice, onDecision, onFinish }: RouletteTableProps) {
+export function RouletteTable({
+  seed,
+  wheel,
+  start,
+  spins: spinLimit,
+  lossLimit,
+  minBet = 5,
+  maxShare,
+  events = [],
+  overlay = true,
+  recordPractice,
+  onDecision,
+  onFinish,
+}: RouletteTableProps) {
   const rng = useRef(mulberry32(seed));
   const [chips, setChips] = useState(start);
   const [chip, setChip] = useState(Math.max(5, minBet));
@@ -48,7 +65,12 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
   const [last, setLast] = useState<Record<string, PlacedBet>>({});
   const [history, setHistory] = useState<number[]>([]);
   const [phase, setPhase] = useState<'betting' | 'spinning' | 'result' | 'limit' | 'done'>('betting');
-  const [result, setResult] = useState<{ pocket: number; net: number; expected: number; notes: { ok: boolean; text: string }[] } | null>(null);
+  const [result, setResult] = useState<{
+    pocket: number;
+    net: number;
+    expected: number;
+    notes: { ok: boolean; text: string }[];
+  } | null>(null);
   const [n, setN] = useState(0);
   const expected = useRef(0);
   const decisions = useRef<DecisionLog[]>([]);
@@ -79,7 +101,15 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
   const finish = useCallback(
     (end: number, done: number) => {
       setPhase('done');
-      onFinish?.({ spins: done, start, end, expected: expected.current, decisions: decisions.current, lossLimitHit: limitHit.current, walkedAway: walked.current });
+      onFinish?.({
+        spins: done,
+        start,
+        end,
+        expected: expected.current,
+        decisions: decisions.current,
+        lossLimitHit: limitHit.current,
+        walkedAway: walked.current,
+      });
     },
     [onFinish, start],
   );
@@ -95,13 +125,40 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
     const five = placed.find((b) => b.type === 'fiveNumber');
     if (five) {
       const extra = (3 / 38 - 2 / 38) * (five.amount / minBet);
-      logs.push({ spot: 'five-number', choice: 'fiveNumber', bestChoice: 'any-other', evLoss: extra, timeMs, correct: false });
-      notes.push({ ok: false, text: `✗ The five-number bet has a 7.89% house edge, the worst on the table (every other bet here: 5.26%).` });
+      logs.push({
+        spot: 'five-number',
+        choice: 'fiveNumber',
+        bestChoice: 'any-other',
+        evLoss: extra,
+        timeMs,
+        correct: false,
+      });
+      notes.push({
+        ok: false,
+        text: `✗ The five-number bet has a 7.89% house edge, the worst on the table (every other bet here: 5.26%).`,
+      });
     }
     if (maxShare) {
       const ok = total <= start * maxShare;
-      logs.push({ spot: 'bet-size', choice: String(total), bestChoice: `≤ ${start * maxShare}`, evLoss: 0, timeMs, correct: ok });
-      notes.push(ok ? { ok: true, text: `✓ Bet size ${total} fits your plan (≤ ${Math.round(start * maxShare)} per spin).` } : { ok: false, text: `✗ ${total} is more than ${Math.round(maxShare * 100)}% of your budget on one spin. Big bets don’t change the edge; they just make the session shorter and swingier.` });
+      logs.push({
+        spot: 'bet-size',
+        choice: String(total),
+        bestChoice: `≤ ${start * maxShare}`,
+        evLoss: 0,
+        timeMs,
+        correct: ok,
+      });
+      notes.push(
+        ok
+          ? {
+              ok: true,
+              text: `✓ Bet size ${total} fits your plan (≤ ${Math.round(start * maxShare)} per spin).`,
+            }
+          : {
+              ok: false,
+              text: `✗ ${total} is more than ${Math.round(maxShare * 100)}% of your budget on one spin. Big bets don’t change the edge; they just make the session shorter and swingier.`,
+            },
+      );
     }
     for (const l of logs) {
       decisions.current.push(l);
@@ -121,11 +178,26 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
       const done = n + 1;
       setN(done);
       betStart.current = performance.now();
-      announce(`${pocketLabel(pocket)} ${colorOf(pocket)}. You ${net >= 0 ? 'won' : 'lost'} ${formatChips(Math.abs(net))}. Chips ${formatChips(after)}.`);
+      announce(
+        `${pocketLabel(pocket)} ${colorOf(pocket)}. You ${net >= 0 ? 'won' : 'lost'} ${formatChips(Math.abs(net))}. Chips ${formatChips(after)}.`,
+      );
       if (recordPractice)
         updateProgress((p) => {
           const cur = p.practice.roulette ?? EMPTY_PRACTICE;
-          return { ...p, practice: { ...p.practice, roulette: { hands: cur.hands + 1, decisions: cur.decisions + logs.length, correct: cur.correct + logs.filter((l) => l.correct).length, mistakeCost: cur.mistakeCost + logs.reduce((a, l) => a + l.evLoss, 0), net: cur.net + net, expected: cur.expected + exp } } };
+          return {
+            ...p,
+            practice: {
+              ...p.practice,
+              roulette: {
+                hands: cur.hands + 1,
+                decisions: cur.decisions + logs.length,
+                correct: cur.correct + logs.filter((l) => l.correct).length,
+                mistakeCost: cur.mistakeCost + logs.reduce((a, l) => a + l.evLoss, 0),
+                net: cur.net + net,
+                expected: cur.expected + exp,
+              },
+            },
+          };
         });
       if (lossLimit && !limitHit.current && start - after >= lossLimit) {
         limitHit.current = true;
@@ -135,7 +207,24 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
     };
     if (dealDelay > 0) setTimeout(finishSpin, dealDelay * 3);
     else finishSpin();
-  }, [phase, total, bets, wheel, minBet, maxShare, start, onDecision, chips, n, recordPractice, updateProgress, lossLimit, spinLimit, finish, dealDelay]);
+  }, [
+    phase,
+    total,
+    bets,
+    wheel,
+    minBet,
+    maxShare,
+    start,
+    onDecision,
+    chips,
+    n,
+    recordPractice,
+    updateProgress,
+    lossLimit,
+    spinLimit,
+    finish,
+    dealDelay,
+  ]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -143,7 +232,11 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
       const k = e.key.toLowerCase();
       if (phase !== 'betting' && phase !== 'result') return;
       if (k === 'enter' || k === ' ') {
-        if (document.activeElement instanceof HTMLButtonElement && document.activeElement.dataset.spin === undefined) return;
+        if (
+          document.activeElement instanceof HTMLButtonElement &&
+          document.activeElement.dataset.spin === undefined
+        )
+          return;
         e.preventDefault();
         spin();
       } else if (k === 'c') setBets({});
@@ -169,17 +262,28 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
         className={`num relative h-10 rounded text-sm font-bold ${POCKET_CLS[colorOf(num)]} ${amt ? 'ring-2 ring-accent' : ''}`}
       >
         {pocketLabel(num)}
-        {amt ? <span className="absolute -right-1 -top-1 rounded-full bg-accent px-1 text-[10px] text-bg">{amt}</span> : null}
+        {amt ? (
+          <span className="absolute -right-1 -top-1 rounded-full bg-accent px-1 text-[10px] text-bg">
+            {amt}
+          </span>
+        ) : null}
       </button>
     );
   };
   const outside = (key: string, type: BetType, label: string, index = 0) => {
     const amt = bets[key]?.amount;
     return (
-      <button key={key} type="button" onClick={() => add(key, type, outsideNumbers(type, index), label)} className={`min-h-[40px] rounded border border-feltInk/40 px-1 text-xs font-semibold ${amt ? 'bg-accent/30 ring-2 ring-accent' : 'hover:bg-black/20'}`}>
+      <button
+        key={key}
+        type="button"
+        onClick={() => add(key, type, outsideNumbers(type, index), label)}
+        className={`min-h-[40px] rounded border border-feltInk/40 px-1 text-xs font-semibold ${amt ? 'bg-accent/30 ring-2 ring-accent' : 'hover:bg-black/20'}`}
+      >
         {label}
         {amt ? ` (${amt})` : ''}
-        {overlay && <span className="block text-[10px] font-normal opacity-80">pays {BET_INFO[type].pays}:1</span>}
+        {overlay && (
+          <span className="block text-[10px] font-normal opacity-80">pays {BET_INFO[type].pays}:1</span>
+        )}
       </button>
     );
   };
@@ -188,9 +292,21 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
     <div className="space-y-4" data-testid="roulette-table">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatCard label="Chips" value={formatChips(chips)} sub={`Started with ${formatChips(start)}`} />
-        <StatCard label={spinLimit ? 'Spin' : 'Spins'} value={spinLimit ? `${Math.min(n + 1, spinLimit)} / ${spinLimit}` : n} />
-        <StatCard label="Wheel" value={wheel === 'european' ? 'European' : 'American'} sub={`House edge ${formatPercent(edge)}`} />
-        <StatCard label="Result vs expected" value={formatSigned(chips - start, 0)} sub={`Expected ${formatSigned(expected.current, 1)}`} tone={chips >= start ? 'best' : 'mistake'} />
+        <StatCard
+          label={spinLimit ? 'Spin' : 'Spins'}
+          value={spinLimit ? `${Math.min(n + 1, spinLimit)} / ${spinLimit}` : n}
+        />
+        <StatCard
+          label="Wheel"
+          value={wheel === 'european' ? 'European' : 'American'}
+          sub={`House edge ${formatPercent(edge)}`}
+        />
+        <StatCard
+          label="Result vs expected"
+          value={formatSigned(chips - start, 0)}
+          sub={`Expected ${formatSigned(expected.current, 1)}`}
+          tone={chips >= start ? 'best' : 'mistake'}
+        />
       </div>
       {activeEvents.length > 0 && phase !== 'spinning' && (
         <div role="status" className="space-y-2">
@@ -203,31 +319,47 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
       )}
       <div className="felt space-y-3 p-3 sm:p-5">
         <div className="flex flex-wrap items-center gap-3">
-          <div className={`num flex h-16 w-16 items-center justify-center rounded-full text-2xl font-extrabold ${result && phase !== 'spinning' ? POCKET_CLS[colorOf(result.pocket)] : 'bg-black/30'}`} aria-live="off">
+          <div
+            className={`num flex h-16 w-16 items-center justify-center rounded-full text-2xl font-extrabold ${result && phase !== 'spinning' ? POCKET_CLS[colorOf(result.pocket)] : 'bg-black/30'}`}
+            aria-live="off"
+          >
             {phase === 'spinning' ? '…' : result ? pocketLabel(result.pocket) : '–'}
           </div>
           <div className="text-sm">
-            {phase === 'spinning' ? 'Spinning…' : result ? (
+            {phase === 'spinning' ? (
+              'Spinning…'
+            ) : result ? (
               <>
                 <strong>
                   {pocketLabel(result.pocket)} {colorOf(result.pocket)}
                 </strong>{' '}
                 · you {result.net >= 0 ? 'won' : 'lost'} {formatChips(Math.abs(result.net))}
-                <span className="block opacity-80">Expected result of those bets: {formatSigned(result.expected, 2)}</span>
+                <span className="block opacity-80">
+                  Expected result of those bets: {formatSigned(result.expected, 2)}
+                </span>
               </>
             ) : (
               'Place bets, then spin.'
             )}
           </div>
-          <ol className="ml-auto flex flex-wrap gap-1" aria-label="Last results (they don't predict the next spin)">
+          <ol
+            className="ml-auto flex flex-wrap gap-1"
+            aria-label="Last results (they don't predict the next spin)"
+          >
             {history.map((h, i) => (
-              <li key={i} className={`num flex h-6 w-7 items-center justify-center rounded text-[11px] font-bold ${POCKET_CLS[colorOf(h)]}`}>
+              <li
+                key={i}
+                className={`num flex h-6 w-7 items-center justify-center rounded text-[11px] font-bold ${POCKET_CLS[colorOf(h)]}`}
+              >
                 {pocketLabel(h)}
               </li>
             ))}
           </ol>
         </div>
-        <div className="grid gap-1" style={{ gridTemplateColumns: wheel === 'american' ? 'repeat(2, minmax(0, 1fr))' : '1fr' }}>
+        <div
+          className="grid gap-1"
+          style={{ gridTemplateColumns: wheel === 'american' ? 'repeat(2, minmax(0, 1fr))' : '1fr' }}
+        >
           {pocketBtn(0)}
           {wheel === 'american' && pocketBtn(DOUBLE_ZERO)}
         </div>
@@ -251,22 +383,40 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
       {result && result.notes.length > 0 && phase !== 'spinning' && (
         <ul className="space-y-1">
           {result.notes.map((t, i) => (
-            <li key={i} className={`rounded-lg border-l-4 p-2 text-sm ${t.ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}>
+            <li
+              key={i}
+              className={`rounded-lg border-l-4 p-2 text-sm ${t.ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}
+            >
               {t.text}
             </li>
           ))}
         </ul>
       )}
       {phase === 'limit' && (
-        <div className="rounded-xl border-2 border-warn bg-surface p-4" role="alertdialog" aria-labelledby="rl-limit-h">
+        <div
+          className="rounded-xl border-2 border-warn bg-surface p-4"
+          role="alertdialog"
+          aria-labelledby="rl-limit-h"
+        >
           <h3 id="rl-limit-h" className="text-lg font-bold">
             You've reached your loss limit ({formatChips(lossLimit!)} chips)
           </h3>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className="btn-primary" autoFocus onClick={() => ((walked.current = true), finish(chips, n))}>
+            <button
+              type="button"
+              className="btn-primary"
+              autoFocus
+              onClick={() => ((walked.current = true), finish(chips, n))}
+            >
               Stick to my limit and leave
             </button>
-            <button type="button" className="btn-secondary" onClick={() => ((spinLimit && n >= spinLimit) || chips < minBet ? finish(chips, n) : setPhase('result'))}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                (spinLimit && n >= spinLimit) || chips < minBet ? finish(chips, n) : setPhase('result')
+              }
+            >
               Keep playing
             </button>
           </div>
@@ -274,14 +424,23 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
       )}
       {(phase === 'betting' || phase === 'result') && (
         <div className="flex flex-wrap items-center gap-3">
-          <ChipSelector value={chip} onChange={setChip} values={[1, 5, 10, 25, 100].filter((v) => v >= Math.min(minBet, 5))} max={chips} />
+          <ChipSelector
+            value={chip}
+            onChange={setChip}
+            values={[1, 5, 10, 25, 100].filter((v) => v >= Math.min(minBet, 5))}
+            max={chips}
+          />
           <button type="button" className="btn-primary" data-spin="" disabled={total === 0} onClick={spin}>
             Spin ({total}) <kbd className="text-xs opacity-70">↵</kbd>
           </button>
           <button type="button" className="btn-secondary" disabled={total === 0} onClick={() => setBets({})}>
             Clear <kbd className="text-xs opacity-70">C</kbd>
           </button>
-          <button type="button" className="btn-ghost" onClick={() => Object.values(last).reduce((s, b) => s + b.amount, 0) <= chips && setBets(last)}>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => Object.values(last).reduce((s, b) => s + b.amount, 0) <= chips && setBets(last)}
+          >
             Rebet <kbd className="text-xs opacity-70">R</kbd>
           </button>
           {onFinish && (
@@ -292,7 +451,8 @@ export function RouletteTable({ seed, wheel, start, spins: spinLimit, lossLimit,
         </div>
       )}
       <p className="text-xs text-muted">
-        Keys: <kbd>B</kbd> red · <kbd>K</kbd> black · <kbd>Enter</kbd> spin · <kbd>C</kbd> clear · <kbd>R</kbd> rebet. Tap numbers or outside bets to add the selected chip.
+        Keys: <kbd>B</kbd> red · <kbd>K</kbd> black · <kbd>Enter</kbd> spin · <kbd>C</kbd> clear ·{' '}
+        <kbd>R</kbd> rebet. Tap numbers or outside bets to add the selected chip.
       </p>
     </div>
   );

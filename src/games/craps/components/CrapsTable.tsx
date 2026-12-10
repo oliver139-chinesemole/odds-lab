@@ -9,7 +9,18 @@ import type { DecisionLog } from '../../../features/trainer/types';
 import { announce } from '../../../store/announce';
 import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
-import { big6EV, fieldEV, hardwayEV, ODDS_PAYS, oneRollEV, passEV, dontPassEV, placeEV, rollDice, type Roll } from '../engine';
+import {
+  big6EV,
+  fieldEV,
+  hardwayEV,
+  ODDS_PAYS,
+  oneRollEV,
+  passEV,
+  dontPassEV,
+  placeEV,
+  rollDice,
+  type Roll,
+} from '../engine';
 import { Dice } from './CrapsDemos';
 
 type BetId = 'pass' | 'dontpass' | 'odds' | 'place6' | 'place8' | 'field' | 'any7' | 'hard8' | 'yo' | 'big8';
@@ -52,7 +63,18 @@ export interface CrapsTableProps {
   onFinish?: (s: CrapsSummary) => void;
 }
 
-export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 5, events = [], overlay = true, recordPractice, onDecision, onFinish }: CrapsTableProps) {
+export function CrapsTable({
+  seed,
+  start,
+  rolls: rollLimit,
+  lossLimit,
+  minBet = 5,
+  events = [],
+  overlay = true,
+  recordPractice,
+  onDecision,
+  onFinish,
+}: CrapsTableProps) {
   const rng = useRef(mulberry32(seed));
   const [chips, setChips] = useState(start);
   const [chip, setChip] = useState(Math.max(minBet, 5));
@@ -77,7 +99,8 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
 
   const canPlace = (id: BetId) => {
     if ((id === 'pass' || id === 'dontpass') && point !== null) return false;
-    if (id === 'odds') return point !== null && (bets.pass ?? 0) > 0 && (bets.odds ?? 0) < 3 * (bets.pass ?? 0);
+    if (id === 'odds')
+      return point !== null && (bets.pass ?? 0) > 0 && (bets.odds ?? 0) < 3 * (bets.pass ?? 0);
     return true;
   };
 
@@ -98,7 +121,15 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
   const finish = useCallback(
     (end: number, done: number) => {
       setPhase('done');
-      onFinish?.({ rolls: done, start, end, expected: expected.current, decisions: decisions.current, lossLimitHit: limitHit.current, walkedAway: walked.current });
+      onFinish?.({
+        rolls: done,
+        start,
+        end,
+        expected: expected.current,
+        decisions: decisions.current,
+        lossLimitHit: limitHit.current,
+        walkedAway: walked.current,
+      });
     },
     [onFinish, start],
   );
@@ -114,11 +145,28 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
       const edge = -INFO[id].ev();
       expected.current -= edge * added;
       const ok = SOUND.includes(id);
-      const log: DecisionLog = { spot: `bet:${id}`, choice: id, bestChoice: id === 'odds' ? 'odds' : 'pass/odds', evLoss: ok ? 0 : ((edge - passEdge) * added) / minBet, timeMs: performance.now() - t0.current, correct: ok };
+      const log: DecisionLog = {
+        spot: `bet:${id}`,
+        choice: id,
+        bestChoice: id === 'odds' ? 'odds' : 'pass/odds',
+        evLoss: ok ? 0 : ((edge - passEdge) * added) / minBet,
+        timeMs: performance.now() - t0.current,
+        correct: ok,
+      };
       decisions.current.push(log);
       newLogs.push(log);
       onDecision?.(log);
-      fb.push(ok ? { ok: true, text: `✓ ${INFO[id].label}: ${edge === 0 ? '0% house edge, the best bet in the casino' : `${formatPercent(edge)} house edge, one of the cheapest bets`}.` } : { ok: false, text: `✗ ${INFO[id].label}: ${formatPercent(edge)} house edge. The pass line costs ${formatPercent(passEdge)} and odds cost 0%.` });
+      fb.push(
+        ok
+          ? {
+              ok: true,
+              text: `✓ ${INFO[id].label}: ${edge === 0 ? '0% house edge, the best bet in the casino' : `${formatPercent(edge)} house edge, one of the cheapest bets`}.`,
+            }
+          : {
+              ok: false,
+              text: `✗ ${INFO[id].label}: ${formatPercent(edge)} house edge. The pass line costs ${formatPercent(passEdge)} and odds cost 0%.`,
+            },
+      );
     }
     graded.current = { ...bets };
     setNotes(fb);
@@ -204,7 +252,9 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
       }
       net = Math.round(net * 100) / 100;
       const after = Math.round((chips + net) * 100) / 100;
-      const cleaned = Object.fromEntries(Object.entries(nb).filter(([, v]) => v)) as Partial<Record<BetId, number>>;
+      const cleaned = Object.fromEntries(Object.entries(nb).filter(([, v]) => v)) as Partial<
+        Record<BetId, number>
+      >;
       // Chips on the table are not in `chips`; only settled results move it.
       setBets(cleaned);
       setChips(after);
@@ -241,16 +291,39 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
     };
     if (dealDelay > 0) setTimeout(resolve, dealDelay * 2);
     else resolve();
-  }, [phase, onTable, bets, minBet, passEdge, onDecision, point, chips, n, recordPractice, updateProgress, lossLimit, start, rollLimit, finish, dealDelay]);
+  }, [
+    phase,
+    onTable,
+    bets,
+    minBet,
+    passEdge,
+    onDecision,
+    point,
+    chips,
+    n,
+    recordPractice,
+    updateProgress,
+    lossLimit,
+    start,
+    rollLimit,
+    finish,
+    dealDelay,
+  ]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || phase !== 'play') return;
       const k = e.key.toLowerCase();
-      const id = (Object.entries(INFO) as [BetId, (typeof INFO)[BetId]][]).find(([, v]) => v.hotkey === k)?.[0];
+      const id = (Object.entries(INFO) as [BetId, (typeof INFO)[BetId]][]).find(
+        ([, v]) => v.hotkey === k,
+      )?.[0];
       if (id) add(id);
       else if (k === 'enter' || k === ' ') {
-        if (document.activeElement instanceof HTMLButtonElement && document.activeElement.dataset.roll === undefined) return;
+        if (
+          document.activeElement instanceof HTMLButtonElement &&
+          document.activeElement.dataset.roll === undefined
+        )
+          return;
         e.preventDefault();
         roll();
       }
@@ -271,7 +344,8 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
         className={`min-h-[56px] rounded-lg border p-2 text-left text-sm disabled:opacity-40 ${amt ? 'border-accent bg-accent/20' : 'border-feltInk/40 hover:border-feltInk'}`}
       >
         <span className="font-bold">
-          {INFO[id].label} {INFO[id].hotkey && <kbd className="text-xs opacity-70">{INFO[id].hotkey.toUpperCase()}</kbd>}
+          {INFO[id].label}{' '}
+          {INFO[id].hotkey && <kbd className="text-xs opacity-70">{INFO[id].hotkey.toUpperCase()}</kbd>}
         </span>
         <span className="block text-xs opacity-80">
           pays {INFO[id].pays}
@@ -285,10 +359,26 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
   return (
     <div className="space-y-4" data-testid="craps-table">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <StatCard label="Chips (not on table)" value={formatChips(chips - onTable)} sub={`On the table: ${onTable}`} />
-        <StatCard label={rollLimit ? 'Roll' : 'Rolls'} value={rollLimit ? `${Math.min(n + 1, rollLimit)} / ${rollLimit}` : n} />
-        <StatCard label="Point" value={point ?? 'OFF'} sub={point ? 'Shooter needs the point before a 7' : 'Next roll is a come-out'} />
-        <StatCard label="Result vs expected" value={formatSigned(chips - start, 0)} sub={`Expected ${formatSigned(expected.current, 1)}`} tone={chips >= start ? 'best' : 'mistake'} />
+        <StatCard
+          label="Chips (not on table)"
+          value={formatChips(chips - onTable)}
+          sub={`On the table: ${onTable}`}
+        />
+        <StatCard
+          label={rollLimit ? 'Roll' : 'Rolls'}
+          value={rollLimit ? `${Math.min(n + 1, rollLimit)} / ${rollLimit}` : n}
+        />
+        <StatCard
+          label="Point"
+          value={point ?? 'OFF'}
+          sub={point ? 'Shooter needs the point before a 7' : 'Next roll is a come-out'}
+        />
+        <StatCard
+          label="Result vs expected"
+          value={formatSigned(chips - start, 0)}
+          sub={`Expected ${formatSigned(expected.current, 1)}`}
+          tone={chips >= start ? 'best' : 'mistake'}
+        />
       </div>
       {activeEvents.length > 0 && (
         <div role="status" className="space-y-2">
@@ -301,10 +391,17 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
       )}
       <div className="felt space-y-3 p-3 sm:p-5">
         <div className="flex flex-wrap items-center gap-4">
-          {last ? <Dice roll={last.roll} /> : <span className="text-sm opacity-80">Place a pass-line bet and roll.</span>}
+          {last ? (
+            <Dice roll={last.roll} />
+          ) : (
+            <span className="text-sm opacity-80">Place a pass-line bet and roll.</span>
+          )}
           {last && (
             <p className="text-sm">
-              {last.text} <span className={last.net >= 0 ? 'text-best' : 'text-mistake'}>{formatSigned(last.net, 0)}</span>
+              {last.text}{' '}
+              <span className={last.net >= 0 ? 'text-best' : 'text-mistake'}>
+                {formatSigned(last.net, 0)}
+              </span>
             </p>
           )}
           <ol className="ml-auto flex flex-wrap gap-1 text-xs" aria-label="Recent rolls">
@@ -315,27 +412,60 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
             ))}
           </ol>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{(['pass', 'dontpass', 'odds', 'place6', 'place8', 'field', 'big8', 'hard8', 'any7', 'yo'] as BetId[]).map(betBtn)}</div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {(
+            [
+              'pass',
+              'dontpass',
+              'odds',
+              'place6',
+              'place8',
+              'field',
+              'big8',
+              'hard8',
+              'any7',
+              'yo',
+            ] as BetId[]
+          ).map(betBtn)}
+        </div>
       </div>
       {notes.length > 0 && (
         <ul className="space-y-1">
           {notes.map((t, i) => (
-            <li key={i} className={`rounded-lg border-l-4 p-2 text-sm ${t.ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}>
+            <li
+              key={i}
+              className={`rounded-lg border-l-4 p-2 text-sm ${t.ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}
+            >
               {t.text}
             </li>
           ))}
         </ul>
       )}
       {phase === 'limit' && (
-        <div className="rounded-xl border-2 border-warn bg-surface p-4" role="alertdialog" aria-labelledby="cr-limit-h">
+        <div
+          className="rounded-xl border-2 border-warn bg-surface p-4"
+          role="alertdialog"
+          aria-labelledby="cr-limit-h"
+        >
           <h3 id="cr-limit-h" className="text-lg font-bold">
             You've reached your loss limit ({formatChips(lossLimit!)} chips)
           </h3>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button type="button" className="btn-primary" autoFocus onClick={() => ((walked.current = true), finish(chips, n))}>
+            <button
+              type="button"
+              className="btn-primary"
+              autoFocus
+              onClick={() => ((walked.current = true), finish(chips, n))}
+            >
               Stick to my limit and leave
             </button>
-            <button type="button" className="btn-secondary" onClick={() => ((rollLimit && n >= rollLimit) || chips < minBet ? finish(chips, n) : setPhase('play'))}>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() =>
+                (rollLimit && n >= rollLimit) || chips < minBet ? finish(chips, n) : setPhase('play')
+              }
+            >
               Keep playing
             </button>
           </div>
@@ -343,7 +473,12 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
       )}
       {phase === 'play' && (
         <div className="flex flex-wrap items-center gap-3">
-          <ChipSelector value={chip} onChange={setChip} values={[5, 10, 25, 100].filter((v) => v >= minBet)} max={chips - onTable} />
+          <ChipSelector
+            value={chip}
+            onChange={setChip}
+            values={[5, 10, 25, 100].filter((v) => v >= minBet)}
+            max={chips - onTable}
+          />
           <button type="button" className="btn-primary" data-roll="" disabled={onTable === 0} onClick={roll}>
             Roll <kbd className="text-xs opacity-70">↵</kbd>
           </button>
@@ -355,7 +490,8 @@ export function CrapsTable({ seed, start, rolls: rollLimit, lossLimit, minBet = 
         </div>
       )}
       <p className="text-xs text-muted">
-        Keys: <kbd>P</kbd> pass · <kbd>D</kbd> don’t pass · <kbd>O</kbd> odds (up to 3× pass) · <kbd>Enter</kbd> roll. Place bets are off on the come-out roll.
+        Keys: <kbd>P</kbd> pass · <kbd>D</kbd> don’t pass · <kbd>O</kbd> odds (up to 3× pass) ·{' '}
+        <kbd>Enter</kbd> roll. Place bets are off on the come-out roll.
       </p>
     </div>
   );

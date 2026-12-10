@@ -9,7 +9,11 @@ import { callEV, outsFor, requiredEquity, ruleOf2, ruleOf4 } from './probability
 import { intToCode } from './ranges';
 
 const toCards = (xs: number[]): Card[] => xs.map(cardFromIndex);
-const deck = (rng: Rng) => shuffle(Array.from({ length: 52 }, (_, i) => i), rng);
+const deck = (rng: Rng) =>
+  shuffle(
+    Array.from({ length: 52 }, (_, i) => i),
+    rng,
+  );
 
 export const showdownPool: DrillPool = {
   id: 'poker-showdown',
@@ -74,7 +78,8 @@ export function drawSpot(rng: Rng): DrawSpot {
       return { hero, flop, target: combo ? STRAIGHT : FLUSH, outs: combo ? st : fl, rest: d.slice(5) };
     }
     const st = outsFor(hero, flop, STRAIGHT);
-    if (st.outs.length === 4 || st.outs.length === 8) return { hero, flop, target: STRAIGHT, outs: st, rest: d.slice(5) };
+    if (st.outs.length === 4 || st.outs.length === 8)
+      return { hero, flop, target: STRAIGHT, outs: st, rest: d.slice(5) };
   }
   throw new Error('Could not build a draw');
 }
@@ -123,7 +128,11 @@ export const callFoldPool: DrillPool = {
       const s = drawSpot(rng);
       const villain = topPairVillain(s.flop, s.rest, rng);
       if (!villain) continue;
-      const eq = equity({ hero: s.hero as [number, number], villains: [{ kind: 'hand', cards: villain as [number, number] }], board: s.flop }).equity;
+      const eq = equity({
+        hero: s.hero as [number, number],
+        villains: [{ kind: 'hand', cards: villain as [number, number] }],
+        board: s.flop,
+      }).equity;
       const pot = 10 * (1 + randInt(rng, 8));
       const bet = Math.max(2, Math.round(pot * FRACTIONS[randInt(rng, FRACTIONS.length)]));
       const potAfterBet = pot + bet;
@@ -159,12 +168,17 @@ export const equityPool: DrillPool = {
       const s = drawSpot(rng);
       const villain = topPairVillain(s.flop, s.rest, rng);
       if (!villain) continue;
-      const r = equity({ hero: s.hero as [number, number], villains: [{ kind: 'hand', cards: villain as [number, number] }], board: s.flop });
+      const r = equity({
+        hero: s.hero as [number, number],
+        villains: [{ kind: 'hand', cards: villain as [number, number] }],
+        board: s.flop,
+      });
       const pct = Math.round(r.equity * 1000) / 10;
       const n = s.outs.outs.length;
       return {
         id: `eq:${s.target === FLUSH ? 'flush' : 'straight'}`,
-        prompt: 'Estimate your equity (your share of the pot if all the cards are dealt). Within 7 points counts.',
+        prompt:
+          'Estimate your equity (your share of the pot if all the cards are dealt). Within 7 points counts.',
         cards: [
           { label: 'You', cards: toCards(s.hero) },
           { label: 'Opponent', cards: toCards(villain) },

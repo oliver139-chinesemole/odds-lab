@@ -36,15 +36,40 @@ function fromCodes(s: string | null, max: number): number[] | undefined {
 function BustCalc({ params, set }: { params: URLSearchParams; set: (p: Record<string, string>) => void }) {
   const total = Math.min(21, Math.max(4, Number(params.get('total') ?? 16) || 16));
   const soft = params.get('soft') === '1';
-  const decks = (['1', '2', '6', '8'].includes(params.get('decks') ?? '') ? Number(params.get('decks')) : 'infinite') as number | 'infinite';
+  const decks = (
+    ['1', '2', '6', '8'].includes(params.get('decks') ?? '') ? Number(params.get('decks')) : 'infinite'
+  ) as number | 'infinite';
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-4">
-        <NumberField label="Your total" value={total} min={4} max={21} onChange={(v) => set({ total: String(Math.round(v)) })} />
+        <NumberField
+          label="Your total"
+          value={total}
+          min={4}
+          max={21}
+          onChange={(v) => set({ total: String(Math.round(v)) })}
+        />
         <Toggle label="Soft hand" checked={soft} onChange={(v) => set({ soft: v ? '1' : '0' })} />
-        <Segmented label="Shoe" value={String(decks)} onChange={(v) => set({ decks: v })} options={['infinite', '1', '2', '6', '8'].map((d) => ({ value: d, label: d === 'infinite' ? 'Infinite' : `${d} deck${d === '1' ? '' : 's'}` }))} />
+        <Segmented
+          label="Shoe"
+          value={String(decks)}
+          onChange={(v) => set({ decks: v })}
+          options={['infinite', '1', '2', '6', '8'].map((d) => ({
+            value: d,
+            label: d === 'infinite' ? 'Infinite' : `${d} deck${d === '1' ? '' : 's'}`,
+          }))}
+        />
       </div>
-      <ProbabilityBar label={`${soft ? 'Soft' : 'Hard'} ${total}: the next card busts you`} p={bustIfHit(total, soft, decks)} tone="mistake" detail={decks === 'infinite' ? 'Infinite deck: tens are 4/13.' : 'Fresh shoe; your own cards are not removed in this quick calculator.'} />
+      <ProbabilityBar
+        label={`${soft ? 'Soft' : 'Hard'} ${total}: the next card busts you`}
+        p={bustIfHit(total, soft, decks)}
+        tone="mistake"
+        detail={
+          decks === 'infinite'
+            ? 'Infinite deck: tens are 4/13.'
+            : 'Fresh shoe; your own cards are not removed in this quick calculator.'
+        }
+      />
     </div>
   );
 }
@@ -73,15 +98,30 @@ export default function Explorer() {
       hero: fromCodes(params.get('hero'), 2),
       board: fromCodes(params.get('board'), tool === 'outs' ? 4 : 5),
       villain: fromCodes(params.get('villain'), 2),
-      mode: (['hand', 'range', 'random'].includes(params.get('mode') ?? '') ? params.get('mode') : undefined) as EquityState['mode'] | undefined,
+      mode: (['hand', 'range', 'random'].includes(params.get('mode') ?? '')
+        ? params.get('mode')
+        : undefined) as EquityState['mode'] | undefined,
       range: params.get('range') ?? undefined,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tool],
   );
 
-  const onOuts = useCallback((s: { hero: number[]; board: number[] }) => set({ hero: toCodes(s.hero), board: toCodes(s.board) }), [set]);
-  const onEquity = useCallback((s: EquityState) => set({ hero: toCodes(s.hero), villain: toCodes(s.villain), board: toCodes(s.board), mode: s.mode, range: s.range }), [set]);
+  const onOuts = useCallback(
+    (s: { hero: number[]; board: number[] }) => set({ hero: toCodes(s.hero), board: toCodes(s.board) }),
+    [set],
+  );
+  const onEquity = useCallback(
+    (s: EquityState) =>
+      set({
+        hero: toCodes(s.hero),
+        villain: toCodes(s.villain),
+        board: toCodes(s.board),
+        mode: s.mode,
+        range: s.range,
+      }),
+    [set],
+  );
 
   const copy = async () => {
     try {
@@ -98,7 +138,10 @@ export default function Explorer() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold">Probability Explorer</h1>
-          <p className="text-muted">Every calculator in one place. The link updates as you change inputs, so you can share exactly what you see.</p>
+          <p className="text-muted">
+            Every calculator in one place. The link updates as you change inputs, so you can share exactly
+            what you see.
+          </p>
         </div>
         <button type="button" className="btn-secondary" onClick={copy}>
           {copied ? 'Link copied ✓' : 'Copy link'}
@@ -117,7 +160,14 @@ export default function Explorer() {
         ))}
       </nav>
       <Section title={TOOLS.find((t) => t.id === tool)!.label}>
-        {tool === 'outs' && <OutsCalculator key="outs" initialHero={initial.hero} initialBoard={initial.board} onState={onOuts} />}
+        {tool === 'outs' && (
+          <OutsCalculator
+            key="outs"
+            initialHero={initial.hero}
+            initialBoard={initial.board}
+            onState={onOuts}
+          />
+        )}
         {tool === 'equity' && <EquityCalculator key="equity" initial={initial} onState={onEquity} />}
         {tool === 'potodds' && <PotOddsDemo />}
         {tool === 'bust' && <BustCalc params={params} set={set} />}
