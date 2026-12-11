@@ -53,3 +53,6 @@ export const roulettePool: DrillPool = {
       ? payoutSpot(TYPES[randInt(rng, TYPES.length)], rng)
       : edgeSpot(rng() < 0.5 ? 'european' : 'american', rng),
 };
+
+/** Every roulette drill pool (registered in features/trainer/pools.ts). */
+export const ROULETTE_POOLS: DrillPool[] = [roulettePool];

@@ -41,3 +41,6 @@ export const crapsPool: DrillPool = {
   drillKey: 'craps-bets',
   generate: (rng) => (rng() < 0.6 ? compareSpot(rng) : sumSpot(rng)),
 };
+
+/** Every craps drill pool (registered in features/trainer/pools.ts). */
+export const CRAPS_POOLS: DrillPool[] = [crapsPool];

@@ -223,3 +223,6 @@ export const basicsEdgePool: DrillPool = {
       .find((i) => i.id === id)
       ?.build(() => 0.5).prompt ?? id,
 };
+
+/** Every Basics drill pool (registered in features/trainer/pools.ts). */
+export const BASICS_POOLS: DrillPool[] = [basicsEVPool, basicsEdgePool];

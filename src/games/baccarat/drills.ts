@@ -131,3 +131,11 @@ export const baccaratScorePool: DrillPool = {
     };
   },
 };
+
+/** Every baccarat drill pool (registered in features/trainer/pools.ts). */
+export const BACCARAT_POOLS: DrillPool[] = [
+  baccaratPlayerPool,
+  baccaratBankerPool,
+  baccaratTableauPool,
+  baccaratScorePool,
+];

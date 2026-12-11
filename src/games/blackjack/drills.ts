@@ -200,3 +200,6 @@ export const blackjackPool: DrillPool = {
     await loadStrategy(rulesFrom(context));
   },
 };
+
+/** Every blackjack drill pool (registered in features/trainer/pools.ts). */
+export const BLACKJACK_POOLS: DrillPool[] = [blackjackPool];
