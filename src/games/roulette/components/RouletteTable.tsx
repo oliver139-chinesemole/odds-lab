@@ -7,6 +7,7 @@ import { StatCard } from '../../../components/ui';
 import type { TableEvent } from '../../../features/campaign/types';
 import type { DecisionLog } from '../../../features/trainer/types';
 import { announce } from '../../../store/announce';
+import { setSeed } from '../../../store/diagnostics';
 import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
 import { BET_INFO, betEV, outsideNumbers, settle, type BetType, type PlacedBet } from '../engine';
@@ -59,6 +60,7 @@ export function RouletteTable({
   onFinish,
 }: RouletteTableProps) {
   const rng = useRef(mulberry32(seed));
+  useEffect(() => setSeed(`roulette session #${formatSeed(seed)}`), [seed]);
   const [chips, setChips] = useState(start);
   const [chip, setChip] = useState(Math.max(5, minBet));
   const [bets, setBets] = useState<Record<string, PlacedBet>>({});

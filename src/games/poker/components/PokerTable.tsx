@@ -7,6 +7,7 @@ import { StatCard } from '../../../components/ui';
 import type { TableEvent } from '../../../features/campaign/types';
 import type { DecisionLog } from '../../../features/trainer/types';
 import { announce } from '../../../store/announce';
+import { setSeed } from '../../../store/diagnostics';
 import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
 import { playTone } from '../../../store/sound';
@@ -147,6 +148,7 @@ export function PokerTable({
   const [stats, setStats] = useState({ decisions: 0, correct: 0, cost: 0 });
   const heroStart = useRef(startStack);
   const activeEvents = events.filter((e) => e.at === n);
+  useEffect(() => setSeed(`poker session #${formatSeed(seed)}, hand ${n + 1}`), [seed, n]);
 
   const start = useCallback(() => {
     if (phase === 'playing') return;

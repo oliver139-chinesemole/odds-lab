@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { GAMES } from './config';
 import GameHub from './pages/GameHub';
 import { Loading } from './components/ui';
+import { ErrorBoundary, RouteErrorScreen } from './components/ErrorBoundary';
 import Home from './pages/Home';
 
 const About = lazy(() => import('./pages/About'));
@@ -24,24 +25,32 @@ const s = (el: ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
 export const routes = [
   {
     element: <Layout />,
+    // Errors in the layout itself: full-screen error page.
+    errorElement: <RouteErrorScreen />,
     children: [
-      { path: '/', element: <Home /> },
-      { path: '/campaign', element: s(<Campaign />) },
-      { path: '/campaign/:world', element: s(<CampaignWorld />) },
-      { path: '/campaign/:world/:levelId', element: s(<CampaignLevel />) },
-      { path: '/basics', element: s(<Basics />) },
-      ...GAMES.flatMap((g) => [
-        { path: `/${g.id}`, element: <GameHub game={g.id} key={g.id} /> },
-        { path: `/${g.id}/:tab`, element: <GameHub game={g.id} key={g.id} /> },
-      ]),
-      { path: '/explorer', element: s(<Explorer />) },
-      { path: '/certificate', element: s(<Certificate />) },
-      { path: '/bankroll', element: s(<Bankroll />) },
-      { path: '/progress', element: s(<Progress />) },
-      { path: '/glossary', element: s(<Glossary />) },
-      { path: '/responsible-gambling', element: s(<ResponsibleGambling />) },
-      { path: '/about', element: s(<About />) },
-      { path: '*', element: s(<NotFound />) },
+      {
+        // Errors in a page: shown inside the layout, so the header and footer stay.
+        errorElement: <RouteErrorScreen />,
+        children: [
+          { path: '/', element: <Home /> },
+          { path: '/campaign', element: s(<Campaign />) },
+          { path: '/campaign/:world', element: s(<CampaignWorld />) },
+          { path: '/campaign/:world/:levelId', element: s(<CampaignLevel />) },
+          { path: '/basics', element: s(<Basics />) },
+          ...GAMES.flatMap((g) => [
+            { path: `/${g.id}`, element: <GameHub game={g.id} key={g.id} /> },
+            { path: `/${g.id}/:tab`, element: <GameHub game={g.id} key={g.id} /> },
+          ]),
+          { path: '/explorer', element: s(<Explorer />) },
+          { path: '/certificate', element: s(<Certificate />) },
+          { path: '/bankroll', element: s(<Bankroll />) },
+          { path: '/progress', element: s(<Progress />) },
+          { path: '/glossary', element: s(<Glossary />) },
+          { path: '/responsible-gambling', element: s(<ResponsibleGambling />) },
+          { path: '/about', element: s(<About />) },
+          { path: '*', element: s(<NotFound />) },
+        ],
+      },
     ],
   },
 ];
@@ -51,5 +60,9 @@ const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
 const router = createBrowserRouter(routes, { basename });
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <ErrorBoundary>
+      <RouterProvider router={router} />
+    </ErrorBoundary>
+  );
 }

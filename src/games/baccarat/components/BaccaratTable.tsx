@@ -8,6 +8,7 @@ import { StatCard } from '../../../components/ui';
 import type { TableEvent } from '../../../features/campaign/types';
 import type { DecisionLog } from '../../../features/trainer/types';
 import { announce } from '../../../store/announce';
+import { setSeed } from '../../../store/diagnostics';
 import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
 import { playTone } from '../../../store/sound';
@@ -125,6 +126,7 @@ export function BaccaratTable({
   const updateProgress = useApp((s) => s.updateProgress);
   const sound = useApp((s) => s.settings.sound);
   const handSeedLabel = formatSeed(deriveSeed(seed, shoeNo.current));
+  useEffect(() => setSeed(`baccarat shoe #${handSeedLabel}`), [handSeedLabel]);
   const total = MAIN.concat(SIDE).reduce((s, b) => s + bets[b], 0);
   const activeEvents = useMemo(() => events.filter((e) => e.at === n), [events, n]);
   const finished = phase === 'done';

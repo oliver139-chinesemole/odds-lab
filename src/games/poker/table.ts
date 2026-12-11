@@ -126,10 +126,13 @@ export function legal(s: HandState): Legal {
   const maxTo = x.bet + x.stack;
   const minTo = Math.min(s.currentBet + s.minRaise, maxTo);
   const others = s.seats.some((o, i) => i !== s.toAct && canAct(o));
+  // Short all-ins don't reopen betting (TDA Rule 43): a player who already acted may raise again only
+  // if the increase they now face, counting several short all-ins together, is at least a full raise.
+  const reopenedForMe = !x.acted || s.currentBet - x.bet >= s.minRaise;
   return {
     canCheck: toCall === 0,
     toCall,
-    canRaise: maxTo > s.currentBet && (others || toCall > 0) && x.stack > toCall,
+    canRaise: maxTo > s.currentBet && (others || toCall > 0) && x.stack > toCall && reopenedForMe,
     minTo,
     maxTo,
   };
@@ -162,10 +165,12 @@ export function act(s: HandState, type: ActionType, to = 0): HandState {
       const target = Math.max(L.minTo, Math.min(to, L.maxTo));
       const raiseBy = target - currentBet;
       x = put(x, target - x.bet);
+      // A full raise reopens betting for everyone. A short all-in raise doesn't: players who already
+      // acted must still call the extra or fold (their bet is now below currentBet), but can't re-raise.
       if (raiseBy >= minRaise) {
         minRaise = raiseBy;
         reopened = true;
-      } else if (raiseBy > 0) reopened = true; // short all-in raise: others still act, min raise unchanged
+      }
       currentBet = Math.max(currentBet, x.bet);
       if (s.street === 'preflop') preflopRaised = true;
       text = `${s.currentBet === 0 ? 'bets' : 'raises to'} ${x.bet}${x.allIn ? ' (all-in)' : ''}`;

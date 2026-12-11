@@ -46,3 +46,14 @@ test('responsible gambling page lists the US helpline', async ({ page }) => {
   await expect(page.getByText('1-800-GAMBLER')).toBeVisible();
   await expect(page.getByRole('link', { name: 'ncpgambling.org' })).toBeVisible();
 });
+
+test('unknown paths show the in-app 404 page with the footer', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('oddslab:v1', JSON.stringify({ version: 1, state: { ageGate: 'adult' } })),
+  );
+  await page.goto('/this/does/not/exist');
+  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
+  await expect(page.getByTestId('site-footer')).toBeVisible();
+  await page.getByRole('link', { name: /Back to the lobby/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Learn the math');
+});

@@ -1,4 +1,4 @@
-import { Suspense, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { parseCards } from '../../core/cards';
 import { Hand } from '../../components/PlayingCard';
 import { Loading } from '../../components/ui';
@@ -46,7 +46,12 @@ export function StepsPlayer({
   const [i, setI] = useState(0);
   const [answered, setAnswered] = useState<null | { correct: boolean; consequence?: string }>(null);
   const started = useRef(performance.now());
+  const container = useRef<HTMLDivElement>(null);
   const step = steps[i];
+  // Move focus to each new step so keyboard and screen-reader users start at its content.
+  useEffect(() => {
+    container.current?.focus({ preventScroll: false });
+  }, [i]);
   const next = () => {
     if (i + 1 >= steps.length) return onFinish(steps.length);
     setI(i + 1);
@@ -58,7 +63,7 @@ export function StepsPlayer({
   const DealRenderer = step.kind === 'deal' ? DEAL_RENDERERS[level.setup.game] : null;
 
   return (
-    <div className="space-y-4" data-testid="steps-player">
+    <div ref={container} tabIndex={-1} className="space-y-4 focus:outline-none" data-testid="steps-player">
       <p className="chip-label">
         Step {i + 1} of {steps.length}
       </p>

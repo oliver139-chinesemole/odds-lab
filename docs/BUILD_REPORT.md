@@ -252,7 +252,7 @@ All of these are documented in `METHODOLOGY.md`.
 - **Poker grading:**
   - Calls and folds are graded against equity versus _random_ hands. Real players who bet usually hold stronger hands, and the UI says so.
   - Unopened preflop pots are graded against simplified, clearly labeled opening ranges, and score accuracy only (no EV figure).
-- **Poker engine:** a short all-in raise reopens betting for players who already acted, which real rules don't allow.
+- **Poker engine (fixed in Phase 8):** a short all-in raise used to reopen betting for players who had already acted. It now follows TDA Rule 43 (see METHODOLOGY.md).
 - **Bots** are rule-based and meant to be believable, not strong (as the spec asks).
 - **The craps bankroll option** models the pass line as win/lose with its exact EV.
 - **Casino Night:** a table counts as a good choice if its best-play edge is within 1.2 points of the best table on the floor.

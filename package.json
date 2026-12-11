@@ -14,7 +14,7 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "gen:poker-grid": "tsx scripts/gen-poker-grid.ts",
-    "build:pages": "BASE_PATH=/odds-lab/ npm run build && cp dist/index.html dist/404.html"
+    "build:pages": "BASE_PATH=/odds-lab/ npm run build && cp dist/index.html dist/404.html && tsx scripts/pages-routes.ts"
   },
   "dependencies": {
     "katex": "^0.19.1",

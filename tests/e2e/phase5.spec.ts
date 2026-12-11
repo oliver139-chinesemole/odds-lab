@@ -183,3 +183,35 @@ test.describe('phone, keyboard only: roulette, craps and Casino Night bosses', (
     ).toBeVisible();
   });
 });
+
+test.describe('phone, keyboard only: Basics boss', () => {
+  test.use({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+  test('Spot the gambler’s fallacy can be finished with Tab and Enter at 360px', async ({ page }) => {
+    await seed(page, {
+      'basics-01': lv(2),
+      'basics-02': lv(2),
+      'basics-03': lv(1),
+      'basics-04': lv(1),
+      'basics-05': lv(1),
+    });
+    await page.goto('/campaign/basics/basics-06');
+    await expect(page.getByRole('button', { name: 'Start level' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    for (let step = 0; step < 6; step++) {
+      await expect(page.getByTestId('steps-player')).toBeFocused();
+      await page.keyboard.press('Tab'); // first option of the new step
+      const focused = await page.evaluate(() => document.activeElement?.textContent ?? '');
+      expect(focused.length).toBeGreaterThan(0);
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('button', { name: 'Continue →' })).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
+    await expect(page.getByTestId('level-results')).toBeVisible();
+    const m = await page.evaluate(() => ({
+      inner: window.innerWidth,
+      scroll: document.documentElement.scrollWidth,
+    }));
+    expect(m.inner).toBeLessThanOrEqual(361);
+    expect(m.scroll).toBeLessThanOrEqual(361);
+  });
+});

@@ -1,6 +1,9 @@
 /** Site-wide constants. Rename the site here. */
 export const SITE_NAME = 'Odds Lab';
 
+export const REPO_URL = 'https://github.com/oliver139-chinesemole/odds-lab';
+export const LIVE_URL = 'https://oliver139-chinesemole.github.io/odds-lab/';
+
 export const FOOTER_NOTICE = `${SITE_NAME} is an educational tool. No real money is involved. Casino games have a house edge; over time, the house wins.`;
 
 export type GameId = 'baccarat' | 'blackjack' | 'poker' | 'roulette' | 'craps';

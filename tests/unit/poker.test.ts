@@ -198,3 +198,86 @@ describe('hold’em table engine', () => {
     expect(strengthPercentile([c, d])).toBeGreaterThan(0.95);
   });
 });
+
+describe('short all-in raises (TDA Rule 43)', () => {
+  const seats = (stacks: number[]) => stacks.map((stack, i) => ({ name: `P${i}`, stack, isHero: i === 0 }));
+  /** Everyone calls preflop and the big blind checks, reaching the flop. */
+  const toFlop = (stacks: number[], button = 0) => {
+    let s = newHand(seats(stacks), button, 1, 2, mulberry32(9));
+    let guard = 0;
+    while (s.street === 'preflop' && guard++ < 20) s = act(s, legal(s).canCheck ? 'check' : 'call');
+    expect(s.street).toBe('flop');
+    return s;
+  };
+
+  it('heads-up: a short all-in raise lets the bettor only call or fold', () => {
+    let s = toFlop([1000, 27]); // after the 2-chip preflop, BB has 25 behind
+    expect(s.toAct).toBe(1); // big blind acts first after the flop heads-up
+    s = act(s, 'check');
+    s = act(s, 'bet', 20);
+    s = act(s, 'raise', 25); // all-in: raises by 5, less than the 20 needed for a full raise
+    expect(s.seats[1].allIn).toBe(true);
+    expect(s.toAct).toBe(0);
+    const L = legal(s);
+    expect(L.toCall).toBe(5);
+    expect(L.canRaise).toBe(false);
+    s = act(s, 'call');
+    expect(s.street).toBe('done'); // runs out the board to showdown
+  });
+
+  it('three-way: players who already acted can only call or fold; the player yet to act can raise', () => {
+    let s = toFlop([1000, 1000, 152]); // P2 (BB) has 150 behind on the flop
+    expect(s.toAct).toBe(1);
+    s = act(s, 'bet', 100); // P1 bets 100
+    s = act(s, 'raise', 150); // P2 all-in for 150: +50, a short raise
+    expect(s.toAct).toBe(0);
+    expect(legal(s).canRaise).toBe(true); // P0 hasn't acted on this street
+    s = act(s, 'call');
+    expect(s.toAct).toBe(1);
+    const L = legal(s);
+    expect(L.canRaise).toBe(false); // P1 already acted and faces only +50
+    expect(L.toCall).toBe(50);
+    expect(() => act(s, 'raise', 400)).toThrow();
+    s = act(s, 'call');
+    expect(s.street).toBe('turn');
+  });
+
+  it('a full all-in raise reopens betting for everyone', () => {
+    let s = toFlop([1000, 1000, 302]);
+    s = act(s, 'bet', 100);
+    s = act(s, 'raise', 300); // +200: a full raise
+    s = act(s, 'call'); // P0
+    expect(s.toAct).toBe(1);
+    expect(legal(s).canRaise).toBe(true);
+  });
+
+  it('several short all-ins that add up to a full raise reopen betting', () => {
+    let s = toFlop([1000, 1000, 152, 212], 0); // P2 has 150 behind, P3 has 210
+    expect(s.toAct).toBe(1);
+    s = act(s, 'bet', 100); // P1
+    s = act(s, 'raise', 150); // P2 all-in, +50 (short)
+    s = act(s, 'raise', 210); // P3 all-in, +60 (short), but P1 now faces +110 ≥ 100
+    expect(s.toAct).toBe(0);
+    s = act(s, 'call'); // P0 hasn't acted: may call or raise
+    expect(s.toAct).toBe(1);
+    expect(legal(s).canRaise).toBe(true);
+  });
+
+  it('chips are still conserved with short all-ins in bot play', () => {
+    for (let seed = 100; seed < 140; seed++) {
+      const rng = mulberry32(seed);
+      const stacks = [400, 35, 90, 400, 17, 250];
+      let s = newHand(
+        seats(stacks).map((p) => ({ ...p, profileId: 'maniac' })),
+        seed % 6,
+        1,
+        2,
+        rng,
+      );
+      let guard = 0;
+      while (s.street !== 'done' && guard++ < 300) s = botAct(s, rng);
+      expect(s.street).toBe('done');
+      expect(s.seats.reduce((a, x) => a + x.stack, 0)).toBe(stacks.reduce((a, b) => a + b, 0));
+    }
+  });
+});

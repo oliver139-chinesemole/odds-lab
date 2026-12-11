@@ -8,6 +8,7 @@ import { StatCard } from '../../../components/ui';
 import type { TableEvent } from '../../../features/campaign/types';
 import type { DecisionLog } from '../../../features/trainer/types';
 import { announce } from '../../../store/announce';
+import { setSeed } from '../../../store/diagnostics';
 import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
 import { playTone } from '../../../store/sound';
@@ -124,6 +125,7 @@ function Table({
   );
   const shoe = useRef<ShoeState>(freshShoe());
   const [shoeLabel, setShoeLabel] = useState(formatSeed(deriveSeed(seed, 0)));
+  useEffect(() => setSeed(`blackjack shoe #${shoeLabel}`), [shoeLabel]);
   const [chips, setChips] = useState(start);
   const [bet, setBet] = useState(Math.max(minBet, 10));
   const [seats, setSeats] = useState(initialSeats);
