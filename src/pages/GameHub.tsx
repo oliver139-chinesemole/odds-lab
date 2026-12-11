@@ -40,48 +40,56 @@ export default function GameHub({ game }: { game: GameId }) {
   const Tab = mod.tabs[active];
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-extrabold">{info.name}</h1>
-          <p className="mt-1 text-muted">{info.blurb}</p>
+    <div data-world={game}>
+      <header className="world-hero gold-foil suit-texture relative mb-5 overflow-hidden rounded-[28px] p-5 shadow-lg sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="font-display text-sm font-semibold uppercase tracking-[0.2em] text-white/90">
+              {info.houseBanked ? 'Against the house' : 'Against other players'}
+            </p>
+            <h1 className="text-4xl font-bold sm:text-5xl">{info.name}</h1>
+            <p className="on-hero-muted mt-1 max-w-xl">{info.blurb}</p>
+          </div>
+          {info.houseBanked && (
+            <Link
+              to={`/bankroll?game=${game}`}
+              className="sticker block rounded-[22px] px-5 py-3 transition-transform hover:-translate-y-0.5"
+              data-testid="house-edge-banner"
+            >
+              <span className="block font-display text-xs font-semibold uppercase tracking-[0.16em]">
+                House edge
+              </span>
+              {/* The number is its own block with a fixed height: when an async value arrives, only it repaints. */}
+              <span className="num block min-h-[2.5rem] font-display text-4xl font-bold leading-tight">
+                {edge !== null ? formatPercent(edge) : '…'}
+              </span>
+              <span className="block text-sm">{mod.houseEdge?.label}</span>
+              <span className="block text-xs font-bold underline decoration-2 underline-offset-2">
+                What to expect after N hands →
+              </span>
+            </Link>
+          )}
         </div>
-        {info.houseBanked && (
-          <Link
-            to={`/bankroll?game=${game}`}
-            className="rounded-xl border border-border bg-surface px-4 py-2 text-sm hover:border-best"
-            data-testid="house-edge-banner"
-          >
-            <span className="chip-label block">House edge</span>
-            {/* The number is its own small block: when an async value arrives, only it repaints. */}
-            <span className="num block min-h-[1.75rem] text-lg font-bold">
-              {edge !== null ? formatPercent(edge) : '…'}
-            </span>
-            <span className="block">{mod.houseEdge?.label}</span>
-            <span className="block text-xs text-best underline">What to expect after N hands →</span>
-          </Link>
-        )}
-      </div>
-      <nav
-        aria-label={`${info.name} sections`}
-        className="mb-5 flex gap-1 overflow-x-auto border-b border-border"
-      >
-        {GAME_TABS.map((t) => (
-          <NavLink
-            key={t}
-            to={t === 'learn' ? `/${game}` : `/${game}/${t}`}
-            end
-            className={({ isActive }) =>
-              `-mb-px whitespace-nowrap border-b-2 px-2.5 py-2.5 text-[15px] font-semibold sm:px-4 sm:text-base ${
-                isActive || (t === active && !tab && t === 'learn')
-                  ? 'border-best text-best'
-                  : 'border-transparent text-muted hover:text-ink'
-              }`
-            }
-          >
-            {TAB_LABELS[t]}
-          </NavLink>
-        ))}
+      </header>
+      <nav aria-label={`${info.name} sections`} className="mb-5 overflow-x-auto">
+        <div className="inline-flex gap-1 rounded-full border border-border/70 bg-surface2/70 p-1">
+          {GAME_TABS.map((t) => (
+            <NavLink
+              key={t}
+              to={t === 'learn' ? `/${game}` : `/${game}/${t}`}
+              end
+              className={({ isActive }) =>
+                `whitespace-nowrap rounded-full px-3.5 py-1.5 font-display text-[15px] font-semibold sm:px-5 sm:text-base ${
+                  isActive || (t === active && !tab && t === 'learn')
+                    ? 'bg-goldFill text-onAccent shadow-[0_3px_0_rgb(var(--gold-deep))]'
+                    : 'text-ink/90 hover:bg-surface'
+                }`
+              }
+            >
+              {TAB_LABELS[t]}
+            </NavLink>
+          ))}
+        </div>
       </nav>
       <Suspense fallback={<Loading />}>
         {Tab ? (

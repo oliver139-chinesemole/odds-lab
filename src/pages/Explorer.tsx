@@ -11,16 +11,35 @@ import { intToCode } from '../games/poker/ranges';
 import { BetsTableDemo } from '../games/roulette/components/RouletteDemos';
 import { BetsDemo as CrapsBets } from '../games/craps/components/CrapsDemos';
 import { STATIC_META, usePageMeta } from '../seo';
+import { CountUpProvider } from '../components/pages/CountUp';
+import {
+  IconBrain,
+  IconCompass,
+  IconDice,
+  IconPractice,
+  IconSpark,
+  IconTarget,
+} from '../components/club/Icons';
 
 const TOOLS = [
-  { id: 'outs', label: 'Poker outs' },
-  { id: 'equity', label: 'Poker equity' },
-  { id: 'potodds', label: 'Pot odds' },
-  { id: 'bust', label: 'Blackjack bust chance' },
-  { id: 'dice', label: 'Dice sums' },
-  { id: 'roulette', label: 'Roulette bets' },
-  { id: 'craps', label: 'Craps bets' },
+  { id: 'outs', label: 'Poker outs', Icon: IconTarget, tone: 'pop2' },
+  { id: 'equity', label: 'Poker equity', Icon: IconBrain, tone: 'pop3' },
+  { id: 'potodds', label: 'Pot odds', Icon: IconCompass, tone: 'pop1' },
+  { id: 'bust', label: 'Blackjack bust chance', Icon: IconPractice, tone: 'best' },
+  { id: 'dice', label: 'Dice sums', Icon: IconDice, tone: 'pop4' },
+  { id: 'roulette', label: 'Roulette bets', Icon: IconSpark, tone: 'mistake' },
+  { id: 'craps', label: 'Craps bets', Icon: IconDice, tone: 'accent' },
 ] as const;
+/** Icon bubble colors per tool (theme tokens). */
+const TONE: Record<(typeof TOOLS)[number]['tone'], string> = {
+  pop1: 'bg-pop1/20 text-pop1',
+  pop2: 'bg-pop2/20 text-pop2',
+  pop3: 'bg-pop3/20 text-pop3',
+  pop4: 'bg-pop4/20 text-pop4',
+  best: 'bg-best/20 text-best',
+  mistake: 'bg-mistake/20 text-mistake',
+  accent: 'bg-accent/20 text-accent',
+};
 type ToolId = (typeof TOOLS)[number]['id'];
 
 const toCodes = (xs: number[]) => xs.map(intToCode).join('');
@@ -139,8 +158,8 @@ export default function Explorer() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold">Probability Explorer</h1>
-          <p className="text-muted">
+          <h1 className="text-4xl font-bold">Probability Explorer</h1>
+          <p className="mt-1 max-w-2xl text-muted">
             Every calculator in one place. The link updates as you change inputs, so you can share exactly
             what you see.
           </p>
@@ -149,34 +168,48 @@ export default function Explorer() {
           {copied ? 'Link copied ✓' : 'Copy link'}
         </button>
       </header>
-      <nav aria-label="Calculators" className="flex flex-wrap gap-1">
-        {TOOLS.map((t) => (
-          <Link
-            key={t.id}
-            to={`/explorer?tool=${t.id}`}
-            aria-current={tool === t.id ? 'page' : undefined}
-            className={`rounded-lg px-3 py-2 text-sm font-semibold ${tool === t.id ? 'bg-best text-bg' : 'bg-surface2 hover:bg-surface'}`}
-          >
-            {t.label}
-          </Link>
-        ))}
+      <nav aria-label="Calculators">
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+          {TOOLS.map(({ id, label, Icon, tone }) => (
+            <li key={id}>
+              <Link
+                to={`/explorer?tool=${id}`}
+                aria-current={tool === id ? 'page' : undefined}
+                className={`flex h-full items-center gap-2 rounded-[18px] border-2 p-2.5 font-display text-[15px] font-semibold leading-tight transition-transform hover:-translate-y-0.5 ${
+                  tool === id
+                    ? 'border-goldFill bg-surface shadow-[0_4px_0_rgb(var(--gold-deep))]'
+                    : 'border-border/70 bg-surface2/70 hover:border-goldFill/70'
+                }`}
+              >
+                <span
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${TONE[tone]}`}
+                >
+                  <Icon size={20} />
+                </span>
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
-      <Section title={TOOLS.find((t) => t.id === tool)!.label}>
-        {tool === 'outs' && (
-          <OutsCalculator
-            key="outs"
-            initialHero={initial.hero}
-            initialBoard={initial.board}
-            onState={onOuts}
-          />
-        )}
-        {tool === 'equity' && <EquityCalculator key="equity" initial={initial} onState={onEquity} />}
-        {tool === 'potodds' && <PotOddsDemo />}
-        {tool === 'bust' && <BustCalc params={params} set={set} />}
-        {tool === 'dice' && <DiceGridDemo />}
-        {tool === 'roulette' && <BetsTableDemo />}
-        {tool === 'craps' && <CrapsBets />}
-      </Section>
+      <CountUpProvider>
+        <Section title={TOOLS.find((t) => t.id === tool)!.label}>
+          {tool === 'outs' && (
+            <OutsCalculator
+              key="outs"
+              initialHero={initial.hero}
+              initialBoard={initial.board}
+              onState={onOuts}
+            />
+          )}
+          {tool === 'equity' && <EquityCalculator key="equity" initial={initial} onState={onEquity} />}
+          {tool === 'potodds' && <PotOddsDemo />}
+          {tool === 'bust' && <BustCalc params={params} set={set} />}
+          {tool === 'dice' && <DiceGridDemo />}
+          {tool === 'roulette' && <BetsTableDemo />}
+          {tool === 'craps' && <CrapsBets />}
+        </Section>
+      </CountUpProvider>
       <p className="text-xs text-muted">Shared links contain only the calculator inputs.</p>
     </div>
   );

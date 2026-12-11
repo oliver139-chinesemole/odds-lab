@@ -228,15 +228,22 @@ export default function CasinoNight({ seed, bankroll, onDecision, onFinish }: Bo
       ) : (
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-label="Tables">
           {TABLES.map((t) => (
-            <li key={t.id}>
+            <li key={t.id} data-world={t.id.startsWith('bj') ? 'blackjack' : t.id.split('-')[0]}>
               <button
                 type="button"
                 onClick={() => choose(t.id)}
-                className="card flex h-full w-full flex-col items-start gap-1 text-left hover:border-best"
+                className="card flex h-full w-full flex-col items-start gap-2 overflow-hidden !p-0 text-left transition-transform hover:-translate-y-0.5 hover:border-accent"
               >
-                <span className="font-bold">{t.name}</span>
-                <span className="rounded border border-accent/50 px-2 py-0.5 text-xs">{t.placard}</span>
-                <span className="text-xs text-muted">{t.rounds} rounds per session</span>
+                <span
+                  aria-hidden="true"
+                  className="h-3 w-full"
+                  style={{ background: 'linear-gradient(90deg, rgb(var(--world-1)), rgb(var(--world-3)))' }}
+                />
+                <span className="flex flex-col items-start gap-2 px-4 pb-4">
+                  <span className="font-display text-xl font-semibold">{t.name}</span>
+                  <span className="sticker rounded-lg px-2 py-0.5 text-xs font-semibold">{t.placard}</span>
+                  <span className="text-xs text-muted">{t.rounds} rounds per session</span>
+                </span>
               </button>
             </li>
           ))}

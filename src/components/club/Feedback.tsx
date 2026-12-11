@@ -116,14 +116,30 @@ export function AceDialogue({
           <span aria-hidden="true">{line.slice(0, shown)}</span>
           <span className="sr-only">{line}</span>
         </p>
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <button type="button" className="btn-ghost text-sm" onClick={() => onDone?.()}>
-            Skip intro
-          </button>
-          <button type="button" className="btn-primary" onClick={next}>
-            {i + 1 < lines.length || typing ? 'Next ›' : 'Let’s go ›'}
-          </button>
-        </div>
+        {onDone ? (
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <button type="button" className="btn-ghost text-sm" onClick={() => onDone()}>
+              Skip intro
+            </button>
+            <button type="button" className="btn-primary" onClick={next}>
+              {i + 1 < lines.length || typing ? 'Next ›' : 'Let’s go ›'}
+            </button>
+          </div>
+        ) : (
+          // Without onDone the page has its own start button: the dialogue only pages through its lines.
+          lines.length > 1 && (
+            <div className="mt-3 flex items-center justify-end gap-3">
+              <span className="num text-sm text-muted">
+                {i + 1} / {lines.length}
+              </span>
+              {(i + 1 < lines.length || typing) && (
+                <button type="button" className="btn-secondary !min-h-0 py-1.5" onClick={next}>
+                  Next ›
+                </button>
+              )}
+            </div>
+          )
+        )}
       </div>
     </div>
   );

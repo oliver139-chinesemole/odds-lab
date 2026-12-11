@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { MathPanel } from '../../components/MathPanel';
 import { Loading } from '../../components/ui';
+import { Ace } from '../../components/mascot/Ace';
+import { ACE_LINES } from '../../content/ace';
 import { useApp } from '../../store/appStore';
 import { DEMOS } from './demos';
 import { Markdown } from './Markdown';
@@ -12,16 +14,29 @@ export function LessonView({ lesson }: { lesson: LessonDef }) {
   const Demo = lesson.demo ? DEMOS[lesson.demo] : null;
   const done = useApp((s) => !!s.progress.lessons[lesson.id]);
   return (
-    <article className="min-w-0 space-y-5" aria-labelledby={`${lesson.id}-h`}>
-      <header>
-        <h2 id={`${lesson.id}-h`} className="text-2xl font-bold">
-          {lesson.title} {done && <span className="ml-1 text-base text-best">✓ completed</span>}
+    <article className="min-w-0 space-y-6" aria-labelledby={`${lesson.id}-h`}>
+      <header className="world-hero suit-texture relative overflow-hidden rounded-[24px] px-5 py-4 shadow-lg">
+        <h2 id={`${lesson.id}-h`} className="text-2xl font-bold sm:text-3xl">
+          {lesson.title}{' '}
+          {done && (
+            <span className="sticker ml-1 inline-block rounded-full px-2.5 py-0.5 align-middle font-display text-sm">
+              ✓ completed
+            </span>
+          )}
         </h2>
-        <p className="text-muted">{lesson.summary}</p>
+        <p className="on-hero-muted mt-1">{lesson.summary}</p>
       </header>
       {Demo && (
-        <section className="card" aria-label="Try it">
-          <h3 className="chip-label mb-3">Try it</h3>
+        <section className="lab-station" aria-label="Try it">
+          <h3 className="lab-tab sticker rounded-full px-3 py-0.5 font-display text-sm font-semibold">
+            Try it
+          </h3>
+          <div className="mb-3 flex items-end gap-2">
+            <Ace size={58} pose="point" mood="teaching" />
+            <p className="mb-2 rounded-2xl rounded-bl-sm border-[1.5px] border-border bg-surface px-3 py-1.5 text-sm font-semibold">
+              {ACE_LINES.tryIt}
+            </p>
+          </div>
           <Suspense fallback={<Loading />}>
             <Demo />
           </Suspense>
@@ -32,7 +47,7 @@ export function LessonView({ lesson }: { lesson: LessonDef }) {
         {lesson.derivation && <MathPanel derivation={lesson.derivation} />}
       </section>
       <section className="card" aria-label="Quiz">
-        <h3 className="mb-3 text-lg font-bold">Check your understanding</h3>
+        <h3 className="mb-3 text-xl font-bold">Check your understanding</h3>
         <Quiz lessonId={lesson.id} questions={lesson.quiz} />
       </section>
     </article>
@@ -59,13 +74,21 @@ export function LessonList({
               type="button"
               aria-current={selected === l.id ? 'page' : undefined}
               onClick={() => onSelect(l.id)}
-              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold ${
-                selected === l.id ? 'bg-surface2 text-best' : 'hover:bg-surface2'
+              className={`flex w-full items-center gap-2.5 rounded-2xl px-3 py-2 text-left text-sm font-semibold ${
+                selected === l.id
+                  ? 'bg-surface2 text-ink shadow-[inset_3px_0_0_rgb(var(--gold-fill))]'
+                  : 'text-ink/90 hover:bg-surface2/70'
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs ${done[l.id] ? 'bg-best text-bg' : 'bg-surface2'}`}
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-xs font-bold ${
+                  done[l.id]
+                    ? 'bg-best text-bg'
+                    : selected === l.id
+                      ? 'bg-goldFill text-onAccent'
+                      : 'bg-surface2 ring-1 ring-border'
+                }`}
               >
                 {done[l.id] ? '✓' : i + 1}
               </span>

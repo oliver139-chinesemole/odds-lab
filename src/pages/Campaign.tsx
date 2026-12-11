@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { ProgressRing } from '../components/club/GamePieces';
 import { CoachBubble } from '../features/campaign/Coach';
 import { badgeById, nextLevel, worldStars, WORLDS } from '../features/campaign/levels';
 import { useApp } from '../store/appStore';
@@ -48,25 +49,41 @@ export default function Campaign() {
           const max = w.levels.length * 3;
           const done = w.levels.filter((l) => (progress.campaign.levels[l.id]?.stars ?? 0) > 0).length;
           return (
-            <li key={w.id}>
-              <Link to={`/campaign/${w.id}`} className="card flex h-full flex-col gap-2 hover:border-best">
-                <span className="chip-label">World {i}</span>
-                <span className="text-xl font-bold">{w.title}</span>
-                <span className="text-sm text-muted">{w.subtitle}</span>
-                <span className="mt-auto flex items-center justify-between pt-2 text-sm">
+            <li key={w.id} data-world={w.id}>
+              <Link
+                to={`/campaign/${w.id}`}
+                className="relative flex h-full min-h-[170px] flex-col gap-1 overflow-hidden rounded-[24px] p-5 text-white shadow-lg ring-1 ring-white/10 transition-transform hover:-translate-y-0.5"
+                style={{
+                  background:
+                    'linear-gradient(180deg, transparent 20%, rgb(var(--world-3) / 0.85) 95%), radial-gradient(130% 110% at 100% 0%, rgb(255 255 255 / 0.28), transparent 40%), linear-gradient(160deg, rgb(var(--world-1)) 0%, rgb(var(--world-1)) 45%, rgb(var(--world-3)) 100%)',
+                }}
+              >
+                <span className="font-display text-sm font-semibold uppercase tracking-[0.18em] text-white/90">
+                  World {i}
+                </span>
+                <span className="font-display text-2xl font-bold [text-shadow:0_2px_8px_rgb(0_0_0/0.4)]">
+                  {w.title}
+                </span>
+                <span className="text-sm text-white/90 [text-shadow:0_1px_4px_rgb(0_0_0/0.5)]">
+                  {w.subtitle}
+                </span>
+                <span className="mt-auto flex items-end justify-between gap-2 pt-2 text-sm font-semibold">
                   <span className="num">
                     {done} / {w.levels.length} levels
                   </span>
-                  <span className="num flex items-center gap-1">
-                    <span className="text-accent" aria-hidden="true">
-                      ★
+                  <ProgressRing value={stars / max} size={56} stroke={6} track="rgb(255 255 255 / 0.25)">
+                    <span className="num text-xs font-extrabold">
+                      {stars}/{max}
                     </span>
-                    {stars} / {max}
-                    <span className="sr-only">stars</span>
+                  </ProgressRing>
+                  <span className="sr-only">
+                    {stars} of {max} stars
                   </span>
                 </span>
                 {badges.includes(w.badge.id) && (
-                  <span className="text-sm font-semibold text-accent">🏅 {w.badge.name}</span>
+                  <span className="sticker mt-1 self-start rounded-full px-2.5 py-0.5 text-xs font-bold">
+                    🏅 {w.badge.name}
+                  </span>
                 )}
               </Link>
             </li>
@@ -81,7 +98,7 @@ export default function Campaign() {
           </h2>
           <ul className="mt-2 flex flex-wrap gap-2">
             {badges.map((b) => (
-              <li key={b} className="rounded-full border border-accent px-3 py-1 text-sm">
+              <li key={b} className="sticker rounded-full px-3 py-1 text-sm font-bold">
                 🏅 {badgeById(b)?.name ?? b}
               </li>
             ))}

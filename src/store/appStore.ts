@@ -8,6 +8,7 @@ import { persist } from 'zustand/middleware';
 import type { OddsFormat } from '../core/format';
 import { DEFAULT_RULES, type RuleConfig } from '../games/blackjack/rules';
 import { safeJsonStorage, STORAGE_KEY } from './storage';
+import { isVisorStyle, VISOR_BADGES, type VisorStyle } from '../design/visors';
 
 export type AgeAnswer = 'unknown' | 'adult' | 'minor';
 
@@ -75,6 +76,8 @@ export interface ProgressState {
     /** Levels opened by the placement check: world id → the furthest opened level (bosses excluded). */
     openedTo?: Record<string, string>;
   };
+  /** Ace's chosen visor (a world id), unlocked by that world's mastery badge. Cosmetic only. */
+  aceStyle?: VisorStyle;
 }
 
 export const EMPTY_PROGRESS: ProgressState = {
@@ -250,6 +253,10 @@ export function sanitizeProgress(raw: unknown): ProgressState {
     drills,
     practice,
     campaign: { levels, badges, ...(Object.keys(openedTo).length ? { openedTo } : {}) },
+    // Kept only when it names a world whose mastery badge is actually earned.
+    ...(isVisorStyle(p.aceStyle) && badges.includes(VISOR_BADGES[p.aceStyle])
+      ? { aceStyle: p.aceStyle }
+      : {}),
   };
 }
 

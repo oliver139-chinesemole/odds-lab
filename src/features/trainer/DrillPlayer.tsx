@@ -12,6 +12,10 @@ import { nextSpot, recordAnswer } from './adaptive';
 import type { DecisionLog, DrillContext, DrillPool, DrillSpot } from './types';
 import { Loading } from '../../components/ui';
 import { emitDecision } from '../../store/sessionLog';
+import { useReducedMotion } from '../../store/hooks';
+import { StreakChip } from '../../components/club/Feedback';
+import { Ace } from '../../components/mascot/Ace';
+import { ACE_LINES } from '../../content/ace';
 
 export interface DrillPlayerProps {
   pool: DrillPool;
@@ -103,6 +107,7 @@ function DrillRunner({
   const [count, setCount] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
+  const reduced = useReducedMotion();
   const [hintShown, setHintShown] = useState(false);
   const started = useRef(performance.now());
   const [now, setNow] = useState(() => performance.now());
@@ -329,28 +334,54 @@ function DrillRunner({
       {answer && (
         <div
           role="status"
-          className={`rounded-xl border-l-4 p-4 ${answer.correct ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}
+          className={`flex items-end gap-3 rounded-[22px] border-2 p-4 pr-3 shadow-lg ${
+            answer.correct ? 'border-best/70 bg-best/15' : 'border-mistake/70 bg-mistake/15'
+          } ${reduced ? '' : answer.correct ? 'anim-slide-up' : 'anim-slide-up anim-shake'}`}
           data-testid="drill-feedback"
         >
-          <p className="font-bold">
-            {answer.correct
-              ? '✓ Correct'
-              : `✗ Best answer: ${bestOpt?.label ?? spot.numeric?.answer ?? spot.best}`}
-            {!answer.correct && answer.evLoss > 0 && (
-              <span className="num font-normal"> · this choice costs {answer.evLoss.toFixed(3)} units</span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-bold">
+                {answer.correct
+                  ? '✓ Correct'
+                  : `✗ Best answer: ${bestOpt?.label ?? spot.numeric?.answer ?? spot.best}`}
+                {!answer.correct && answer.evLoss > 0 && (
+                  <span className="num font-normal">
+                    {' '}
+                    · this choice costs {answer.evLoss.toFixed(3)} units
+                  </span>
+                )}
+              </p>
+              {answer.correct && <StreakChip count={streak} />}
+            </div>
+            {answer.late && (
+              <p className="text-sm text-mistake">
+                The dealer had to wait: you took longer than {timerSec}s.
+              </p>
             )}
-          </p>
-          {answer.late && (
-            <p className="text-sm text-mistake">The dealer had to wait: you took longer than {timerSec}s.</p>
-          )}
-          <p className="mt-1 text-sm">{renderInline(spot.explain)}</p>
-          {!answer.correct && mistakeNote && (
-            <p className="mt-1 text-sm italic text-muted">Ace: {mistakeNote}</p>
-          )}
-          <button ref={nextRef} type="button" className="btn-primary mt-3" onClick={next}>
-            {rounds !== undefined && count >= rounds ? 'See results' : 'Next'}{' '}
-            <kbd className="text-xs opacity-70">↵</kbd>
-          </button>
+            <p className="mt-1 text-sm">{renderInline(spot.explain)}</p>
+            {/* On phones Ace's speech bubble is hidden, so the coach's tip shows here instead. */}
+            {!answer.correct && mistakeNote && (
+              <p className="mt-1 text-sm italic text-muted sm:hidden">Ace: {mistakeNote}</p>
+            )}
+            <button ref={nextRef} type="button" className="btn-primary mt-3" onClick={next}>
+              {rounds !== undefined && count >= rounds ? 'See results' : 'Next'}{' '}
+              <kbd className="text-xs opacity-70">↵</kbd>
+            </button>
+          </div>
+          <div className="hidden shrink-0 flex-col items-center sm:flex">
+            <span className="mb-1 max-w-[9rem] rounded-xl bg-surface px-2 py-1 text-center text-xs font-bold shadow">
+              {answer.correct
+                ? ACE_LINES.correct[count % ACE_LINES.correct.length]
+                : (mistakeNote ?? ACE_LINES.mistake)}
+            </span>
+            <Ace
+              size={74}
+              mood={answer.correct ? 'happy' : 'encouraging'}
+              pose={answer.correct ? 'thumbsUp' : 'idle'}
+              animate={!reduced}
+            />
+          </div>
         </div>
       )}
     </div>

@@ -4,9 +4,10 @@ import { PlayingCard } from './PlayingCard';
 
 const SUIT_CLS = {
   S: 'text-ink',
-  H: 'text-[#b91c1c] dark:text-[#f87171]',
-  D: 'text-[#1d4ed8] dark:text-[#93b4ff]',
-  C: 'text-[#166534] dark:text-[#4ade80]',
+  // Dark variants are light enough for 4.5:1 on the brighter violet surfaces.
+  H: 'text-[#b91c1c] dark:text-[#ffb3b3]',
+  D: 'text-[#1d4ed8] dark:text-[#bccfff]',
+  C: 'text-[#166534] dark:text-[#7ee8a8]',
 } as const;
 
 /**

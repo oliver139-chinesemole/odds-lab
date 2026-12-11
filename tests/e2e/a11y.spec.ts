@@ -32,34 +32,44 @@ const ROUTES = [
   '/practice',
 ];
 
+// Both themes, with reduced motion on and off (redesign spec §7, step C).
 for (const theme of ['dark', 'light'] as const) {
-  test(`no serious accessibility violations (${theme} theme)`, async ({ page }) => {
-    test.setTimeout(240_000);
-    await page.addInitScript((theme) => {
-      localStorage.setItem(
-        'oddslab:v1',
-        JSON.stringify({ version: 1, state: { ageGate: 'adult', settings: { theme, reducedMotion: 'on' } } }),
+  for (const motion of ['on', 'off'] as const)
+    test(`no serious accessibility violations (${theme} theme, reduced motion ${motion})`, async ({
+      page,
+    }) => {
+      test.setTimeout(300_000);
+      await page.addInitScript(
+        ([theme, motion]) => {
+          localStorage.setItem(
+            'oddslab:v1',
+            JSON.stringify({
+              version: 1,
+              state: { ageGate: 'adult', settings: { theme, reducedMotion: motion } },
+            }),
+          );
+        },
+        [theme, motion],
       );
-    }, theme);
-    const problems: string[] = [];
-    for (const route of ROUTES) {
-      await page.goto(route);
-      await page.waitForLoadState('networkidle');
-      await page.waitForTimeout(400);
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
-      for (const v of results.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) {
-        problems.push(
-          `${route} [${v.impact}] ${v.id}: ${v.nodes
-            .slice(0, 3)
-            .map((n) => n.target.join(' '))
-            .join(' | ')}`,
-        );
+      const problems: string[] = [];
+      for (const route of ROUTES) {
+        await page.goto(route);
+        await page.waitForLoadState('networkidle');
+        await page.waitForTimeout(400);
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+        for (const v of results.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical')) {
+          problems.push(
+            `${route} [${v.impact}] ${v.id}: ${v.nodes
+              .slice(0, 3)
+              .map((n) => n.target.join(' '))
+              .join(' | ')}`,
+          );
+        }
       }
-    }
-    expect(problems, problems.join('\n')).toEqual([]);
-  });
+      expect(problems, problems.join('\n')).toEqual([]);
+    });
 }
 
 test('no horizontal scrolling at 360px on any page (real phone emulation)', async ({ browser }) => {
@@ -98,6 +108,16 @@ test('interactive states have no serious violations', async ({ page }) => {
   test.setTimeout(180_000);
   const problems: string[] = [];
   const check = async (label: string) => {
+    // Let one-off animations (a feedback card fading in) finish: mid-fade text isn't a real contrast
+    // failure. Endless ones (Ace bobbing) are skipped, since they never finish.
+    await page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+    );
     const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     for (const v of r.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical'))
       problems.push(

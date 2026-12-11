@@ -6,8 +6,8 @@ import { STORAGE_KEY } from '../store/storage';
 export default function Privacy() {
   usePageMeta(STATIC_META.privacy);
   return (
-    <article className="prose-lab mx-auto max-w-3xl">
-      <h1 className="text-3xl font-extrabold">Privacy</h1>
+    <article className="prose-lab card mx-auto max-w-3xl">
+      <h1 className="text-4xl font-bold">Privacy</h1>
       <p>
         {SITE_NAME} has <strong>no accounts, no tracking and no analytics</strong>. There is no server-side
         database: the site is a set of static files, and everything you do happens in your browser.

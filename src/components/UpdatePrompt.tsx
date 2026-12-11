@@ -19,7 +19,7 @@ export function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed bottom-4 left-1/2 z-40 flex w-[min(92vw,28rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-best bg-surface p-3 text-sm shadow-xl print:hidden"
+      className="fixed bottom-24 left-1/2 z-40 flex w-[min(92vw,28rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-[22px] border-2 border-goldFill bg-surface p-3 text-sm shadow-xl md:bottom-4 print:hidden"
       data-testid="update-prompt"
     >
       <span className="flex-1">

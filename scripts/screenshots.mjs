@@ -16,7 +16,11 @@ const levels = {
 };
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1200, height: 820 }, deviceScaleFactor: 1 });
+const ctx = await browser.newContext({
+  viewport: { width: 1200, height: 820 },
+  deviceScaleFactor: 1,
+  serviceWorkers: 'block', // no "ready to work offline" toast in the shots
+});
 await ctx.addInitScript((levels) => {
   localStorage.setItem(
     'oddslab:v1',

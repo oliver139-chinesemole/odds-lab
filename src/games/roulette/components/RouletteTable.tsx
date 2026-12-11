@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { fracToNumber } from '../../../core/combinatorics';
 import { formatChips, formatPercent, formatSigned } from '../../../core/format';
 import { formatSeed, mulberry32 } from '../../../core/rng';
-import { ChipSelector } from '../../../components/Chip';
+import { Chip, ChipSelector } from '../../../components/Chip';
 import { StatCard } from '../../../components/ui';
 import type { TableEvent } from '../../../features/campaign/types';
 import type { DecisionLog } from '../../../features/trainer/types';
@@ -13,6 +13,8 @@ import { useDealDelay } from '../../../store/hooks';
 import { BET_INFO, betEV, outsideNumbers, settle, type BetType, type PlacedBet } from '../engine';
 import { colorOf, DOUBLE_ZERO, pocketLabel, spinWheel, type WheelType } from '../wheel';
 import { emitDecision } from '../../../store/sessionLog';
+import { playSound } from '../../../store/sound';
+import { FeltPrint, RouletteWheel } from '../../../components/club/TablePieces';
 
 export interface RouletteSummary {
   spins: number;
@@ -82,6 +84,12 @@ export function RouletteTable({
   const betStart = useRef(performance.now());
   const dealDelay = useDealDelay();
   const updateProgress = useApp((s) => s.updateProgress);
+  const sound = useApp((s) => s.settings.sound);
+  // What the wheel shows: the pocket the engine chose for the latest spin, and how many spins so far.
+  const [wheelView, setWheelView] = useState<{ pocket: number | null; spins: number }>({
+    pocket: null,
+    spins: 0,
+  });
   const edge = -fracToNumber(betEV('red', wheel));
   const total = Object.values(bets).reduce((s, b) => s + b.amount, 0);
   const activeEvents = events.filter((e) => e.at === n);
@@ -97,8 +105,9 @@ export function RouletteTable({
         const cur = b[key];
         return { ...b, [key]: { type, numbers, label, amount: (cur?.amount ?? 0) + amt } };
       });
+      if (sound) playSound('clack');
     },
-    [phase, chips, chip],
+    [phase, chips, chip, sound],
   );
 
   const finish = useCallback(
@@ -170,6 +179,8 @@ export function RouletteTable({
     expected.current += exp;
     const pocket = spinWheel(rng.current, wheel);
     setLast(bets);
+    // The result is already decided; the wheel animation only shows it.
+    setWheelView((v) => ({ pocket, spins: v.spins + 1 }));
     setPhase('spinning');
     const finishSpin = () => {
       const net = placed.reduce((s, b) => s + settle(b, pocket), 0);
@@ -280,10 +291,16 @@ export function RouletteTable({
         key={key}
         type="button"
         onClick={() => add(key, type, outsideNumbers(type, index), label)}
-        className={`min-h-[40px] rounded border border-feltInk/40 px-1 text-xs font-semibold ${amt ? 'bg-accent/30 ring-2 ring-accent' : 'hover:bg-black/20'}`}
+        data-active={!!amt}
+        className="bet-spot min-h-[40px] px-1 text-xs font-semibold"
       >
         {label}
         {amt ? ` (${amt})` : ''}
+        {amt ? (
+          <span aria-hidden="true" className="anim-bet-in ml-1 inline-flex align-middle">
+            <Chip value={amt} size={18} />
+          </span>
+        ) : null}
         {overlay && (
           <span className="block text-[10px] font-normal opacity-80">pays {BET_INFO[type].pays}:1</span>
         )}
@@ -292,7 +309,7 @@ export function RouletteTable({
   };
 
   return (
-    <div className="space-y-4" data-testid="roulette-table">
+    <div className="space-y-4" data-testid="roulette-table" data-world="roulette">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatCard label="Chips" value={formatChips(chips)} sub={`Started with ${formatChips(start)}`} />
         <StatCard
@@ -308,7 +325,6 @@ export function RouletteTable({
           label="Result vs expected"
           value={formatSigned(chips - start, 0)}
           sub={`Expected ${formatSigned(expected.current, 1)}`}
-          tone={chips >= start ? 'best' : 'mistake'}
         />
       </div>
       {activeEvents.length > 0 && phase !== 'spinning' && (
@@ -322,8 +338,14 @@ export function RouletteTable({
       )}
       <div className="felt space-y-3 p-3 sm:p-5">
         <div className="flex flex-wrap items-center gap-3">
+          <RouletteWheel
+            wheel={wheel}
+            pocket={wheelView.pocket}
+            spins={wheelView.spins}
+            durationMs={Math.max(0, dealDelay * 3 - 100)}
+          />
           <div
-            className={`num flex h-16 w-16 items-center justify-center rounded-full text-2xl font-extrabold ${result && phase !== 'spinning' ? POCKET_CLS[colorOf(result.pocket)] : 'bg-black/30'}`}
+            className={`num flex h-14 w-14 items-center justify-center rounded-full text-2xl font-extrabold shadow ${result && phase !== 'spinning' ? POCKET_CLS[colorOf(result.pocket)] : 'bg-black/30'}`}
             aria-live="off"
           >
             {phase === 'spinning' ? '…' : result ? pocketLabel(result.pocket) : '–'}
@@ -360,6 +382,12 @@ export function RouletteTable({
             ))}
           </ol>
         </div>
+        <FeltPrint
+          lines={[
+            `SINGLE NUMBER PAYS ${BET_INFO.straight.pays} TO 1 · RED OR BLACK PAYS ${BET_INFO.red.pays} TO 1`,
+            wheel === 'european' ? 'SINGLE-ZERO WHEEL' : 'DOUBLE-ZERO WHEEL',
+          ]}
+        />
         <div
           className="grid gap-1"
           style={{ gridTemplateColumns: wheel === 'american' ? 'repeat(2, minmax(0, 1fr))' : '1fr' }}

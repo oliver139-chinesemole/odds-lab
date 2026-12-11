@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { cardName, drawFromShoe, newShoe, cutCardReached, type ShoeState } from '../../../core/cards';
 import { formatChips, formatPercent, formatSigned } from '../../../core/format';
 import { deriveSeed, formatSeed, mulberry32 } from '../../../core/rng';
-import { Chip, ChipSelector } from '../../../components/Chip';
+import { ChipSelector } from '../../../components/Chip';
+import { BetChips, FeltPrint } from '../../../components/club/TablePieces';
 import { Hand } from '../../../components/PlayingCard';
 import { StatCard } from '../../../components/ui';
 import type { TableEvent } from '../../../features/campaign/types';
@@ -11,8 +12,16 @@ import { announce } from '../../../store/announce';
 import { setSeed } from '../../../store/diagnostics';
 import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
-import { playTone } from '../../../store/sound';
-import { BET_LABELS, dealRound, handTotal, settleBet, type BaccaratBet, type BaccaratRound } from '../engine';
+import { playSound, playTone } from '../../../store/sound';
+import {
+  BET_LABELS,
+  dealRound,
+  handTotal,
+  PAYOUTS,
+  settleBet,
+  type BaccaratBet,
+  type BaccaratRound,
+} from '../engine';
 import { enumerateBaccarat } from '../probability';
 import { emitDecision } from '../../../store/sessionLog';
 
@@ -157,8 +166,9 @@ export function BaccaratTable({
         const add = Math.min(chip, room, maxBet - cur[b]);
         return add > 0 ? { ...cur, [b]: cur[b] + add } : cur;
       });
+      if (sound) playSound('clack');
     },
-    [phase, sideBets, chips, chip, maxBet],
+    [phase, sideBets, chips, chip, maxBet, sound],
   );
 
   const deal = useCallback(() => {
@@ -208,6 +218,7 @@ export function BaccaratTable({
     );
     setFeedback(fb);
     if (sound && fb.length) playTone(fb.every((f) => f.ok));
+    if (sound) playSound('flick');
     setRound(r);
     setLastBets(bets);
     setPhase('dealing');
@@ -327,7 +338,7 @@ export function BaccaratTable({
   const showResult = phase === 'result' || phase === 'limit' || finished;
 
   return (
-    <div className="space-y-4" data-testid="baccarat-table">
+    <div className="space-y-4" data-testid="baccarat-table" data-world="baccarat">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatCard label="Chips" value={formatChips(chips)} sub={`Started with ${formatChips(start)}`} />
         <StatCard
@@ -339,7 +350,6 @@ export function BaccaratTable({
           label="Result vs expected"
           value={formatChips(chips - start)}
           sub={`Expected ${formatSigned(stats.expected, 1)}`}
-          tone={chips - start >= 0 ? 'best' : 'mistake'}
         />
       </div>
 
@@ -379,14 +389,22 @@ export function BaccaratTable({
             {round.outcome === 'tie'
               ? `Tie ${round.playerTotal}–${round.bankerTotal}`
               : `${round.outcome === 'player' ? 'Player' : 'Banker'} wins ${Math.max(round.playerTotal, round.bankerTotal)}–${Math.min(round.playerTotal, round.bankerTotal)}`}
-            <span className={`ml-2 ${lastNet >= 0 ? 'text-best' : 'text-mistake'}`}>
+            {/* Same neutral look for a win and a loss: the app celebrates decisions, not chips. */}
+            <span className="result-chip ml-2">
               {lastNet >= 0 ? '+' : '−'}
               {formatChips(Math.abs(lastNet))}
             </span>
           </p>
         )}
 
-        <div className="mt-4 grid grid-cols-3 gap-2" role="group" aria-label="Bets">
+        <FeltPrint
+          className="mt-3"
+          lines={[
+            `BANKER PAYS ${PAYOUTS.banker} TO 1 · PLAYER PAYS ${PAYOUTS.player} TO 1`,
+            `TIE PAYS ${PAYOUTS.tie} TO 1`,
+          ]}
+        />
+        <div className="mt-2 grid grid-cols-3 gap-2" role="group" aria-label="Bets">
           {MAIN.map((b) => (
             <button
               key={b}
@@ -394,7 +412,8 @@ export function BaccaratTable({
               onClick={() => addBet(b)}
               disabled={phase !== 'betting'}
               aria-keyshortcuts={HOTKEYS[b]}
-              className={`flex min-h-[88px] flex-col items-center justify-center gap-1 rounded-xl border-2 p-2 ${bets[b] ? 'border-accent bg-black/20' : 'border-feltInk/40 hover:border-feltInk'} disabled:cursor-default`}
+              data-active={bets[b] > 0}
+              className="bet-spot flex min-h-[88px] flex-col items-center justify-center gap-1 p-2 disabled:cursor-default"
             >
               <span className="font-bold">
                 {BET_LABELS[b]} <kbd className="text-xs opacity-70">{HOTKEYS[b]?.toUpperCase()}</kbd>
@@ -409,8 +428,8 @@ export function BaccaratTable({
               )}
               {bets[b] > 0 && (
                 <span className="flex items-center gap-1">
-                  <Chip value={bets[b]} size={28} />
-                  <span className="num font-semibold">{bets[b]}</span>
+                  <BetChips amount={bets[b]} />
+                  <span className="sr-only">Bet: {bets[b]}</span>
                 </span>
               )}
             </button>
@@ -424,7 +443,8 @@ export function BaccaratTable({
                 type="button"
                 onClick={() => addBet(b)}
                 disabled={phase !== 'betting'}
-                className={`rounded-lg border p-2 text-sm ${bets[b] ? 'border-accent bg-black/20' : 'border-feltInk/30 hover:border-feltInk'}`}
+                data-active={bets[b] > 0}
+                className="bet-spot p-2 text-sm"
               >
                 {BET_LABELS[b]} · pays 11:1
                 {overlay && <span className="num opacity-80"> · edge {formatPercent(ex.houseEdge[b])}</span>}

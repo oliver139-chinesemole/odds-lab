@@ -22,7 +22,9 @@ import {
   rollDice,
   type Roll,
 } from '../engine';
-import { Dice } from './CrapsDemos';
+import { ClubDice, FeltPrint } from '../../../components/club/TablePieces';
+import { Chip } from '../../../components/Chip';
+import { playSound } from '../../../store/sound';
 import { emitDecision } from '../../../store/sessionLog';
 
 type BetId = 'pass' | 'dontpass' | 'odds' | 'place6' | 'place8' | 'field' | 'any7' | 'hard8' | 'yo' | 'big8';
@@ -96,6 +98,7 @@ export function CrapsTable({
   const t0 = useRef(performance.now());
   const dealDelay = useDealDelay();
   const updateProgress = useApp((s) => s.updateProgress);
+  const sound = useApp((s) => s.settings.sound);
   const onTable = Object.values(bets).reduce((s, x) => s + (x ?? 0), 0);
   const activeEvents = events.filter((e) => e.at === n);
   const passEdge = -fracToNumber(passEV());
@@ -116,9 +119,10 @@ export function CrapsTable({
         const amt = Math.min(chip, room, cap);
         return amt > 0 ? { ...b, [id]: (b[id] ?? 0) + amt } : b;
       });
+      if (sound) playSound('clack');
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [phase, chips, chip, point, bets.pass, bets.odds],
+    [phase, chips, chip, point, bets.pass, bets.odds, sound],
   );
 
   const finish = useCallback(
@@ -344,7 +348,8 @@ export function CrapsTable({
         type="button"
         disabled={phase !== 'play' || !canPlace(id)}
         onClick={() => add(id)}
-        className={`min-h-[56px] rounded-lg border p-2 text-left text-sm disabled:opacity-40 ${amt ? 'border-accent bg-accent/20' : 'border-feltInk/40 hover:border-feltInk'}`}
+        data-active={!!amt}
+        className="bet-spot min-h-[56px] p-2 text-left text-sm disabled:opacity-40"
       >
         <span className="font-bold">
           {INFO[id].label}{' '}
@@ -354,13 +359,20 @@ export function CrapsTable({
           pays {INFO[id].pays}
           {overlay && ` · edge ${formatPercent(edge)}`}
         </span>
-        {amt ? <span className="num text-xs font-bold">bet {amt}</span> : null}
+        {amt ? (
+          <span className="num flex items-center gap-1 text-xs font-bold">
+            <span aria-hidden="true" className="anim-bet-in inline-flex">
+              <Chip value={amt} size={18} />
+            </span>
+            bet {amt}
+          </span>
+        ) : null}
       </button>
     );
   };
 
   return (
-    <div className="space-y-4" data-testid="craps-table">
+    <div className="space-y-4" data-testid="craps-table" data-world="craps">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatCard
           label="Chips (not on table)"
@@ -380,7 +392,6 @@ export function CrapsTable({
           label="Result vs expected"
           value={formatSigned(chips - start, 0)}
           sub={`Expected ${formatSigned(expected.current, 1)}`}
-          tone={chips >= start ? 'best' : 'mistake'}
         />
       </div>
       {activeEvents.length > 0 && (
@@ -395,16 +406,15 @@ export function CrapsTable({
       <div className="felt space-y-3 p-3 sm:p-5">
         <div className="flex flex-wrap items-center gap-4">
           {last ? (
-            <Dice roll={last.roll} />
+            <ClubDice d1={last.roll.d1} d2={last.roll.d2} rollKey={n} />
           ) : (
             <span className="text-sm opacity-80">Place a pass-line bet and roll.</span>
           )}
           {last && (
             <p className="text-sm">
               {last.text}{' '}
-              <span className={last.net >= 0 ? 'text-best' : 'text-mistake'}>
-                {formatSigned(last.net, 0)}
-              </span>
+              {/* Same neutral look for a win and a loss: the app celebrates decisions, not chips. */}
+              <span className="result-chip">{formatSigned(last.net, 0)}</span>
             </p>
           )}
           <span className="num text-xs opacity-70">Session #{formatSeed(seed)}</span>
@@ -416,6 +426,12 @@ export function CrapsTable({
             ))}
           </ol>
         </div>
+        <FeltPrint
+          lines={[
+            `PASS LINE PAYS ${INFO.pass.pays.replace(':', ' TO ')} · ODDS PAY TRUE ODDS`,
+            'SEVEN OUT ENDS THE ROUND',
+          ]}
+        />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {(
             [

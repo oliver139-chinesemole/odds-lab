@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { SITE_NAME } from '../config';
 import { useApp } from '../store/appStore';
+import { AceHead } from './mascot/Ace';
 
 /**
  * First-visit age confirmation. Two equally weighted choices, nothing pre-selected,
@@ -43,7 +44,10 @@ export function AgeGate() {
         aria-labelledby="minor-h"
       >
         <div className="card max-w-md text-center">
-          <h1 id="minor-h" className="text-2xl font-bold">
+          <span className="flex justify-center">
+            <AceHead size={56} />
+          </span>
+          <h1 id="minor-h" className="mt-3 text-3xl font-bold">
             {SITE_NAME} is for adults
           </h1>
           <p className="mt-3 text-muted">
@@ -61,18 +65,21 @@ export function AgeGate() {
   if (age !== 'unknown') return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
       <div
         ref={box}
         role="dialog"
         aria-modal="true"
         aria-labelledby="age-h"
         aria-describedby="age-d"
-        className="max-h-[90vh] w-full max-w-[30rem] overflow-y-auto rounded-2xl border border-border bg-surface p-6 text-ink"
+        className="card max-h-[90vh] w-full max-w-[30rem] overflow-y-auto !p-6 text-ink"
       >
-        <h1 id="age-h" className="text-2xl font-bold">
-          Welcome to {SITE_NAME}
-        </h1>
+        <div className="flex items-center gap-3">
+          <AceHead size={48} />
+          <h1 id="age-h" className="text-3xl font-bold">
+            Welcome to {SITE_NAME}
+          </h1>
+        </div>
         <p id="age-d" className="mt-3 text-muted">
           {SITE_NAME} is a free educational site about the math of casino games. No real money is ever
           involved. Please confirm your age to continue.

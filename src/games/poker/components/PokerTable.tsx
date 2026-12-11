@@ -10,7 +10,8 @@ import { announce } from '../../../store/announce';
 import { setSeed } from '../../../store/diagnostics';
 import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
-import { playTone } from '../../../store/sound';
+import { playSound, playTone } from '../../../store/sound';
+import { BetChips, FeltPrint } from '../../../components/club/TablePieces';
 import {
   BOT_PROFILES,
   PROFILE_BY_ID,
@@ -172,6 +173,7 @@ export function PokerTable({
     const h = newHand(seats, btn, sb, bb, mulberry32(deriveSeed(seed, n)));
     rng.current = mulberry32(deriveSeed(seed ^ 0x5bd1e995, n));
     setButton(btn);
+    if (sound) playSound('flick');
     setHand(h);
     setReview([]);
     setPhase(h.street === 'done' ? 'over' : 'playing');
@@ -179,7 +181,7 @@ export function PokerTable({
     announce(
       `New hand. You hold ${h.seats[0].hole.map((c) => cardName(cardFromIndex(c))).join(' and ')}. You are ${positionOf(0, btn, seats.length)}.`,
     );
-  }, [phase, table, button, sb, bb, seed, n, startStack]);
+  }, [phase, table, button, sb, bb, seed, n, startStack, sound]);
 
   const rebuys = useRef(0);
   const endHand = useCallback(
@@ -246,6 +248,7 @@ export function PokerTable({
       } else
         setReview((r) => [...r, { street: hand.street, action: type, text: 'Not graded.', correct: null }]);
       const next = act(hand, type, to);
+      if (sound && (type === 'call' || type === 'bet' || type === 'raise')) playSound('clack');
       setHand(next);
       started.current = performance.now();
       if (next.street === 'done') endHand(next);
@@ -348,7 +351,7 @@ export function PokerTable({
   const sizeIdx = Math.min(size, Math.max(0, sizes.length - 1));
 
   return (
-    <div className="space-y-4" data-testid="poker-table">
+    <div className="space-y-4" data-testid="poker-table" data-world="poker">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatCard
           label="Your stack"
@@ -387,7 +390,7 @@ export function PokerTable({
             return (
               <li
                 key={i}
-                className={`rounded-lg bg-black/25 p-2 text-sm ${hand?.toAct === i && phase === 'playing' ? 'ring-2 ring-accent' : ''} ${s?.folded ? 'opacity-50' : ''}`}
+                className={`felt-hud p-2 text-sm ${hand?.toAct === i && phase === 'playing' ? 'ring-2 ring-accent' : ''} ${s?.folded ? 'opacity-50' : ''}`}
               >
                 <div className="flex items-center justify-between gap-1">
                   <strong>{p.name}</strong>
@@ -414,7 +417,8 @@ export function PokerTable({
           })}
         </ul>
 
-        <div className="flex flex-wrap items-center justify-center gap-4 rounded-xl bg-black/15 p-3">
+        <FeltPrint lines={[`NO-LIMIT TEXAS HOLD'EM · BLINDS ${sb} / ${bb}`]} />
+        <div className="flex flex-wrap items-center justify-center gap-4 rounded-2xl bg-black/15 p-3">
           <div className="flex min-h-[3.5rem] gap-1.5" aria-label="Board">
             {hand && hand.board.length > 0 ? (
               hand.board.map((c, i) => <PlayingCard key={i} card={cardFromIndex(c)} size="sm" dealt />)
@@ -422,7 +426,21 @@ export function PokerTable({
               <span className="self-center text-sm opacity-70">No board yet</span>
             )}
           </div>
-          <div className="num text-lg font-bold">Pot {pot}</div>
+          <div className="flex items-center gap-2">
+            {/* At the end of a hand the pot slides toward whoever won it: the same motion for a win or a loss. */}
+            <span
+              className={
+                hand?.result && phase !== 'playing'
+                  ? hand.result.winners.some((w) => w.seat === 0)
+                    ? 'anim-pot-down'
+                    : 'anim-pot-up'
+                  : ''
+              }
+            >
+              <BetChips amount={pot} />
+            </span>
+            <div className="num text-lg font-bold">Pot {pot}</div>
+          </div>
           {hand && (
             <span className="num text-xs opacity-70">
               Hand #{formatSeed(deriveSeed(seed, Math.max(0, n - (phase === 'playing' ? 0 : 1))))}
@@ -442,7 +460,7 @@ export function PokerTable({
             </p>
           )}
           {overlayInfo && (
-            <div className="num rounded-lg bg-black/25 p-2 text-xs">
+            <div className="felt-hud num p-2 text-xs">
               <div>
                 Equity vs their ranges: <strong>{formatPercent(overlayInfo.eq, 0)}</strong>
               </div>
@@ -464,16 +482,12 @@ export function PokerTable({
         {L && hand && (
           <div className="space-y-2">
             <div role="group" aria-label="Your action" className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn border border-feltInk/40 bg-black/20 text-feltInk"
-                onClick={() => heroAct('fold')}
-              >
+              <button type="button" className="btn felt-action" onClick={() => heroAct('fold')}>
                 Fold <kbd className="text-xs opacity-70">F</kbd>
               </button>
               <button
                 type="button"
-                className="btn border border-feltInk/40 bg-black/20 text-feltInk"
+                className="btn felt-action"
                 onClick={() => heroAct(L.canCheck ? 'check' : 'call')}
               >
                 {L.canCheck ? 'Check' : `Call ${L.toCall}`} <kbd className="text-xs opacity-70">C</kbd>
@@ -481,7 +495,7 @@ export function PokerTable({
               {L.canRaise && sizes[sizeIdx] && (
                 <button
                   type="button"
-                  className="btn border border-accent bg-accent/20 text-feltInk"
+                  className="btn felt-action !border-accent"
                   onClick={() => heroAct(hand.currentBet === 0 ? 'bet' : 'raise', sizes[sizeIdx].to)}
                 >
                   {hand.currentBet === 0 ? 'Bet' : 'Raise to'} {sizes[sizeIdx].to}{' '}

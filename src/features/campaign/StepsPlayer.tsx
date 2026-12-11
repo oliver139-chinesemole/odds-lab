@@ -10,6 +10,11 @@ import { CoachBubble } from './Coach';
 import { DEAL_RENDERERS } from './players';
 import type { LevelDef, LevelStep } from './types';
 import { emitDecision } from '../../store/sessionLog';
+import { Ace } from '../../components/mascot/Ace';
+import type { WorldId } from '../../design/worlds';
+import { useApp } from '../../store/appStore';
+import { useReducedMotion } from '../../store/hooks';
+import { playTone } from '../../store/sound';
 
 const CLOSE_CALL = 0.0025;
 
@@ -48,6 +53,13 @@ export function StepsPlayer({
   const [answered, setAnswered] = useState<null | { correct: boolean; consequence?: string }>(null);
   const started = useRef(performance.now());
   const container = useRef<HTMLDivElement>(null);
+  const sound = useApp((s) => s.settings.sound);
+  const reduced = useReducedMotion();
+  const world = level.world as WorldId;
+  /** Record an answer: feedback sound (if on) and Ace's reaction come from the same flag. */
+  const react = (correct: boolean) => {
+    if (sound) playTone(correct);
+  };
   const step = steps[i];
   // Move focus to each new step so keyboard and screen-reader users start at its content.
   useEffect(() => {
@@ -65,18 +77,47 @@ export function StepsPlayer({
 
   return (
     <div ref={container} tabIndex={-1} className="space-y-4 focus:outline-none" data-testid="steps-player">
-      <p className="chip-label">
-        Step {i + 1} of {steps.length}
-      </p>
+      <div className="flex items-center gap-3">
+        <p className="chip-label shrink-0">
+          Step {i + 1} of {steps.length}
+        </p>
+        {/* Progress as a rail of chips: done, current (gold), to come. */}
+        <ol className="flex flex-1 flex-wrap items-center gap-1" aria-hidden="true">
+          {steps.map((_, k) => (
+            <li
+              key={k}
+              className={`h-3.5 w-3.5 rounded-full border-2 ${
+                k < i
+                  ? 'border-best bg-best'
+                  : k === i
+                    ? 'border-goldFill bg-goldFill'
+                    : 'border-border bg-surface2'
+              }`}
+            />
+          ))}
+        </ol>
+      </div>
       {step.kind === 'say' && (
         <>
-          <CoachBubble lines={[step.text]} />
+          <CoachBubble
+            lines={[step.text]}
+            mood={Demo ? 'teaching' : 'happy'}
+            pose={Demo ? 'point' : 'idle'}
+          />
           <ScriptedHand level={level} index={step.hand} />
           {Demo && (
-            <div className="card">
-              <Suspense fallback={<Loading />}>
-                <Demo />
-              </Suspense>
+            <div className="card overflow-hidden !p-0" data-world={world}>
+              <p
+                className="px-4 py-1.5 font-display text-sm font-semibold uppercase tracking-[0.18em] text-white"
+                style={{ background: 'linear-gradient(90deg, rgb(var(--world-1)), rgb(var(--world-3)))' }}
+              >
+                Try it!
+              </p>
+              <div className="p-4 sm:p-6">
+                <Suspense fallback={<Loading />}>
+                  <Demo />
+                </Suspense>
+              </div>
             </div>
           )}
           <button type="button" className="btn-primary" onClick={next}>
@@ -93,6 +134,7 @@ export function StepsPlayer({
             q={step.q}
             onAnswered={(correct, answer) => {
               setAnswered({ correct });
+              react(correct);
               emitDecision(onDecision, {
                 spot: step.spot ?? `${level.id}-q${i}`,
                 choice: String(answer),
@@ -104,14 +146,15 @@ export function StepsPlayer({
             }}
           />
           {answered && (
-            <>
+            // The question card already shows Ace's reaction; here only the coach's tip and Continue.
+            <div className="mt-3">
               {!answered.correct && level.coach.onMistake && (
-                <p className="mt-3 text-sm italic text-muted">Ace: {level.coach.onMistake}</p>
+                <p className="mb-2 text-sm italic text-muted">Ace: {level.coach.onMistake}</p>
               )}
-              <button type="button" className="btn-primary mt-3" onClick={next} autoFocus>
+              <button type="button" className="btn-primary" onClick={next} autoFocus>
                 Continue →
               </button>
-            </>
+            </div>
           )}
         </div>
       )}
@@ -132,6 +175,7 @@ export function StepsPlayer({
                   onClick={() => {
                     const correct = choiceIsCorrect(step, k);
                     setAnswered({ correct, consequence: o.consequence });
+                    react(correct);
                     const bestIdx = step.options.findIndex((_, j) => choiceIsCorrect(step, j));
                     emitDecision(onDecision, {
                       spot: step.spot,
@@ -142,17 +186,28 @@ export function StepsPlayer({
                       correct,
                     });
                   }}
-                  className={`btn justify-start border text-left disabled:opacity-100 ${
+                  className={`btn !justify-start !rounded-2xl border-2 !py-3 text-left disabled:opacity-100 ${
                     answered
                       ? good
                         ? 'border-best bg-best/15'
                         : picked
                           ? 'border-mistake bg-mistake/15'
                           : 'border-border opacity-60'
-                      : 'border-border bg-surface2 hover:border-best'
+                      : 'border-border bg-surface2 hover:-translate-y-0.5 hover:border-accent'
                   }`}
                 >
-                  <span aria-hidden="true">
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold ${
+                      answered
+                        ? good
+                          ? 'bg-best text-bg'
+                          : picked
+                            ? 'bg-mistake text-bg'
+                            : 'bg-surface'
+                        : 'bg-goldFill text-onAccent'
+                    }`}
+                  >
                     {answered ? (good ? '✓' : picked ? '✗' : '·') : String.fromCharCode(65 + k)}
                   </span>
                   {o.label}
@@ -163,15 +218,29 @@ export function StepsPlayer({
           {answered && (
             <div
               role="status"
-              className={`rounded-lg border-l-4 p-3 text-sm ${answered.correct ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}
+              className={`flex items-end gap-3 rounded-[22px] border-2 p-4 pr-3 ${
+                answered.correct ? 'border-best/70 bg-best/15' : 'border-mistake/70 bg-mistake/15'
+              } ${reduced ? '' : answered.correct ? 'anim-slide-up' : 'anim-slide-up anim-shake'}`}
             >
-              <strong>{answered.correct ? '✓ Good call.' : '✗ Not the best choice.'}</strong>{' '}
-              {answered.consequence}
-              <div>
-                <button type="button" className="btn-primary mt-3" onClick={next} autoFocus>
-                  Continue →
-                </button>
+              <div className="min-w-0 flex-1 text-sm">
+                <strong className="font-display text-lg">
+                  {answered.correct ? '✓ Good call.' : '✗ Not the best choice.'}
+                </strong>{' '}
+                <span className="block sm:inline">{answered.consequence}</span>
+                <div>
+                  <button type="button" className="btn-primary mt-3" onClick={next} autoFocus>
+                    Continue →
+                  </button>
+                </div>
               </div>
+              <Ace
+                size={70}
+                mood={answered.correct ? 'happy' : 'encouraging'}
+                pose={answered.correct ? 'thumbsUp' : 'idle'}
+                world={world}
+                animate={!reduced}
+                className="hidden sm:block"
+              />
             </div>
           )}
         </div>

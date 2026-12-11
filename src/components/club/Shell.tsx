@@ -16,19 +16,22 @@ const TABS: { id: TabId; label: string; to: string; Icon: typeof IconHome }[] = 
   { id: 'progress', label: 'Progress', to: '/progress', Icon: IconTrophy },
 ];
 
-export function PlayerBadge({ progress }: { progress: ProgressState }) {
+/** Total stars and the computed rank. `compact` shows just the stars (phone header). */
+export function PlayerBadge({ progress, compact }: { progress: ProgressState; compact?: boolean }) {
   const r = rankOf(progress);
   return (
     <Link
       to="/progress"
-      className="flex items-center gap-2 rounded-full border border-border bg-surface2/80 py-1 pl-1.5 pr-3 text-sm font-bold"
-      aria-label={`${r.stars} stars, rank ${r.title}. Open your progress.`}
+      className={`flex items-center gap-2 rounded-full border border-border bg-surface2/80 py-1 text-sm font-bold ${compact ? 'px-1' : 'pl-1.5 pr-3'}`}
     >
+      {/* No aria-label: the name is the visible text plus a few hidden words (label in name, WCAG 2.5.3). */}
       <span className="num flex items-center gap-1 rounded-full bg-goldFill px-2 py-0.5 text-onAccent">
         <Star filled size={14} />
         {r.stars}
       </span>
-      <span className="font-display">{r.title}</span>
+      <span className="sr-only"> stars, rank</span>
+      <span className={compact ? 'sr-only' : 'font-display'}> {r.title}</span>
+      <span className="sr-only">. Open your progress</span>
     </Link>
   );
 }

@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
-import { GAMES, SITE_NAME } from '../config';
+import { HomeHero, QuickPlay, WorldTiles } from '../components/club/Home';
+import { GAMES } from '../config';
 import { useApp } from '../store/appStore';
+import { useReducedMotion } from '../store/hooks';
 import { STATIC_META, usePageMeta } from '../seo';
 
 const PATH = [
@@ -8,70 +10,77 @@ const PATH = [
     to: '/basics',
     title: 'Probability basics',
     lesson: 'basics',
+    world: 'basics',
     note: 'Chance, expected value, house edge',
   },
-  { to: '/baccarat', title: 'Baccarat', lesson: 'baccarat', note: 'No decisions, only bet choice' },
-  { to: '/roulette', title: 'Roulette', lesson: 'roulette', note: 'Independent spins, betting systems' },
-  { to: '/blackjack', title: 'Blackjack', lesson: 'blackjack', note: 'Decisions that change the edge' },
-  { to: '/poker', title: "Texas Hold'em", lesson: 'poker', note: 'Outs, pot odds and equity' },
+  {
+    to: '/baccarat',
+    title: 'Baccarat',
+    lesson: 'baccarat',
+    world: 'baccarat',
+    note: 'No decisions, only bet choice',
+  },
+  {
+    to: '/roulette',
+    title: 'Roulette',
+    lesson: 'roulette',
+    world: 'roulette',
+    note: 'Independent spins, betting systems',
+  },
+  {
+    to: '/blackjack',
+    title: 'Blackjack',
+    lesson: 'blackjack',
+    world: 'blackjack',
+    note: 'Decisions that change the edge',
+  },
+  {
+    to: '/poker',
+    title: "Texas Hold'em",
+    lesson: 'poker',
+    world: 'poker',
+    note: 'Outs, pot odds and equity',
+  },
 ];
 
 export default function Home() {
   usePageMeta(STATIC_META['']);
   const progress = useApp((s) => s.progress);
-  const started = Object.keys(progress.campaign.levels).length > 0;
+  const reduced = useReducedMotion();
   const lessonsDoneIn = (prefix: string) =>
     Object.keys(progress.lessons).filter((k) => k.startsWith(prefix)).length;
 
   return (
-    <div className="space-y-10">
-      <section className="felt relative overflow-hidden px-6 py-10 sm:px-10 sm:py-14">
-        <p className="chip-label text-feltInk/80">{SITE_NAME} · free · no real money</p>
-        <h1 className="mt-2 max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">
-          Learn the math behind casino games, without risking a cent
-        </h1>
-        <p className="mt-4 max-w-xl text-feltInk/90">
-          Understand the rules, see where every probability comes from, and practice making better decisions
-          with fake chips and instant feedback.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/campaign" className="btn bg-best px-6 py-3 text-lg text-bg hover:bg-best/90">
-            {started ? 'Continue campaign' : 'Start the campaign'} →
-          </Link>
-          <Link to="/bankroll" className="btn border border-feltInk/40 text-feltInk hover:bg-white/10">
-            What to expect at a real table
-          </Link>
-        </div>
-        {!started && (
-          <p className="mt-4 text-sm text-feltInk/90">
-            Already know some of this?{' '}
-            <Link to="/placement" className="font-semibold underline">
-              Take the 2-minute placement check
-            </Link>{' '}
-            to see where to start.
-          </p>
-        )}
+    <div className="space-y-12">
+      <HomeHero progress={progress} reducedMotion={reduced} />
+
+      <section aria-labelledby="worlds-h" className="space-y-3">
+        <h2 id="worlds-h" className="text-3xl font-bold">
+          Campaign worlds
+        </h2>
+        <WorldTiles progress={progress} />
       </section>
 
-      <section aria-labelledby="path-h">
-        <h2 id="path-h" className="text-2xl font-bold">
+      <section aria-labelledby="path-h" className="space-y-3">
+        <h2 id="path-h" className="text-3xl font-bold">
           Recommended learning path
         </h2>
-        <p className="mt-1 text-sm text-muted">Every step is open. This is just the order we suggest.</p>
-        <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <p className="text-sm text-muted">Every step is open. This is just the order we suggest.</p>
+        <ol className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:px-0">
           {PATH.map((s, i) => {
             const done = lessonsDoneIn(s.lesson) > 0;
             return (
-              <li key={s.to}>
-                <Link to={s.to} className="card flex h-full flex-col gap-1 hover:border-best">
+              <li key={s.to} data-world={s.world} className="w-56 shrink-0 sm:w-auto">
+                <Link to={s.to} className="card flex h-full flex-col gap-1 !p-4 hover:border-accent">
                   <span className="flex items-center gap-2">
                     <span
                       aria-hidden="true"
-                      className={`flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${done ? 'bg-best text-bg' : 'bg-surface2'}`}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-lg font-bold ${done ? 'bg-best text-bg' : 'text-white'}`}
+                      style={done ? undefined : { background: 'rgb(var(--world-1))' }}
                     >
                       {done ? '✓' : i + 1}
                     </span>
-                    <span className="font-bold">{s.title}</span>
+                    <span className="font-display text-lg font-semibold leading-tight">{s.title}</span>
                   </span>
                   <span className="text-sm text-muted">{s.note}</span>
                   {done && <span className="sr-only">(started)</span>}
@@ -82,14 +91,33 @@ export default function Home() {
         </ol>
       </section>
 
-      <section aria-labelledby="games-h">
-        <h2 id="games-h" className="text-2xl font-bold">
+      <section aria-labelledby="quick-h" className="space-y-3">
+        <h2 id="quick-h" className="text-3xl font-bold">
+          Quick play
+        </h2>
+        <QuickPlay />
+      </section>
+
+      <section aria-labelledby="games-h" className="space-y-3">
+        <h2 id="games-h" className="text-3xl font-bold">
           Games
         </h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {GAMES.map((g) => (
-            <Link key={g.id} to={`/${g.id}`} className="card flex flex-col gap-2 hover:border-best">
-              <span className="text-xl font-bold">{g.name}</span>
+            <Link
+              key={g.id}
+              to={`/${g.id}`}
+              data-world={g.id}
+              className="card flex flex-col gap-2 hover:border-accent"
+            >
+              <span className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="h-3 w-3 rounded-full"
+                  style={{ background: 'rgb(var(--world-1))' }}
+                />
+                <span className="font-display text-2xl font-semibold">{g.name}</span>
+              </span>
               <span className="text-sm text-muted">{g.blurb}</span>
               <span className="mt-auto text-xs font-semibold uppercase tracking-wide text-muted">
                 {g.houseBanked
@@ -98,8 +126,8 @@ export default function Home() {
               </span>
             </Link>
           ))}
-          <Link to="/bankroll" className="card flex flex-col gap-2 border-accent/60 hover:border-accent">
-            <span className="text-xl font-bold">“What to expect” simulator</span>
+          <Link to="/bankroll" className="card gold-foil flex flex-col gap-2">
+            <span className="font-display text-2xl font-semibold">“What to expect” simulator</span>
             <span className="text-sm text-muted">
               Simulate 1,000 evenings at the table and see the real range of results, including the expected
               loss.

@@ -100,6 +100,9 @@ export function Layout() {
               <span className="hidden sm:block">
                 <PlayerBadge progress={progress} />
               </span>
+              <span className="sm:hidden">
+                <PlayerBadge progress={progress} compact />
+              </span>
               <button
                 type="button"
                 className="rounded-full p-2 text-ink hover:bg-surface2"

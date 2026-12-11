@@ -15,4 +15,14 @@ export const ACE_LINES = {
   } as Record<1 | 2 | 3, string>,
   notFound: 'Hmm… this table doesn’t exist!',
   busy: 'Shuffling the numbers…',
+  // Content pages (redesign §2.2, §3.6)
+  tryIt: 'Try it! Change things and watch what happens.',
+  quizDone: 'Lesson complete. Nice work!',
+  quizRetry: 'Every try makes it stick. Want another go?',
+  progressEmpty: 'Your trophy room is empty for now. Play your first level and it starts filling up!',
+  wardrobe: 'Earn a world’s mastery badge and I’ll wear that world’s visor for you.',
+  bankroll: 'Short evenings are mostly luck. Long ones follow the house edge.',
+  placementIntro: 'A few quick questions, then I’ll suggest where to start.',
+  responsible: 'If gambling stops being fun, you’re not alone. Help is free and confidential.',
+  certificate: 'You did it. You know why the house wins, and how to make it win less.',
 };

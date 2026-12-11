@@ -10,6 +10,9 @@ import { DrillPlayer } from '../trainer/DrillPlayer';
 import { DRILL_POOLS } from '../trainer/pools';
 import type { DecisionLog } from '../trainer/types';
 import { CoachBubble } from './Coach';
+import { AceDialogue } from '../../components/club/Feedback';
+import { ResultsPanel } from '../../components/club/Results';
+import type { WorldId } from '../../design/worlds';
 import { describeObjective, gradeSession } from './grading';
 import { earnedBadges, getWorld } from './levels';
 import { BOSS_PLAYERS, type BossResult } from './players';
@@ -85,6 +88,7 @@ export function LevelRunner({
   const prev = useApp((s) => s.progress.campaign.levels[level.id]);
   const updateProgress = useApp((s) => s.updateProgress);
   const reduced = useReducedMotion();
+  const sound = useApp((s) => s.settings.sound);
   const world = getWorld(level.world);
   const BossPlayer = BOSS_PLAYERS[level.setup.game];
   const drillContext = useMemo(() => ({ rules: level.setup.rules ?? {} }), [level]);
@@ -150,10 +154,10 @@ export function LevelRunner({
 
   if (phase === 'intro') {
     return (
-      <div className="mx-auto max-w-2xl space-y-5">
-        <CoachBubble lines={level.coach.intro} />
+      <div className="mx-auto max-w-2xl space-y-5" data-world={level.world}>
+        <AceDialogue lines={level.coach.intro} world={level.world as WorldId} reducedMotion={reduced} />
         <div className="card space-y-3">
-          <h2 className="text-lg font-bold">How to earn stars</h2>
+          <h2 className="text-xl font-bold">How to earn stars</h2>
           <StarRequirements level={level} />
           {prev && (
             <p className="text-sm text-muted">
@@ -258,45 +262,20 @@ export function LevelRunner({
 
   // results
   const g = result!.grade;
-  const log = result!.log;
-  const chips = log.chips;
-  const luck = chips ? chips.end - chips.start - chips.expected : 0;
   return (
-    <div className="mx-auto max-w-2xl space-y-5" data-testid="level-results">
-      <div className="card text-center">
-        <p className="chip-label">{g.stars > 0 ? 'Level complete' : 'Not quite: try again'}</p>
-        <div className={`mt-2 ${reduced ? '' : 'deal-in'}`}>
-          <StarRow stars={g.stars} size="text-5xl" />
-        </div>
-        {result!.newBest && !practiceOnly && (
-          <p className="mt-1 text-sm font-semibold text-accent">New best!</p>
-        )}
-        <p className="num mt-4 text-lg" data-testid="result-line">
-          {chips && (
-            <>
-              Result: {chips.end - chips.start >= 0 ? '+' : '−'}
-              {formatChips(Math.abs(chips.end - chips.start))} chips{' '}
-              <span className="text-muted">
-                ({Math.abs(luck) < 0.5 ? 'about as expected' : luck < 0 ? 'bad luck' : 'good luck'})
-              </span>{' '}
-              ·{' '}
-            </>
-          )}
-          Decision quality: <strong>{Math.round(g.accuracy * 100)}%</strong>
-        </p>
-        {chips && (
-          <p className="text-sm text-muted">
-            Expected result for your bets: {chips.expected >= 0 ? '+' : '−'}
-            {Math.abs(chips.expected).toFixed(1)} chips. The difference is luck; stars only count decisions.
-          </p>
-        )}
-        {g.mistakeCost > 0 && (
-          <p className="text-sm text-muted">Mistake cost: {g.mistakeCost.toFixed(2)} units of EV.</p>
-        )}
-      </div>
-
+    <ResultsPanel
+      level={level}
+      grade={g}
+      log={result!.log}
+      newBest={result!.newBest && !practiceOnly}
+      nextHref={nextHref}
+      outro={level.coach.outro}
+      sound={sound}
+      reducedMotion={reduced}
+      onRetry={start}
+    >
       <div className="card">
-        <ul className="space-y-1 text-sm">
+        <ul className="space-y-1.5 text-sm">
           {(
             [
               ['complete', level.starText?.[0] ?? describeObjective(level.objectives.complete)],
@@ -305,12 +284,12 @@ export function LevelRunner({
             ] as const
           ).map(([k, text], i) => (
             <li key={k} className="flex gap-2">
-              <span aria-hidden="true" className={g.checks[k] ? 'text-best' : 'text-mistake'}>
+              <span aria-hidden="true" className={`font-bold ${g.checks[k] ? 'text-best' : 'text-mistake'}`}>
                 {g.checks[k] ? '✓' : '✗'}
               </span>
               <span>
                 <span className="sr-only">{g.checks[k] ? 'Passed: ' : 'Not passed: '}</span>
-                {'★'.repeat(i + 1)} {text}
+                <span className="text-accent">{'★'.repeat(i + 1)}</span> {text}
               </span>
             </li>
           ))}
@@ -319,31 +298,16 @@ export function LevelRunner({
       </div>
 
       {result!.newBadges.map((b) => (
-        <div key={b} className="rounded-xl border-2 border-accent bg-surface p-4 text-center" role="status">
+        <div key={b} className="card gold-foil text-center font-display text-lg font-semibold" role="status">
           🏅 Badge earned: <strong>{world?.badge.id === b ? world.badge.name : b}</strong>
         </div>
       ))}
 
-      <CoachBubble lines={level.coach.outro} mood={g.stars >= 2 ? 'proud' : 'thinking'} />
-
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn-secondary" onClick={start}>
-          Retry
-        </button>
-        {nextHref && g.stars > 0 && (
-          <Link to={nextHref} className="btn-primary">
-            Next level →
-          </Link>
-        )}
-        <Link to={`/campaign/${level.world}`} className="btn-ghost">
-          World map
+      {level.setup.game === 'casino-night' && g.stars > 0 && (
+        <Link to="/certificate" className="btn-primary">
+          🎓 View your certificate
         </Link>
-        {level.setup.game === 'casino-night' && g.stars > 0 && (
-          <Link to="/certificate" className="btn-primary">
-            🎓 View your certificate
-          </Link>
-        )}
-      </div>
-    </div>
+      )}
+    </ResultsPanel>
   );
 }

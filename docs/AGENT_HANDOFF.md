@@ -8,7 +8,7 @@ This file covers the current state, the rules you must follow, how to run and sh
 - **Local repo:** `/Users/oliverguo/odds-lab`
 - **Repository (public):** https://github.com/oliver139-chinesemole/odds-lab
 - **Live site (GitHub Pages):** https://oliver139-chinesemole.github.io/odds-lab/
-- **State as of 2026-12-10:** `main` at `caff343`, deployed, CI green. 206 tracked files.
+- **State as of 2026-12-10:** Phases 1–10 plus the UI redesign ("Midnight Card Club") are on `main`, deployed, CI green. See `git log` for the latest commit.
 
 ---
 
@@ -131,6 +131,32 @@ tests/unit, tests/e2e, tests/live
 
 ---
 
+## 4b. The design system (redesign, December 2026)
+
+- **Tokens:** `src/design/club.css`, active because `index.html` sets `data-design="club"`.
+  - Old token names (`bg`, `surface`, `best`, `mistake`, `accent`…) plus `rail`, `goldFill`, `onAccent`, `pop1`–`pop4` and `world1`–`world3`.
+  - World colors come from `data-world="<world id>"` on any wrapper.
+  - Use Tailwind token classes, never raw hex (card and chip artwork excepted).
+  - Table styles live in `src/design/club-tables.css`; page styles in `src/design/club-pages.css`.
+- **Fonts:** Fredoka (headings) and Nunito (body) as Latin-only subsets via `src/design/fonts.css`, preloaded by a small plugin in `vite.config.ts`. Credits are in `docs/CREDITS.md`.
+- **Ace** (`src/components/mascot/Ace.tsx`):
+  - `mood`, `pose`, `size`, `animate`, `talking` and `world` props.
+  - `AceAvatar` and `CoachBubble` in `Coach.tsx` are thin wrappers.
+  - His lines live in `src/content/ace.ts` (numbers there need content-audit entries).
+- **Motion:**
+  - Name every animation class `anim-*`. The rule in `club.css` turns all of them off under reduced motion.
+  - Animate only `transform` and `opacity` on HTML elements, or the whole `<svg>`. Animating groups inside an SVG, or `box-shadow`, repaints every frame and wrecked Lighthouse (Home fell to 70).
+  - Infinite animations must stay on the compositor; one-off flourishes should stop after a few runs.
+- **Spec §6 (required):**
+  - Celebrate decisions, never winnings: a won hand looks exactly like a lost one.
+  - No slot-machine effects, random rewards, currencies, timers or daily streaks.
+  - No game styling, jokes or confetti on Responsible Gambling.
+- **Screenshots:**
+  - `scripts/redesign-screenshots.mjs`: style tile, against the dev server.
+  - `scripts/before-after.mjs`: README before/after.
+  - `scripts/screenshots.mjs`: README images.
+  - Each blocks service workers so the offline toast stays out of the shots.
+
 ## 5. Recipes
 
 **Add a campaign level**
@@ -156,6 +182,8 @@ tests/unit, tests/e2e, tests/live
 ---
 
 ## 6. Testing notes
+
+- The axe sweep runs four times (both themes × reduced motion on/off). Its interactive-states check waits for one-off animations to finish before measuring contrast.
 
 - **Service workers:** the main Playwright config uses `serviceWorkers: 'block'` so cached builds can't leak between tests. `tests/e2e/pwa.spec.ts` and the live suite allow them.
 - **Phone-width checks:** these must emulate a phone (`isMobile: true`). Otherwise a phone's layout viewport widens and hides horizontal overflow.

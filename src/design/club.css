@@ -184,7 +184,6 @@ html[data-design='club'] body {
 /* btn-primary etc. are built with @apply, so they don't carry the .btn class: list them all. */
 [data-design='club'] :is(.btn, .btn-primary, .btn-secondary, .btn-ghost) {
   position: relative;
-  overflow: hidden;
   border-radius: 999px;
   padding-left: 1.25rem;
   padding-right: 1.25rem;
@@ -198,40 +197,39 @@ html[data-design='club'] body {
 }
 [data-design='club'] .btn-primary {
   color: rgb(var(--on-accent));
-  background: linear-gradient(
-    180deg,
-    rgb(var(--gold-light)) 0%,
-    rgb(var(--gold-fill)) 55%,
-    rgb(255 184 28) 100%
-  );
+  /* Two layers: a soft diagonal sheen (parked off to the right) over the gold gradient. The sheen
+     sweeps across on hover by moving its background position, so the button never needs to clip. */
+  background-image:
+    linear-gradient(110deg, transparent 40%, rgb(255 255 255 / 0.5) 50%, transparent 60%),
+    linear-gradient(180deg, rgb(var(--gold-light)) 0%, rgb(var(--gold-fill)) 55%, rgb(255 184 28) 100%);
+  background-size:
+    260% 100%,
+    100% 100%;
+  background-position:
+    100% 0,
+    0 0;
+  background-repeat: no-repeat;
   box-shadow:
     inset 0 2px 0 rgb(255 255 255 / 0.65),
     inset 0 -2px 0 rgb(var(--gold-deep) / 0.35),
     0 4px 0 rgb(var(--gold-deep)),
     0 12px 26px -10px rgb(var(--gold-fill) / 0.75);
 }
-[data-design='club'] .btn-primary::after {
-  /* A soft diagonal sheen that sweeps across on hover. */
-  content: '';
-  position: absolute;
-  inset: -40% auto -40% -60%;
-  width: 40%;
-  transform: rotate(18deg) translateX(-120%);
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
-  pointer-events: none;
-}
 [data-design='club'] .btn-primary:hover {
-  background: linear-gradient(
-    180deg,
-    rgb(var(--gold-light)) 0%,
-    rgb(var(--gold-fill)) 55%,
-    rgb(255 184 28) 100%
-  );
+  background-image:
+    linear-gradient(110deg, transparent 40%, rgb(255 255 255 / 0.5) 50%, transparent 60%),
+    linear-gradient(180deg, rgb(var(--gold-light)) 0%, rgb(var(--gold-fill)) 55%, rgb(255 184 28) 100%);
+  background-position:
+    0 0,
+    0 0;
   filter: brightness(1.04) saturate(1.05);
 }
-[data-design='club'][data-motion='full'] .btn-primary:hover::after {
-  transition: transform 700ms ease-out;
-  transform: rotate(18deg) translateX(520%);
+[data-design='club'][data-motion='full'] .btn-primary {
+  transition:
+    background-position 700ms ease-out,
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out,
+    filter 120ms;
 }
 [data-design='club'] .btn-secondary {
   color: rgb(var(--ink));
@@ -520,19 +518,15 @@ html[data-design='club'] body {
     transform: translateX(6px);
   }
 }
-@keyframes glow-pulse {
-  0%,
-  100% {
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 0.65),
-      0 4px 0 rgb(var(--gold-deep)),
-      0 0 0 0 rgb(var(--gold-fill) / 0.6);
+@keyframes glow-ring {
+  0% {
+    transform: scale(0.97);
+    opacity: 0.85;
   }
-  50% {
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 0.65),
-      0 4px 0 rgb(var(--gold-deep)),
-      0 0 0 12px rgb(var(--gold-fill) / 0);
+  70%,
+  100% {
+    transform: scale(1.14, 1.32);
+    opacity: 0;
   }
 }
 @keyframes node-pulse {
@@ -620,12 +614,12 @@ html[data-design='club'] body {
   transform-origin: center;
 }
 [data-design='club'] .anim-ace-blink {
-  animation: ace-blink 4.7s linear infinite;
+  animation: ace-blink 4.7s steps(1, end) infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
 [data-design='club'] .anim-ace-wave {
-  animation: ace-wave 0.55s ease-in-out infinite alternate;
+  animation: ace-wave 0.55s ease-in-out 6 alternate;
   transform-origin: 156px 116px;
 }
 [data-design='club'] .anim-ace-talk {
@@ -635,18 +629,26 @@ html[data-design='club'] body {
 }
 [data-design='club'] .anim-ace-cheer {
   animation: ace-cheer 0.9s ease-out infinite;
-  transform-origin: 100px 190px;
+  transform-origin: 50% 92%;
 }
 [data-design='club'] .anim-sparkle {
-  animation: sparkle 1.6s ease-in-out infinite;
+  animation: sparkle 1.6s ease-in-out 3;
   transform-box: fill-box;
   transform-origin: center;
 }
 [data-design='club'] .anim-shuffle {
   animation: shuffle 0.7s ease-in-out infinite;
 }
-[data-design='club'] .anim-glow {
-  animation: glow-pulse 2.4s ease-in-out infinite;
+/* Only transform and opacity animate (on a ring behind the button), so it runs on the compositor. */
+[data-design='club'] .anim-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 0 5px rgb(var(--gold-fill) / 0.55);
+  animation: glow-ring 2.4s ease-out infinite;
+  pointer-events: none;
 }
 [data-design='club'] .anim-node-pulse {
   animation: node-pulse 2.2s ease-in-out infinite;

@@ -21,21 +21,43 @@ function colorsFor(value: number) {
   return CHIP_COLORS[key];
 }
 
-/** A fake chip. Chips have no real-world value and can never be bought. */
+/** A fake chip (original art: edge inserts and a gloss). Chips have no real-world value and can never be bought. */
 export function Chip({ value, size = 44 }: { value: number; size?: number }) {
   const { fill, ink } = colorsFor(value);
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={`${formatInt(value)} chip`}>
+      <circle cx="24" cy="25.5" r="22" fill="#00000040" />
       <circle cx="24" cy="24" r="22" fill={fill} stroke="#00000055" strokeWidth="1.5" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+        <rect
+          key={a}
+          x="21"
+          y="2.5"
+          width="6"
+          height="7"
+          rx="2"
+          fill={ink}
+          opacity="0.85"
+          transform={`rotate(${a} 24 24)`}
+        />
+      ))}
       <circle
         cx="24"
         cy="24"
-        r="17"
-        fill="none"
+        r="15.5"
+        fill={fill}
         stroke={ink}
-        strokeOpacity="0.55"
-        strokeWidth="2"
-        strokeDasharray="5 4"
+        strokeOpacity="0.6"
+        strokeWidth="1.5"
+        strokeDasharray="3 3"
+      />
+      <path
+        d="M11 17 Q15 9 24 8"
+        fill="none"
+        stroke="#ffffff"
+        strokeOpacity="0.45"
+        strokeWidth="2.2"
+        strokeLinecap="round"
       />
       <text
         x="24"
@@ -43,6 +65,7 @@ export function Chip({ value, size = 44 }: { value: number; size?: number }) {
         textAnchor="middle"
         fontSize={value >= 1000 ? 10 : 13}
         fontWeight="700"
+        fontFamily="var(--font-display), ui-rounded, system-ui, sans-serif"
         fill={ink}
         aria-hidden="true"
       >
@@ -73,7 +96,7 @@ export function ChipSelector({
           aria-pressed={value === v}
           disabled={max !== undefined && v > max}
           onClick={() => onChange(v)}
-          className={`rounded-full p-0.5 transition-transform disabled:opacity-30 ${value === v ? 'scale-110 ring-4 ring-accent' : ''}`}
+          className={`rounded-full p-0.5 transition-transform hover:-translate-y-0.5 disabled:opacity-30 ${value === v ? 'scale-110 ring-4 ring-accent' : ''}`}
         >
           <Chip value={v} size={40} />
         </button>

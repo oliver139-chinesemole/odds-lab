@@ -5,8 +5,8 @@ import { STATIC_META, usePageMeta } from '../seo';
 export default function About() {
   usePageMeta(STATIC_META.about);
   return (
-    <article className="prose-lab mx-auto max-w-3xl">
-      <h1 className="text-3xl font-extrabold">About {SITE_NAME}</h1>
+    <article className="prose-lab card mx-auto max-w-3xl">
+      <h1 className="text-4xl font-bold">About {SITE_NAME}</h1>
       <p>
         {SITE_NAME} is a free website that teaches how casino games work through the math behind them: the
         rules, how likely each outcome is, and which decisions are best and why. It is built for curious

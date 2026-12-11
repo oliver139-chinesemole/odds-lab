@@ -1,1 +1,168 @@
 /* Redesign: lessons, quizzes, Explorer, Bankroll, Progress, Certificate and other pages (§3.6). Scoped to [data-design=club]. */
+
+/* ---- Page heroes in world colors (game hubs, Basics, lesson headers) ---------------------- */
+/* Text sits on the dark (world-3) side, so small white text keeps 4.5:1 on every world. */
+[data-design='club'] .world-hero {
+  color: #fff;
+  background:
+    radial-gradient(120% 120% at 100% 0%, rgb(255 255 255 / 0.22), transparent 45%),
+    linear-gradient(100deg, rgb(var(--world-3)) 0%, rgb(var(--world-3) / 0.94) 48%, rgb(var(--world-1)) 100%);
+}
+[data-design='club'] .world-hero .on-hero-muted {
+  color: rgb(255 255 255 / 0.9);
+}
+
+/* ---- Lesson demos: little "lab stations" -------------------------------------------------- */
+[data-design='club'] .lab-station {
+  position: relative;
+  border-radius: 24px;
+  padding: 1.6rem 1rem 1rem;
+  border: 2px dashed rgb(var(--world-2) / 0.6);
+  background-color: rgb(var(--surface));
+  background-image:
+    linear-gradient(rgb(var(--ink) / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--ink) / 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+  box-shadow: 0 16px 36px -18px rgb(var(--shadow) / 0.7);
+}
+@media (min-width: 640px) {
+  [data-design='club'] .lab-station {
+    padding: 1.8rem 1.5rem 1.5rem;
+  }
+}
+[data-design='club'] .lab-tab {
+  position: absolute;
+  top: -15px;
+  left: 18px;
+}
+
+/* ---- Quiz answers: tappable cards that flip to show right or wrong ------------------------ */
+[data-design='club'] .answer-card {
+  display: flex;
+  min-height: 56px;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 18px;
+  border: 2px solid rgb(var(--border));
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent), rgb(var(--surface-2));
+  padding: 0.7rem 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: rgb(var(--ink));
+  box-shadow: 0 4px 0 rgb(var(--shadow) / 0.35);
+  transition:
+    transform 120ms ease-out,
+    border-color 120ms;
+}
+[data-design='club'][data-theme='light'] .answer-card {
+  background: rgb(var(--surface));
+}
+[data-design='club'] .answer-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: rgb(var(--gold-fill));
+}
+[data-design='club'] .answer-card:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgb(var(--shadow) / 0.35);
+}
+[data-design='club'] .answer-card:disabled {
+  cursor: default;
+}
+[data-design='club'] .answer-card[data-state='best'] {
+  border-color: rgb(var(--best));
+  background: rgb(var(--best) / 0.16);
+}
+[data-design='club'] .answer-card[data-state='mistake'] {
+  border-color: rgb(var(--mistake));
+  background: rgb(var(--mistake) / 0.16);
+}
+[data-design='club'] .answer-letter {
+  display: inline-flex;
+  height: 2rem;
+  width: 2rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgb(var(--surface));
+  font-family: var(--font-display);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 2px rgb(var(--border));
+}
+[data-design='club'] [data-state='best'] .answer-letter {
+  background: rgb(var(--best));
+  color: rgb(var(--bg));
+  box-shadow: none;
+}
+[data-design='club'] [data-state='mistake'] .answer-letter {
+  background: rgb(var(--mistake));
+  color: rgb(var(--bg));
+  box-shadow: none;
+}
+@keyframes answer-flip {
+  0% {
+    transform: perspective(700px) rotateX(0);
+  }
+  45% {
+    transform: perspective(700px) rotateX(88deg);
+  }
+  100% {
+    transform: perspective(700px) rotateX(0);
+  }
+}
+[data-design='club'] .anim-answer-flip {
+  animation: answer-flip 460ms ease-in-out both;
+}
+
+/* ---- Progress: the trophy room ------------------------------------------------------------- */
+[data-design='club'] .trophy-shelf {
+  position: relative;
+  padding: 0.75rem 0.5rem 1.25rem;
+}
+[data-design='club'] .trophy-shelf::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.22), transparent 40%), rgb(var(--rail));
+  box-shadow:
+    0 4px 0 rgb(var(--rail-deep)),
+    0 12px 18px -8px rgb(0 0 0 / 0.5);
+}
+@keyframes medal-shine {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+[data-design='club'] .anim-medal-shine {
+  animation: medal-shine 3.2s ease-in-out infinite;
+}
+
+/* ---- Bars that move smoothly when a calculator's inputs change (Explorer) ----------------- */
+[data-design='club'] .bar-fill {
+  transition: width 450ms ease-out;
+}
+
+/* ---- Certificate: cream paper and a gold seal; prints in black ink ------------------------ */
+[data-design='club'] .cert-paper {
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgb(255 236 170 / 0.35), transparent 60%), rgb(var(--surface));
+}
+@media print {
+  [data-design='club'] .cert-seal,
+  [data-design='club'] .certificate svg {
+    filter: grayscale(1);
+  }
+  [data-design='club'] .certificate,
+  [data-design='club'] .certificate * {
+    color: #111 !important;
+  }
+}

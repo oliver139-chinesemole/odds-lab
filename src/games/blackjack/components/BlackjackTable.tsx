@@ -11,7 +11,9 @@ import { announce } from '../../../store/announce';
 import { setSeed } from '../../../store/diagnostics';
 import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
-import { playTone } from '../../../store/sound';
+import { playSound, playTone } from '../../../store/sound';
+import { blackjackFeltText } from '../../../components/club/GamePieces';
+import { BetChips, FeltPrint } from '../../../components/club/TablePieces';
 import {
   ACTION_LABEL,
   activeHand,
@@ -238,6 +240,10 @@ function Table({
     );
     shoe.current = r.shoe;
     sidePair.current = r.hands[0].cards[0].rank === r.hands[0].cards[1].rank;
+    if (sound) {
+      playSound('clack');
+      playSound('flick');
+    }
     setRound(r);
     setToasts(fb);
     setDealerShown(1);
@@ -249,7 +255,7 @@ function Table({
     if (r.phase === 'insurance') setPhase('insurance');
     else if (r.phase === 'player') setPhase('player');
     else setPhase('dealer');
-  }, [phase, bet, seats, side, chips, freshShoe, seed, rules, table.overallEV, log, sideEdge, minBet]);
+  }, [phase, bet, seats, side, chips, freshShoe, seed, rules, table.overallEV, log, sideEdge, minBet, sound]);
 
   const insurance = useCallback(
     (take: boolean) => {
@@ -462,7 +468,7 @@ function Table({
   const accuracy = stats.decisions ? stats.correct / stats.decisions : 0;
 
   return (
-    <div className="space-y-4" data-testid="blackjack-table">
+    <div className="space-y-4" data-testid="blackjack-table" data-world="blackjack">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <StatCard label="Chips" value={formatChips(chips)} sub={`Started with ${formatChips(start)}`} />
         <StatCard
@@ -478,11 +484,10 @@ function Table({
           label="Result vs expected"
           value={formatSigned(chips - start, 0)}
           sub={`Expected ${formatSigned(stats.expected, 1)}`}
-          tone={chips - start >= 0 ? 'best' : 'mistake'}
         />
       </div>
 
-      <div className="rounded-lg border border-accent/50 bg-surface px-3 py-2 text-sm">
+      <div className="card !rounded-2xl !p-3 text-sm">
         <span className="chip-label mr-2">Table rules</span>
         {describeRules(rules)} · min {minBet} · max {maxBet}
       </div>
@@ -525,6 +530,8 @@ function Table({
           <span className="num text-xs text-feltInk/70">Shoe #{shoeLabel}</span>
         </div>
 
+        <FeltPrint lines={blackjackFeltText(rules)} />
+
         <div className="flex flex-wrap gap-6">
           {round?.hands.map((h, i) => {
             const isActive = phase === 'player' && i === round.active;
@@ -534,10 +541,13 @@ function Table({
                 className={`rounded-xl p-2 ${isActive ? 'bg-black/25 ring-2 ring-accent' : ''}`}
                 aria-current={isActive ? 'true' : undefined}
               >
-                <Hand
-                  label={`${seats > 1 || splitCount(round, h.seat) > 1 ? `Seat ${h.seat + 1}${h.fromSplit ? ' (split)' : ''} · ` : ''}${describeHand(h.cards)} · bet ${h.bet}`}
-                  cards={h.cards}
-                />
+                <div className="flex items-end gap-3">
+                  <Hand
+                    label={`${seats > 1 || splitCount(round, h.seat) > 1 ? `Seat ${h.seat + 1}${h.fromSplit ? ' (split)' : ''} · ` : ''}${describeHand(h.cards)} · bet ${h.bet}`}
+                    cards={h.cards}
+                  />
+                  <BetChips amount={h.bet} />
+                </div>
               </div>
             );
           })}
@@ -548,7 +558,8 @@ function Table({
             {settle(round)
               .hands.map((h) => h.outcome)
               .join(' · ')}{' '}
-            <span className={lastNet >= 0 ? 'text-best' : 'text-mistake'}>
+            {/* Same neutral look for a win and a loss: the app celebrates decisions, not chips. */}
+            <span className="result-chip">
               {lastNet >= 0 ? '+' : '−'}
               {formatChips(Math.abs(lastNet))}
             </span>
@@ -570,7 +581,7 @@ function Table({
         )}
 
         {phase === 'insurance' && (
-          <div className="rounded-xl bg-black/25 p-3">
+          <div className="felt-hud p-3">
             <p className="font-semibold">
               Dealer shows an ace. Insurance? (costs half your bet, pays 2:1 if the dealer has blackjack)
             </p>
@@ -594,7 +605,7 @@ function Table({
                 disabled={!legal.includes(a)}
                 onClick={() => act(a)}
                 aria-keyshortcuts={HOTKEYS[a]}
-                className="btn min-w-[5.5rem] border border-feltInk/40 bg-black/20 text-feltInk hover:border-feltInk disabled:opacity-30"
+                className="btn felt-action min-w-[5.5rem] disabled:opacity-30"
               >
                 {ACTION_LABEL[a]} <kbd className="text-xs opacity-70">{HOTKEYS[a].toUpperCase()}</kbd>
                 {overlay && cellInfo && cellInfo.cell.evs[a] !== undefined && legal.includes(a) && (
@@ -607,7 +618,7 @@ function Table({
           </div>
         )}
         {phase === 'player' && overlay && hand && (
-          <p className="num text-xs text-feltInk/80">
+          <p className="felt-hud num inline-block px-3 py-2 text-xs">
             Overlay: bust if you hit{' '}
             {formatPercent(
               bustIfHit(handValue(hand.cards).total, handValue(hand.cards).soft, rules.decks, [

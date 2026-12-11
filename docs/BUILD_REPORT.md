@@ -4,8 +4,8 @@ A record of how Odds Lab was built from the 13-section spec ("Odds Lab: Build Sp
 
 - **Repository:** https://github.com/oliver139-chinesemole/odds-lab
 - **Live site:** https://oliver139-chinesemole.github.io/odds-lab/ (GitHub Pages, deployed from `main` by GitHub Actions)
-- **Status:** the six build phases plus follow-up Phases 7–10 are complete, except the part of Phase 10 that needs real people: running the playtests and fixing what they find.
-- **Tests:** 302 unit tests (Vitest) and 34 end-to-end tests (Playwright), all passing, plus a 9-test smoke suite against the live site
+- **Status:** the six build phases plus follow-up Phases 7–10 and the UI redesign are complete, except the part of Phase 10 that needs real people: running the playtests and fixing what they find.
+- **Tests:** 311 unit tests (Vitest) and 36 end-to-end tests (Playwright), all passing, plus a 9-test smoke suite against the live site
 
 ---
 
@@ -43,7 +43,8 @@ Requires Node 20.19+ or 22.12+. (Local machine only: on the original development
 | `ab397a7` | 8. Hardening                 | Short all-in rule, Basics boss phone test, error screen and 404 page, real 200s for deep links           |
 | `fb1e323` | 8. Follow-up                 | House-edge banner layout fix for returning-visitor LCP                                                   |
 | `73dd0ba` | 9. Sharing and offline       | Link previews, privacy page, Report-a-problem link, helpline update, installable offline app             |
-| (next)    | 10. Teaching quality         | Poker ranges for grading, placement check, playtest script and debug log, lesson-number audit            |
+| `caff343` | 10. Teaching quality         | Poker ranges for grading, placement check, playtest script and debug log, lesson-number audit            |
+| (next)    | Redesign                     | "Midnight Card Club" look, Ace the mascot, illustrated map, tables, sounds; no math or grading changes   |
 
 ---
 
@@ -210,6 +211,61 @@ Additions beyond the spec, all dev-only: `tsx` (runs the grid generator and Page
 - **Playtest kit:** `docs/PLAYTEST.md` (tasks, what to watch, questions to ask, how to file issues), and a hidden `?debug=1` decision log. It shows every graded decision in the tab (page, spot, choice, best choice, EV lost, time, seed) with Copy and Download JSON. It's stored in `sessionStorage` only while switched on, and the privacy page says so.
 - **Content audit** (`tests/unit/content-audit.test.ts`): every percentage, decimal, "1 in N" and large count in lesson text, quizzes, derivations and campaign levels (193 numbers across 51 lessons and levels) is either recomputed from its engine and compared at the precision shown, worked out from other numbers in the same text, or marked as a given input with a reason. A new number with no audit entry fails the test. It found three wrong numbers, now fixed: (18/37)^10 is 0.0743%, not 0.0739%; the chance of missing a 9-out draw twice is 0.6503, not 0.6497; and dealer bust rates for 4–6 are "about 40% to 42%", not "about 40%".
 
+### Redesign: "Midnight Card Club"
+
+Oliver's feedback was that the site was "too white/black" and not somewhere you'd want to stay. The redesign spec asked for the feel of a polished mobile game without imitating gambling design. It changed how the site looks and feels, and nothing in the math, grading or game logic.
+
+**Process**
+
+- A dev-only style tile (`/styleguide`) and four mocked screens were built from the real components with real engine data. They were screenshotted at phone and desktop sizes in both themes (`docs/img/redesign/`).
+- Oliver asked for "more cute and brighter… all of those". A second round brightened the palette, made Ace cuter and added premium touches (gold-gradient buttons with a sheen, gold-foil borders, a ribbon banner, a stitched rail). Oliver approved it.
+- The rollout was then split three ways: foundation, Home, campaign map, level runner and feedback in the main session; the game tables and the content pages in two parallel helpers with strictly separate files.
+
+**What changed**
+
+- **Look:**
+  - Twilight-violet and sunny-cream themes, kept as tokens with the old names, so every component picked them up.
+  - Per-world color sets, set with `data-world`.
+  - Fredoka and Nunito fonts, self-hosted as Latin-only subsets, preloaded and precached for offline use (68.8 KB together).
+- **Ace:** one SVG character built from parts, with 8 moods, 6 poses and a visor in the current world's color.
+  - He appears in the Home hero, the level-intro dialogue, drill and lesson feedback, the results screen, loading states, the 404 page and empty states.
+  - On Responsible Gambling he appears only in a calm, supportive pose.
+  - Visors unlock with each world's mastery badge and are chosen on Progress (the one new persisted field, `aceStyle`, is validated in `sanitizeProgress`).
+- **Shell:** a blurred header with the player badge (★ total and a rank computed from stars), a phone tab bar (Home, Campaign, Practice, Explorer, Progress), a new Practice page, and page transitions where the browser supports them.
+- **Campaign:**
+  - An illustrated winding map: chip nodes, a gold ribbon on the current level, Ace standing beside it and walking to the next level after a clear.
+  - Level intros as Ace's paged dialogue; results with stars popping in, a decision-quality ring, and luck vs skill side by side (bigger than before).
+  - Confetti only for a new ★★★ or a boss clear.
+- **Tables:**
+  - Textured felt, a stitched walnut rail, and printed felt text computed from the rules or engine constants.
+  - New card faces and backs, 3D-looking chips, a roulette wheel that turns to the pocket the engine already chose, and dice that tumble onto the engine's roll.
+- **Pages:** world-colored lesson headers, demo "lab stations", flip-card quizzes, Explorer tool cards that count up, a Bankroll chart in the new palette, a Progress trophy room, and a gold-sealed certificate (still black-ink when printed).
+- **Sound:** a synthesized set (card flick, chip clack, correct chime, a soft "bonk", star pop, level clear) with no audio files, plus a 10 ms vibration on correct decisions. All of it stays behind the existing sound setting.
+
+**Kept honest (spec §6)**
+
+- A winning hand looks exactly like a losing one. The tables fork removed the green/red result coloring in four places.
+- There are no slot-machine effects, random rewards, currencies, timers or daily streaks; the decision streak is for the session only.
+- The age gate's two choices keep equal weight.
+
+**Checks**
+
+- **Contrast:** every text/background pair is at least 4.5:1 in both themes (lowest: gold text on cream 4.83, white on felt 4.71). The style tile computes these from the live CSS.
+- **Accessibility:** axe finds no serious or critical violations on 28 routes in both themes with reduced motion on and off, plus the interactive states.
+- **Lighthouse, returning visitor:** Home 96, the Blackjack map 99, and the game hubs 96, 96, 96, 93 and 94 (blackjack, poker, baccarat, roulette, craps); accessibility 100 everywhere.
+- **Bundle:** gzipped JavaScript went up 28.0 KB (budget 45) and fonts 67.2 KB (budget 150). Confetti is a separate 4.1 KB chunk loaded on use. No style-tile code ships.
+
+**Problems found and fixed**
+
+1. **Endless animations wrecked performance.** Home scored 70 with 10.2 s of blocking time.
+   - Cause: Ace's bob and blink animated groups inside the SVG, and the button glow animated `box-shadow`. Both repaint on the main thread every frame, and Lighthouse's 4× CPU slowdown turns those frames into long tasks. With reduced motion the same page scored 99.
+   - Fix: the bob moves the whole `<svg>` (a compositor transform); the blink steps instead of tweening, so it repaints only when it happens; the wave and sparkles play a few times and stop; the glow is a separate ring animating only transform and opacity.
+   - Result: 93–99 with full motion.
+2. **The player badge's spoken name didn't contain its visible text** (WCAG 2.5.3). The name is now the visible text plus hidden words.
+3. **Light suit colors in the card picker fell below 4.5:1** on the brighter violet. The dark-theme variants were lightened.
+4. **The gold buttons' hover sheen escaped onto the page.** Most buttons carry `btn-primary` without `btn`, so they never got the clipping rule. The sheen is now part of the button's background, so nothing needs clipping.
+5. **An axe check failed now and then** because it measured a feedback card in the middle of its 320 ms fade-in. The check now waits for one-off animations to finish.
+
 ---
 
 ## 5. Verification
@@ -314,6 +370,7 @@ All of these are documented in `METHODOLOGY.md`.
 - **Playtests** with 3–5 beginners: the script and the debug log are ready; the sessions themselves, and fixing what they find, are Oliver's to run.
 - **Poker ranges are a teaching model.** Calls after the flop only rule out hands that would have raised; they don't narrow the range further.
 - **No custom domain**, by choice; the site lives at the github.io address.
+- **Lighthouse for first visits** wasn't re-measured after the redesign (returning visitors were).
 - **Vercel and Netlify** configuration is still in place (`vercel.json`, `public/_redirects`) but those hosts aren't used.
 
 ---

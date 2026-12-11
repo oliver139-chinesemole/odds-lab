@@ -22,7 +22,7 @@ export default function Glossary() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-3xl font-extrabold">Glossary</h1>
+      <h1 className="text-4xl font-bold">Glossary</h1>
       <label className="mt-4 block">
         <span className="chip-label">Search terms</span>
         <input
@@ -30,7 +30,7 @@ export default function Glossary() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="e.g. pot odds, soft total, house edge"
-          className="mt-1 w-full rounded-lg border border-border bg-surface2 px-3 py-2 text-ink"
+          className="mt-1 w-full rounded-full border-[1.5px] border-border bg-surface2 px-4 py-2.5 text-ink"
         />
       </label>
       <p className="mt-2 text-sm text-muted" aria-live="polite">
@@ -44,7 +44,7 @@ export default function Glossary() {
             tabIndex={-1}
             className={`card scroll-mt-28 ${hash === `#${g.id}` ? 'ring-2 ring-accent' : ''}`}
           >
-            <dt className="text-lg font-bold">{g.term}</dt>
+            <dt className="font-display text-xl font-semibold">{g.term}</dt>
             <dd className="mt-1 text-ink/90">{g.definition}</dd>
             {g.games && (
               <dd className="mt-2 text-xs uppercase tracking-wide text-muted">{g.games.join(' · ')}</dd>

@@ -1,7 +1,7 @@
 // Screenshots of the redesign style tile and mocks (redesign spec §7, step A).
 // Start the dev server first (npx vite --port 5199), then:
 //   node scripts/redesign-screenshots.mjs [baseUrl] [--only=page] [--quick]
-// Writes docs/img/redesign/<page>-<phone|desktop>-<dark|cream>.png
+// Writes docs/img/redesign/<page>-<phone|desktop>-<dark|cream>.jpg (JPEG: the gradients make PNGs huge)
 import { mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
@@ -20,7 +20,7 @@ const PAGES = [
   ['results', '/styleguide/results'],
 ].filter(([name]) => !only || only === name);
 const VIEWPORTS = [
-  ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }],
+  ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }],
   ['desktop', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }],
 ].filter(([v]) => !quick || v === 'phone');
 const THEMES = quick
@@ -44,8 +44,8 @@ for (const [vname, opts] of VIEWPORTS) {
       await page.addStyleTag({ content: 'nav[aria-label="Tabs"]{position:absolute!important}' });
       await page.waitForTimeout(400);
       if (name === 'map') await page.evaluate(() => window.scrollTo(0, 0));
-      const file = `${out}${name}-${vname}-${tname}.png`;
-      await page.screenshot({ path: file, fullPage: true });
+      const file = `${out}${name}-${vname}-${tname}.jpg`;
+      await page.screenshot({ path: file, fullPage: true, type: 'jpeg', quality: 80 });
       console.log('wrote', file.replace(out, 'docs/img/redesign/'));
     }
   await ctx.close();

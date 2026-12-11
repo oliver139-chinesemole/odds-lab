@@ -3,6 +3,7 @@ import { formatOddsAgainst, formatOneIn, formatPercent, formatPlusMinusPercent }
 import type { Interval } from '../core/stats';
 import { useSettings } from '../store/hooks';
 import { MathPanel, type Derivation } from './MathPanel';
+import { useCountUp } from './pages/CountUp';
 
 /**
  * The one way probabilities are shown: a bar, the percentage, and "1 in N" (or odds against,
@@ -27,8 +28,10 @@ export function ProbabilityBar({
   max?: number;
 }) {
   const { oddsFormat } = useSettings();
-  const secondary = oddsFormat === 'against' ? formatOddsAgainst(p) : formatOneIn(p);
-  const width = Math.max(0, Math.min(1, p / max)) * 100;
+  // Glides to new values inside a <CountUpProvider> (the Explorer); exact everywhere else.
+  const shown = useCountUp(p);
+  const secondary = oddsFormat === 'against' ? formatOddsAgainst(shown) : formatOneIn(shown);
+  const width = Math.max(0, Math.min(1, shown / max)) * 100;
   const color =
     tone === 'best'
       ? 'bg-best'
@@ -42,7 +45,7 @@ export function ProbabilityBar({
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="font-medium">{label}</span>
         <span className="num text-right">
-          <strong>{formatPercent(p)}</strong>
+          <strong>{formatPercent(shown)}</strong>
           {ci && <span className="text-muted"> {formatPlusMinusPercent(ci.halfWidth)}</span>}
           <span className="text-muted">
             {' '}
@@ -52,7 +55,7 @@ export function ProbabilityBar({
       </div>
       <div className="mt-1 h-2.5 w-full overflow-hidden rounded-full bg-surface2" role="presentation">
         <div
-          className={`h-full rounded-full ${color}`}
+          className={`bar-fill h-full rounded-full ${color}`}
           style={{ width: `${width}%`, minWidth: p > 0 ? 2 : 0 }}
         />
       </div>

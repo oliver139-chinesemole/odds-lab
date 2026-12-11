@@ -4,6 +4,7 @@
  * takes the current world's color. All motion is CSS (anim-* classes), off under reduced motion.
  */
 import type { WorldId } from '../../design/worlds';
+import { useApp } from '../../store/appStore';
 
 export const ACE_MOODS = [
   'happy',
@@ -371,6 +372,10 @@ export function Ace({
   blinkDelay = 0,
   className = '',
 }: AceProps) {
+  // With no world given, Ace wears the visor the player picked on /progress (if any).
+  const chosen = useApp((s) => s.progress.aceStyle);
+  const visor = world ?? chosen;
+  // The bob/cheer moves the whole <svg> (a compositor-friendly transform), not a group inside it.
   const body = animate ? (mood === 'celebrating' ? 'anim-ace-cheer' : 'anim-ace-bob') : '';
   const blinks = animate && mood !== 'sleepy' && mood !== 'proud' && mood !== 'celebrating';
   return (
@@ -378,20 +383,13 @@ export function Ace({
       viewBox="0 0 200 210"
       width={size}
       height={(size * 210) / 200}
-      className={`shrink-0 overflow-visible ${className}`}
-      data-world={world}
+      className={`shrink-0 overflow-visible ${body} ${className}`}
+      data-world={visor}
       aria-hidden="true"
       focusable="false"
     >
-      <ellipse
-        className={animate ? 'anim-ace-shadow' : undefined}
-        cx="100"
-        cy="197"
-        rx="42"
-        ry="7"
-        fill="rgb(0 0 0 / 0.25)"
-      />
-      <g className={body}>
+      <ellipse className={undefined} cx="100" cy="197" rx="42" ry="7" fill="rgb(0 0 0 / 0.25)" />
+      <g>
         {/* little legs and bean feet */}
         <rect className="ace-chip-deep" x="85" y="164" width="9" height="18" rx="4.5" />
         <rect className="ace-chip-deep" x="106" y="164" width="9" height="18" rx="4.5" />
@@ -440,11 +438,13 @@ export function Ace({
 
 /** Just the head, for the header logo. */
 export function AceHead({ size = 32 }: { size?: number }) {
+  const chosen = useApp((s) => s.progress.aceStyle);
   return (
     <svg
       viewBox="30 30 140 150"
       width={size}
       height={size}
+      data-world={chosen}
       aria-hidden="true"
       focusable="false"
       className="shrink-0"

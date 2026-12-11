@@ -4,8 +4,10 @@ import { useSettings } from '../store/hooks';
 
 const SIZES = { xs: 'w-9', sm: 'w-12', md: 'w-16 sm:w-20', lg: 'w-20 sm:w-24' } as const;
 
-const TWO_COLOR = { S: '#111827', C: '#111827', H: '#c81e1e', D: '#c81e1e' };
-const FOUR_COLOR = { S: '#111827', H: '#c81e1e', D: '#1d4ed8', C: '#15803d' };
+// Card artwork colors (not theme tokens: a card is printed paper in both themes).
+const PAPER = '#fffaf0';
+const TWO_COLOR = { S: '#1d1530', C: '#1d1530', H: '#c8233a', D: '#c8233a' };
+const FOUR_COLOR = { S: '#1d1530', H: '#c8233a', D: '#1d4ed8', C: '#137a3c' };
 
 export interface PlayingCardProps {
   card?: Card | null;
@@ -17,8 +19,10 @@ export interface PlayingCardProps {
 }
 
 /**
- * SVG playing card (original artwork). Rank and suit symbol are always visible, and the
- * accessible name is spoken ("Ace of spades"), so suit never depends on color alone.
+ * SVG playing card (original artwork): cream paper, rounded type, and a back in the current world's
+ * colors with Ace's emblem. Rank and suit symbol are always visible, and the accessible name is
+ * spoken ("Ace of spades"), so suit never depends on color alone. Dealt cards slide in with a
+ * short 3D flip (CSS, off under reduced motion).
  */
 export function PlayingCard({
   card,
@@ -38,7 +42,7 @@ export function PlayingCard({
         : highlight === 'accent'
           ? 'ring-4 ring-accent'
           : '';
-  const cls = `${SIZES[size]} shrink-0 rounded-[10%] shadow-md ${ring} ${dealt ? 'deal-in' : ''} ${className}`;
+  const cls = `playing-card ${SIZES[size]} shrink-0 rounded-[11%] ${ring} ${dealt ? 'deal-in' : ''} ${className}`;
 
   if (faceDown || !card) {
     return (
@@ -46,37 +50,32 @@ export function PlayingCard({
         <defs>
           <pattern
             id={backId}
-            width="10"
-            height="10"
+            width="14"
+            height="14"
             patternUnits="userSpaceOnUse"
             patternTransform="rotate(45)"
           >
-            <rect width="10" height="10" fill="#0f3d2c" />
-            <rect width="5" height="10" fill="#14513a" />
+            <rect width="14" height="14" fill="rgb(var(--world-3, 42 15 107))" />
+            <rect width="7" height="14" fill="rgb(var(--world-1, 160 100 255) / 0.8)" />
           </pattern>
         </defs>
-        <rect x="1" y="1" width="98" height="138" rx="9" fill="#f8faf9" stroke="#9ca3af" />
+        <rect x="1" y="1" width="98" height="138" rx="11" fill={PAPER} stroke="rgb(0 0 0 / 0.25)" />
+        <rect x="7" y="7" width="86" height="126" rx="7" fill={`url(#${backId})`} />
         <rect
           x="7"
           y="7"
           width="86"
           height="126"
-          rx="6"
-          fill={`url(#${backId})`}
-          stroke="#2dd4bf"
-          strokeWidth="1.5"
+          rx="7"
+          fill="none"
+          stroke="rgb(var(--world-2, 255 210 70))"
+          strokeWidth="2"
         />
-        <text
-          x="50"
-          y="78"
-          textAnchor="middle"
-          fontSize="22"
-          fill="#2dd4bf"
-          fontFamily="Georgia, serif"
-          aria-hidden="true"
-        >
-          %
-        </text>
+        <circle cx="50" cy="70" r="17" fill="rgb(var(--world-2, 255 210 70))" />
+        <circle cx="50" cy="70" r="12" fill="rgb(var(--world-3, 42 15 107))" />
+        <path d="M36 66 Q50 52 64 66 Q50 61 36 66 Z" fill="rgb(var(--world-2, 255 210 70))" />
+        <circle cx="45.5" cy="72" r="1.8" fill="rgb(var(--world-2, 255 210 70))" />
+        <circle cx="54.5" cy="72" r="1.8" fill="rgb(var(--world-2, 255 210 70))" />
       </svg>
     );
   }
@@ -84,26 +83,32 @@ export function PlayingCard({
   const color = (fourColorDeck ? FOUR_COLOR : TWO_COLOR)[card.suit];
   const sym = SUIT_SYMBOLS[card.suit];
   const label = rankLabel(card.rank);
-  const rankSize = label.length > 1 ? 22 : 26;
+  const rankSize = label.length > 1 ? 24 : 28;
   return (
     <svg viewBox="0 0 100 140" className={cls} role="img" aria-label={cardName(card)}>
-      <rect x="1" y="1" width="98" height="138" rx="9" fill="#ffffff" stroke="#9ca3af" />
-      <g fill={color} fontFamily="ui-sans-serif, system-ui, sans-serif" fontWeight="700" aria-hidden="true">
-        <text x="9" y="30" fontSize={rankSize} letterSpacing="-1">
+      <rect x="1" y="1" width="98" height="138" rx="11" fill={PAPER} stroke="rgb(0 0 0 / 0.22)" />
+      <rect x="6" y="6" width="88" height="128" rx="8" fill="none" stroke={color} strokeOpacity="0.14" />
+      <g
+        fill={color}
+        fontFamily="var(--font-display), ui-rounded, system-ui, sans-serif"
+        fontWeight="700"
+        aria-hidden="true"
+      >
+        <text x="10" y="31" fontSize={rankSize} letterSpacing="-1.5">
           {label}
         </text>
-        <text x="10" y="52" fontSize="20">
+        <text x="11" y="52" fontSize="19">
           {sym}
         </text>
         <g transform="rotate(180 50 70)">
-          <text x="9" y="30" fontSize={rankSize} letterSpacing="-1">
+          <text x="10" y="31" fontSize={rankSize} letterSpacing="-1.5">
             {label}
           </text>
-          <text x="10" y="52" fontSize="20">
+          <text x="11" y="52" fontSize="19">
             {sym}
           </text>
         </g>
-        <text x="52" y="88" fontSize="46" textAnchor="middle">
+        <text x="52" y="90" fontSize="50" textAnchor="middle">
           {sym}
         </text>
       </g>

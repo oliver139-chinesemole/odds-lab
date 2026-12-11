@@ -3,7 +3,7 @@
  * chips, and Ace standing on the current level. Underneath it is still an ordered list of links
  * with the same accessible names; the road and scenery are decorative.
  */
-import { lazy, Suspense, useEffect, useRef, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import { Ace } from '../../../components/mascot/Ace';
 import { ChipNode, type NodeState } from '../../../components/club/GamePieces';
@@ -18,6 +18,9 @@ const SCENERY: Partial<Record<WorldId, Scenery>> = {
   blackjack: lazy(() => import('./scenery/blackjack')),
 };
 const GenericScenery = lazy(() => import('./scenery/generic'));
+
+/** Where Ace stood the last time each world's map was shown (memory only, for this visit). */
+const lastSeen = new Map<string, number>();
 
 export function WorldMap({
   world,
@@ -37,9 +40,21 @@ export function WorldMap({
   });
   const current = states.indexOf('open');
   if (current >= 0) states[current] = 'current';
-  const litTo = current >= 0 ? current : states.lastIndexOf('done');
   const Scene = SCENERY[world.id as WorldId] ?? GenericScenery;
   const currentRef = useRef<HTMLLIElement>(null);
+  // After clearing a level, Ace starts where he stood last time and walks to the new current level,
+  // lighting the road as he goes. Reduced motion: he's simply there.
+  const previous = lastSeen.get(world.id);
+  const [aceAt, setAceAt] = useState(() =>
+    !reducedMotion && previous !== undefined && previous < current ? previous : current,
+  );
+  useEffect(() => {
+    lastSeen.set(world.id, current);
+    if (aceAt === current) return;
+    const t = setTimeout(() => setAceAt(current), 450);
+    return () => clearTimeout(t);
+  }, [world.id, current, aceAt]);
+  const litTo = current >= 0 ? Math.max(0, aceAt) : states.lastIndexOf('done');
 
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
@@ -157,14 +172,14 @@ export function WorldMap({
           })}
         </ol>
 
-        {current >= 0 && (
+        {current >= 0 && aceAt >= 0 && (
           <div
             className="pointer-events-none absolute -translate-x-1/2"
             style={{
-              ...pct(points[current]),
+              ...pct(points[aceAt]),
               // Standing on the road beside the chip, on the side facing the middle of the map.
               marginTop: -62,
-              marginLeft: points[current].x > MAP_W / 2 ? -78 : 78,
+              marginLeft: points[aceAt].x > MAP_W / 2 ? -78 : 78,
               transition: reducedMotion ? undefined : 'left 900ms ease-in-out, top 900ms ease-in-out',
             }}
           >

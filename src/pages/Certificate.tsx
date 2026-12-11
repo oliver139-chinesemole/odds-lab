@@ -3,6 +3,65 @@ import { Link } from 'react-router-dom';
 import { SITE_NAME } from '../config';
 import { formatInt } from '../core/format';
 import { AceAvatar } from '../features/campaign/Coach';
+import { Ace } from '../components/mascot/Ace';
+import { ACE_LINES } from '../content/ace';
+
+/** A gold foil seal (original art); prints in greyscale. */
+function Seal() {
+  const rays = Array.from({ length: 24 }, (_, i) => i * 15);
+  return (
+    <svg
+      viewBox="0 0 120 120"
+      width="104"
+      height="104"
+      className="cert-seal"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <radialGradient id="cert-seal-gold" cx="40%" cy="35%" r="70%">
+          <stop offset="0%" stopColor="#fff3b0" />
+          <stop offset="55%" stopColor="#f2b51f" />
+          <stop offset="100%" stopColor="#a86a00" />
+        </radialGradient>
+      </defs>
+      <path d="M38 92 L28 118 L42 110 L50 120 L56 96 Z" fill="#c8233a" />
+      <path d="M82 92 L92 118 L78 110 L70 120 L64 96 Z" fill="#9b1b2e" />
+      {rays.map((a) => (
+        <path
+          key={a}
+          d="M60 6 L64 18 L56 18 Z"
+          fill="url(#cert-seal-gold)"
+          transform={`rotate(${a} 60 60)`}
+        />
+      ))}
+      <circle cx="60" cy="60" r="44" fill="url(#cert-seal-gold)" stroke="#a86a00" strokeWidth="2" />
+      <circle cx="60" cy="60" r="35" fill="none" stroke="#fff6d0" strokeWidth="2" strokeDasharray="3 4" />
+      <text
+        x="60"
+        y="56"
+        textAnchor="middle"
+        fontSize="11"
+        fontWeight="800"
+        fill="#6b4200"
+        fontFamily="var(--font-display)"
+      >
+        ODDS LAB
+      </text>
+      <text
+        x="60"
+        y="72"
+        textAnchor="middle"
+        fontSize="10"
+        fontWeight="700"
+        fill="#6b4200"
+        fontFamily="var(--font-display)"
+      >
+        GRADUATE
+      </text>
+    </svg>
+  );
+}
 import { badgeById, worldStars, WORLDS } from '../features/campaign/levels';
 import { LESSON_SETS } from '../features/lessons/registry';
 import { useApp } from '../store/appStore';
@@ -17,9 +76,9 @@ export default function Certificate() {
     return (
       <div className="mx-auto max-w-xl py-10 text-center">
         <div className="flex justify-center">
-          <AceAvatar mood="thinking" size={72} />
+          <AceAvatar mood="thinking" size={96} />
         </div>
-        <h1 className="mt-3 text-2xl font-extrabold">Your certificate is waiting</h1>
+        <h1 className="mt-3 text-3xl font-bold">Your certificate is waiting</h1>
         <p className="mt-2 text-muted">
           Finish Casino Night, the final world of the campaign, to earn the {SITE_NAME} Graduate certificate.
         </p>
@@ -61,14 +120,15 @@ export default function Certificate() {
         </button>
       </div>
       <article
-        className="certificate mx-auto max-w-3xl rounded-2xl border-4 border-double border-accent bg-surface p-8 text-center sm:p-12"
+        className="certificate cert-paper theme-light gold-foil relative mx-auto max-w-3xl rounded-[28px] p-8 text-center text-ink shadow-xl sm:p-12"
         aria-label="Graduate certificate"
       >
-        <div className="flex justify-center">
-          <AceAvatar mood="proud" size={72} />
+        <div className="flex items-end justify-center gap-3">
+          <Ace size={88} mood="proud" pose="thumbsUp" animate={false} />
+          <Seal />
         </div>
         <p className="chip-label mt-3">{SITE_NAME}</p>
-        <h1 className="mt-2 font-serif text-4xl font-extrabold">Graduate Certificate</h1>
+        <h1 className="mt-2 font-display text-5xl font-bold">Graduate Certificate</h1>
         <p className="mt-4 text-lg">This certifies that</p>
         <p className="mt-2 min-h-[2.5rem] border-b border-border font-serif text-3xl">{name || ' '}</p>
         <p className="mx-auto mt-4 max-w-xl">
@@ -116,6 +176,10 @@ export default function Certificate() {
           Awarded {date}. Fake chips only; no real money was involved.
         </p>
       </article>
+      <p className="no-print mx-auto flex max-w-3xl items-center justify-center gap-2 text-center text-sm text-muted">
+        <Ace size={40} mood="celebrating" />
+        {ACE_LINES.certificate}
+      </p>
     </div>
   );
 }

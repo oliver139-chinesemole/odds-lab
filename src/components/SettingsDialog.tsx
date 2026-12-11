@@ -22,10 +22,10 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
       ref={ref}
       onClose={onClose}
       aria-labelledby="settings-h"
-      className="w-[min(94vw,36rem)] rounded-2xl border border-border bg-surface p-0 text-ink backdrop:bg-black/60"
+      className="w-[min(94vw,36rem)] rounded-[26px] border-[1.5px] border-border bg-surface p-0 text-ink shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm"
     >
       <div className="flex items-center justify-between border-b border-border px-5 py-3">
-        <h2 id="settings-h" className="text-lg font-bold">
+        <h2 id="settings-h" className="text-2xl font-bold">
           Settings
         </h2>
         <button type="button" className="btn-ghost" onClick={onClose} aria-label="Close settings">
@@ -84,7 +84,7 @@ export function SettingsDialog({ open, onClose }: { open: boolean; onClose: () =
           onChange={(v) => update({ fourColorDeck: v })}
           description="Spades black, hearts red, diamonds blue, clubs green."
         />
-        <fieldset className="space-y-3 rounded-xl border border-border p-4">
+        <fieldset className="space-y-3 rounded-[20px] border border-border p-4">
           <legend className="px-1 font-semibold">Default blackjack rules</legend>
           <p className="text-xs text-muted">{describeRules(r)}</p>
           <div className="grid gap-3 sm:grid-cols-2">

@@ -4,6 +4,9 @@ import { announce } from '../../store/announce';
 import { renderInline } from './Markdown';
 import type { QuizQuestion } from './types';
 import { playTone } from '../../store/sound';
+import { Ace } from '../../components/mascot/Ace';
+import { ProgressRing } from '../../components/club/GamePieces';
+import { ACE_LINES } from '../../content/ace';
 
 export function isCorrect(q: QuizQuestion, answer: number | null): boolean {
   if (answer === null || !Number.isFinite(answer)) return false;
@@ -50,24 +53,20 @@ export function QuestionCard({
         {renderInline(q.prompt)}
       </p>
       {q.kind === 'choice' ? (
-        <div role="group" aria-labelledby={`${id}-p`} className="grid gap-2 sm:grid-cols-2">
+        <div role="group" aria-labelledby={`${id}-p`} className="grid gap-2.5 sm:grid-cols-2">
           {q.options.map((o, i) => {
             const state = submitted ? (i === q.answer ? 'best' : i === answer ? 'mistake' : '') : '';
             return (
+              // Answer cards flip over when revealed (CSS only; off under reduced motion).
               <button
                 key={i}
                 type="button"
                 disabled={submitted}
                 onClick={() => submit(i)}
-                className={`btn justify-start border text-left font-medium disabled:cursor-default disabled:opacity-100 ${
-                  state === 'best'
-                    ? 'border-best bg-best/15'
-                    : state === 'mistake'
-                      ? 'border-mistake bg-mistake/15'
-                      : 'border-border bg-surface2 hover:border-best'
-                }`}
+                data-state={state || undefined}
+                className={`answer-card ${state ? 'anim-answer-flip' : ''} ${submitted && !state ? 'opacity-70' : ''}`}
               >
-                <span aria-hidden="true" className="w-5 text-muted">
+                <span aria-hidden="true" className="answer-letter">
                   {state === 'best' ? '✓' : state === 'mistake' ? '✗' : String.fromCharCode(65 + i)}
                 </span>
                 <span>{renderInline(o)}</span>
@@ -102,16 +101,19 @@ export function QuestionCard({
       {submitted && (
         <div
           role="status"
-          className={`rounded-lg border-l-4 p-3 text-sm ${ok ? 'border-best bg-best/10' : 'border-mistake bg-mistake/10'}`}
+          className={`flex items-end gap-3 rounded-[20px] border-2 p-3 text-sm ${ok ? 'border-best/70 bg-best/10' : 'border-mistake/70 bg-mistake/10'}`}
         >
-          <strong>{ok ? '✓ Correct.' : '✗ Not quite.'}</strong>{' '}
-          {q.kind === 'numeric' && !ok && (
-            <span>
-              The answer is {q.answer}
-              {q.unit === '%' ? '%' : q.unit ? ` ${q.unit}` : ''}.{' '}
-            </span>
-          )}
-          {renderInline(q.explain)}
+          <div className="min-w-0 flex-1">
+            <strong>{ok ? '✓ Correct.' : '✗ Not quite.'}</strong>{' '}
+            {q.kind === 'numeric' && !ok && (
+              <span>
+                The answer is {q.answer}
+                {q.unit === '%' ? '%' : q.unit ? ` ${q.unit}` : ''}.{' '}
+              </span>
+            )}
+            {renderInline(q.explain)}
+          </div>
+          <Ace size={52} mood={ok ? 'happy' : 'encouraging'} pose={ok ? 'thumbsUp' : 'idle'} />
         </div>
       )}
     </div>
@@ -160,11 +162,26 @@ export function Quiz({
 
   if (finished) {
     return (
-      <div className="space-y-3 text-center" role="status">
+      <div className="flex flex-col items-center gap-3 text-center" role="status">
+        <div className="flex items-end gap-3">
+          <ProgressRing value={correct / questions.length} size={84} stroke={9} color="rgb(var(--best))">
+            <span className="num font-display text-lg font-bold">
+              {correct}/{questions.length}
+            </span>
+          </ProgressRing>
+          <Ace
+            size={84}
+            mood={correct === questions.length ? 'celebrating' : 'proud'}
+            pose={correct === questions.length ? 'cheer' : 'thumbsUp'}
+          />
+        </div>
         <p className="text-2xl font-bold">
           {correct} / {questions.length} correct
         </p>
-        <p className="text-muted">Lesson complete. Your best score is saved on this device.</p>
+        <p className="text-muted">
+          {correct === questions.length ? ACE_LINES.quizDone : ACE_LINES.quizRetry} Your best score is saved
+          on this device.
+        </p>
         <button
           type="button"
           className="btn-secondary"

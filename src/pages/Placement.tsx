@@ -6,6 +6,8 @@ import { DEFAULT_RULES } from '../games/blackjack/rules';
 import { loadStrategy } from '../games/blackjack/strategyClient';
 import { useApp } from '../store/appStore';
 import { STATIC_META, usePageMeta } from '../seo';
+import { Ace } from '../components/mascot/Ace';
+import { ACE_LINES } from '../content/ace';
 
 type Phase = 'intro' | 'quiz' | 'results';
 
@@ -36,8 +38,14 @@ export default function Placement() {
 
   if (phase === 'intro')
     return (
-      <article className="mx-auto max-w-2xl space-y-4">
-        <h1 ref={heading} tabIndex={-1} className="text-3xl font-extrabold focus:outline-none">
+      <article className="card gold-foil suit-texture relative mx-auto max-w-2xl space-y-4 overflow-hidden">
+        <div className="flex items-end gap-3">
+          <Ace size={96} mood="teaching" pose="wave" />
+          <p className="mb-5 rounded-2xl rounded-bl-sm border-[1.5px] border-border bg-surface2 px-3 py-2 text-sm font-semibold">
+            {ACE_LINES.placementIntro}
+          </p>
+        </div>
+        <h1 ref={heading} tabIndex={-1} className="text-4xl font-bold focus:outline-none">
           Where should I start?
         </h1>
         <p>
@@ -62,21 +70,31 @@ export default function Placement() {
 
   if (phase === 'quiz' && q)
     return (
-      <article className="mx-auto max-w-2xl space-y-4" data-testid="placement-question">
-        <p className="text-sm text-muted">
-          Question {i + 1} of {PLACEMENT_QUESTIONS.length} · {getWorld(q.world)?.title}
-        </p>
-        <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold focus:outline-none">
+      <article
+        className="card mx-auto max-w-2xl space-y-4"
+        data-testid="placement-question"
+        data-world={q.world}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-semibold text-muted">
+            Question {i + 1} of {PLACEMENT_QUESTIONS.length} · {getWorld(q.world)?.title}
+          </p>
+          <span className="h-2 w-24 overflow-hidden rounded-full bg-surface2" aria-hidden="true">
+            <span
+              className="block h-full rounded-full bg-goldFill"
+              style={{ width: `${(i / PLACEMENT_QUESTIONS.length) * 100}%` }}
+            />
+          </span>
+        </div>
+        <h1 ref={heading} tabIndex={-1} className="text-2xl font-bold focus:outline-none sm:text-3xl">
           {q.prompt}
         </h1>
-        <div role="group" aria-label="Answers" className="grid gap-2">
+        <div role="group" aria-label="Answers" className="grid gap-2.5">
           {q.options.map((o, k) => (
-            <button
-              key={o}
-              type="button"
-              className="btn justify-start border border-border text-left"
-              onClick={() => answer(k)}
-            >
+            <button key={o} type="button" className="answer-card" onClick={() => answer(k)}>
+              <span aria-hidden="true" className="answer-letter">
+                {String.fromCharCode(65 + k)}
+              </span>
               {o}
             </button>
           ))}
@@ -129,7 +147,11 @@ function Results({ answers, ctx }: { answers: (number | null)[]; ctx: PlacementC
           const start = w.skipTo ? getLevel(w.skipTo)! : world.levels[0];
           const n = world.levels.indexOf(start) + 1;
           return (
-            <li key={w.world} className="card flex items-center justify-between gap-2">
+            <li
+              key={w.world}
+              data-world={w.world}
+              className="card flex items-center justify-between gap-2 !py-4 shadow-[inset_5px_0_0_rgb(var(--world-1))]"
+            >
               <span className="min-w-0 flex-1">
                 <strong>{world.title}</strong>{' '}
                 <span className="text-sm text-muted">

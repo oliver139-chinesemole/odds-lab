@@ -3,15 +3,18 @@
  * luck vs skill side by side, bigger than before. Confetti only for a new ★★★ or a boss clear.
  * Grading is untouched: this only displays a GradeResult computed from the decision log.
  */
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ACE_LINES } from '../../content/ace';
 import { celebrate } from '../../design/celebrate';
 import type { WorldId } from '../../design/worlds';
 import type { GradeResult, LevelDef, SessionLog } from '../../features/campaign/types';
+import { playSound } from '../../store/sound';
 import { Ace } from '../mascot/Ace';
 import { ProgressRing } from './GamePieces';
 import { IconBrain, IconDice, Star } from './Icons';
+
+const STAR_GAP_MS = 450;
 
 export function ResultsPanel({
   level,
@@ -19,24 +22,43 @@ export function ResultsPanel({
   log,
   newBest,
   nextHref,
+  outro,
+  sound,
   reducedMotion,
+  onRetry,
+  children,
 }: {
   level: LevelDef;
   grade: GradeResult;
   log: SessionLog;
   newBest: boolean;
   nextHref?: string;
+  /** Ace's lines (from the level data). Falls back to a generic line for the star count. */
+  outro?: string[];
+  sound?: boolean;
   reducedMotion?: boolean;
+  onRetry?: () => void;
+  /** Extra content between the luck/skill cards and the buttons (objectives, badges, links). */
+  children?: ReactNode;
 }) {
   const chips = log.chips;
   const net = chips ? chips.end - chips.start : 0;
   const luck = chips ? net - chips.expected : 0;
   const stars = grade.stars;
   const world = level.world as WorldId;
+  const boss = level.type === 'boss';
+
   useEffect(() => {
-    if (!reducedMotion && ((stars === 3 && newBest) || (level.type === 'boss' && stars > 0)))
-      setTimeout(() => void celebrate(), 3 * 450 + 200);
-  }, [stars, newBest, level.type, reducedMotion]);
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    if (sound)
+      for (let i = 0; i < stars; i++)
+        timers.push(setTimeout(() => playSound('pop'), reducedMotion ? 0 : i * STAR_GAP_MS + 300));
+    const end = reducedMotion ? 0 : stars * STAR_GAP_MS + 200;
+    if (sound && stars > 0) timers.push(setTimeout(() => playSound('clear'), end + 100));
+    if (!reducedMotion && ((stars === 3 && newBest) || (boss && stars > 0)))
+      timers.push(setTimeout(() => void celebrate(), end));
+    return () => timers.forEach(clearTimeout);
+  }, [stars, newBest, boss, reducedMotion, sound]);
 
   return (
     <div className="mx-auto max-w-2xl space-y-5" data-testid="level-results" data-world={world}>
@@ -44,7 +66,7 @@ export function ResultsPanel({
         <p className="ribbon font-display text-sm font-semibold uppercase tracking-[0.18em]">
           {stars > 0 ? 'Level complete' : 'Not quite: try again'}
         </p>
-        <h2 className="mt-1 text-3xl font-bold">{level.title}</h2>
+        <h2 className="mt-2 text-3xl font-bold">{level.title}</h2>
         <div
           className="mt-3 flex items-end justify-center gap-2"
           role="img"
@@ -55,7 +77,7 @@ export function ResultsPanel({
               key={i}
               className={reducedMotion ? '' : 'anim-star-pop'}
               style={{
-                animationDelay: `${(i - 1) * 450}ms`,
+                animationDelay: `${(i - 1) * STAR_GAP_MS}ms`,
                 transform: i === 2 ? 'translateY(-10px)' : undefined,
               }}
             >
@@ -72,9 +94,12 @@ export function ResultsPanel({
             world={world}
             animate={!reducedMotion}
           />
-          <p className="mb-6 max-w-[14rem] rounded-2xl rounded-bl-sm border border-border bg-surface2 px-3 py-2 text-left text-sm font-semibold">
-            {ACE_LINES.results[Math.max(1, stars) as 1 | 2 | 3]}
-          </p>
+          <div className="mb-6 max-w-[16rem] space-y-1 rounded-2xl rounded-bl-sm border border-border bg-surface2 px-3 py-2 text-left text-sm font-semibold">
+            <span className="sr-only">Ace says: </span>
+            {(outro?.length ? outro : [ACE_LINES.results[Math.max(1, stars) as 1 | 2 | 3]]).map((l, i) => (
+              <p key={i}>{l}</p>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -89,7 +114,7 @@ export function ResultsPanel({
           </span>
           {chips ? (
             <>
-              <p className="num text-3xl font-extrabold" data-testid="result-line">
+              <p className="num text-3xl font-extrabold">
                 {net >= 0 ? '+' : '−'}
                 {Math.abs(net)} chips
               </p>
@@ -101,7 +126,7 @@ export function ResultsPanel({
               </p>
             </>
           ) : (
-            <p className="text-sm text-muted">No chips this level: nothing was left to chance.</p>
+            <p className="text-sm text-muted">No chips in this level: nothing was left to chance.</p>
           )}
           <p className="mt-auto text-xs font-semibold uppercase tracking-wider text-muted">
             Doesn’t affect stars
@@ -124,17 +149,21 @@ export function ResultsPanel({
               </span>
               Skill
             </span>
-            <p className="text-sm">
+            <p className="text-sm" data-testid="result-line">
               Decision quality: <strong>{Math.round(grade.accuracy * 100)}%</strong>
             </p>
-            <p className="text-sm text-muted">Mistake cost: {grade.mistakeCost.toFixed(2)} units of EV</p>
+            {grade.mistakeCost > 0 && (
+              <p className="text-sm text-muted">Mistake cost: {grade.mistakeCost.toFixed(2)} units of EV</p>
+            )}
             <p className="text-xs font-semibold uppercase tracking-wider text-best">Stars come from this</p>
           </div>
         </div>
       </section>
 
+      {children}
+
       <div className="flex flex-wrap gap-3">
-        <button type="button" className="btn-secondary">
+        <button type="button" className="btn-secondary" onClick={onRetry}>
           Retry
         </button>
         {nextHref && stars > 0 && (

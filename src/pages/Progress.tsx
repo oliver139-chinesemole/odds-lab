@@ -11,6 +11,11 @@ import { DRILL_POOLS } from '../features/trainer/pools';
 import { weakSpots } from '../features/trainer/adaptive';
 import { exportState, parseImport, useApp } from '../store/appStore';
 import { STATIC_META, usePageMeta } from '../seo';
+import { Ace } from '../components/mascot/Ace';
+import { ProgressRing } from '../components/club/GamePieces';
+import { TrophyShelves, VisorWardrobe } from '../components/pages/Trophies';
+import { ACE_LINES } from '../content/ace';
+import { rankOf } from '../design/worlds';
 
 function poolForKey(drillKey: string) {
   return Object.values(DRILL_POOLS).find((p) => p.drillKey === drillKey);
@@ -65,12 +70,18 @@ export default function Progress() {
   );
   const lessonsTotal = LESSON_SETS.reduce((s, set) => s + set.lessons.length, 0);
   const totalStars = WORLDS.reduce((s, w) => s + worldStars(progress, w), 0);
+  const rank = rankOf(progress);
+  const empty =
+    Object.keys(progress.campaign.levels).length === 0 &&
+    lessonsDone === 0 &&
+    drillKeys.length === 0 &&
+    Object.values(progress.practice).every((p) => !p.hands);
 
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold">Your progress</h1>
+          <h1 className="text-4xl font-bold">Your progress</h1>
           <p className="text-muted">
             Saved only in this browser. Export a copy to move it to another device.
           </p>
@@ -117,6 +128,35 @@ export default function Progress() {
       </header>
       {importMsg && <Callout tone={importMsg.startsWith('Progress') ? 'best' : 'warn'}>{importMsg}</Callout>}
 
+      <section
+        aria-label="Your rank"
+        className="card gold-foil suit-texture relative flex flex-wrap items-center gap-4 overflow-hidden"
+      >
+        <Ace size={96} mood={empty ? 'encouraging' : 'proud'} pose={empty ? 'wave' : 'thumbsUp'} />
+        <div className="min-w-0 flex-1">
+          <p className="chip-label !text-accent">Rank</p>
+          <p className="font-display text-3xl font-bold">{rank.title}</p>
+          <p className="text-sm text-muted">
+            {empty
+              ? ACE_LINES.progressEmpty
+              : rank.toNext !== null
+                ? `${rank.toNext} more star${rank.toNext === 1 ? '' : 's'} to the next rank.`
+                : 'The top rank. Every world is yours.'}
+          </p>
+          {empty && (
+            <Link to="/campaign" className="btn-primary mt-3">
+              Start the campaign
+            </Link>
+          )}
+        </div>
+        <ProgressRing value={rank.max ? rank.stars / rank.max : 0} size={88} stroke={9}>
+          <span className="num text-center font-display text-sm font-bold leading-tight">
+            {rank.stars}
+            <span className="block text-[10px] font-semibold text-muted">of {rank.max} ★</span>
+          </span>
+        </ProgressRing>
+      </section>
+
       <div className="grid gap-2 sm:grid-cols-3">
         <StatCard
           label="Campaign stars"
@@ -135,12 +175,36 @@ export default function Progress() {
         />
       </div>
 
+      <Section title="Trophy room">
+        <TrophyShelves worlds={WORLDS} badges={progress.campaign.badges} />
+      </Section>
+
+      <Section title="Ace's visor">
+        <VisorWardrobe
+          worlds={WORLDS}
+          badges={progress.campaign.badges}
+          value={progress.aceStyle}
+          onChange={(v) =>
+            state.updateProgress((p) => {
+              const next = { ...p };
+              if (v) next.aceStyle = v;
+              else delete next.aceStyle;
+              return next;
+            })
+          }
+        />
+      </Section>
+
       <Section title="Campaign">
         <ul className="grid gap-3 sm:grid-cols-2">
           {WORLDS.map((w) => (
-            <li key={w.id} className="rounded-xl border border-border p-3">
+            <li
+              key={w.id}
+              data-world={w.id}
+              className="rounded-[20px] border border-border/70 bg-surface2/40 p-3 shadow-[inset_4px_0_0_rgb(var(--world-1))]"
+            >
               <div className="flex items-center justify-between">
-                <Link to={`/campaign/${w.id}`} className="font-bold hover:text-best">
+                <Link to={`/campaign/${w.id}`} className="font-display text-lg font-semibold hover:underline">
                   {w.title}
                 </Link>
                 <span className="num text-sm">
@@ -166,8 +230,8 @@ export default function Progress() {
       <Section title="Lessons and quizzes">
         <div className="grid gap-3 sm:grid-cols-2">
           {LESSON_SETS.map((set) => (
-            <div key={set.id} className="rounded-xl border border-border p-3">
-              <Link to={set.href} className="font-bold hover:text-best">
+            <div key={set.id} className="rounded-[20px] border border-border/70 bg-surface2/40 p-3">
+              <Link to={set.href} className="font-display text-lg font-semibold hover:underline">
                 {set.title}
               </Link>
               <ul className="mt-2 space-y-0.5 text-sm">
@@ -194,7 +258,16 @@ export default function Progress() {
 
       <Section title="Drill accuracy over time">
         {drillKeys.length === 0 ? (
-          <p className="text-muted">No drills yet. Try the Train tab of any game.</p>
+          <div className="flex items-end gap-2">
+            <Ace size={64} mood="encouraging" pose="point" />
+            <p className="mb-3 rounded-2xl rounded-bl-sm border-[1.5px] border-border bg-surface2 px-3 py-2 text-sm">
+              No drills yet. Try a{' '}
+              <Link to="/practice" className="font-semibold underline">
+                2-minute drill
+              </Link>{' '}
+              in any game.
+            </p>
+          </div>
         ) : (
           <div className="space-y-3">
             <Select
@@ -238,8 +311,12 @@ export default function Progress() {
           {GAMES.map((g) => {
             const p = progress.practice[g.id];
             return (
-              <div key={g.id} className="rounded-xl border border-border p-3 text-sm">
-                <Link to={`/${g.id}/play`} className="font-bold hover:text-best">
+              <div
+                key={g.id}
+                data-world={g.id}
+                className="rounded-[20px] border border-border/70 bg-surface2/40 p-3 text-sm shadow-[inset_4px_0_0_rgb(var(--world-1))]"
+              >
+                <Link to={`/${g.id}/play`} className="font-display text-lg font-semibold hover:underline">
                   {g.name}
                 </Link>
                 {p && p.hands > 0 ? (

@@ -18,6 +18,14 @@ import { randomSeed } from '../core/rng';
 import { BANKROLL_OPTIONS } from '../features/bankroll-sim/games';
 import { useTask } from '../workers/runTask';
 import { STATIC_META, usePageMeta } from '../seo';
+import { Ace } from '../components/mascot/Ace';
+import { ACE_LINES } from '../content/ace';
+import { useReducedMotion } from '../store/hooks';
+
+/** Chart colors from the theme (redesign palette). */
+const BAND = 'rgb(var(--pop-3))';
+const PATHS = ['rgb(var(--pop-2))', 'rgb(var(--pop-1))', 'rgb(var(--pop-4))'];
+const MEDIAN = 'rgb(var(--gold-fill))';
 
 export default function Bankroll() {
   usePageMeta(STATIC_META.bankroll);
@@ -32,6 +40,7 @@ export default function Bankroll() {
   const [hours, setHours] = useState(4);
   const [start, setStart] = useState(500);
   const task = useTask('bankroll');
+  const reduced = useReducedMotion();
   const opt = BANKROLL_OPTIONS.find((o) => o.id === optId) ?? BANKROLL_OPTIONS[0];
   const rounds = Math.max(1, Math.round(perHour * hours));
   const r = task.result;
@@ -71,12 +80,20 @@ export default function Bankroll() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-3xl font-extrabold">What to expect at the table</h1>
-        <p className="mt-1 max-w-2xl text-muted">
-          Simulate 1,000 independent evenings of flat betting and see the real spread of results: how often
-          you'd be ahead, how often you'd go broke, and the expected loss the house edge predicts.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-4xl font-bold">What to expect at the table</h1>
+          <p className="mt-1 max-w-2xl text-muted">
+            Simulate 1,000 independent evenings of flat betting and see the real spread of results: how often
+            you'd be ahead, how often you'd go broke, and the expected loss the house edge predicts.
+          </p>
+        </div>
+        <div className="flex items-end gap-2">
+          <p className="mb-3 max-w-[15rem] rounded-2xl rounded-br-sm border-[1.5px] border-border bg-surface px-3 py-2 text-sm font-semibold">
+            {ACE_LINES.bankroll}
+          </p>
+          <Ace size={84} mood="teaching" pose="point" />
+        </div>
       </header>
 
       <Section title="Your evening">
@@ -176,27 +193,30 @@ export default function Bankroll() {
                       dataKey="outer"
                       name="5th–95th percentile"
                       stroke="none"
-                      fill={C.best}
-                      fillOpacity={0.15}
+                      fill={BAND}
+                      fillOpacity={0.18}
                       isAnimationActive={false}
                     />
                     <Area
                       dataKey="inner"
                       name="25th–75th percentile"
                       stroke="none"
-                      fill={C.best}
-                      fillOpacity={0.3}
+                      fill={BAND}
+                      fillOpacity={0.34}
                       isAnimationActive={false}
                     />
+                    {/* Sample evenings draw in one after another (instantly under reduced motion). */}
                     {r.samples.map((_, j) => (
                       <Line
                         key={j}
                         dataKey={`s${j}`}
-                        stroke={C.muted}
-                        strokeOpacity={0.45}
-                        strokeWidth={1}
+                        stroke={PATHS[j % PATHS.length]}
+                        strokeOpacity={0.6}
+                        strokeWidth={1.4}
                         dot={false}
-                        isAnimationActive={false}
+                        isAnimationActive={!reduced}
+                        animationBegin={j * 70}
+                        animationDuration={900}
                         legendType="none"
                         name={`Evening ${j + 1}`}
                       />
@@ -204,23 +224,23 @@ export default function Bankroll() {
                     <Line
                       dataKey="median"
                       name="Median"
-                      stroke={C.best}
-                      strokeWidth={3}
+                      stroke={MEDIAN}
+                      strokeWidth={3.5}
                       dot={false}
                       isAnimationActive={false}
                     />
                     <ReferenceLine
                       y={start}
-                      stroke={C.accent}
+                      stroke={C.ink}
                       strokeDasharray="6 4"
-                      label={{ value: 'Start', fill: C.accent, fontSize: 12, position: 'insideTopLeft' }}
+                      label={{ value: 'Start', fill: C.ink, fontSize: 12, position: 'insideTopLeft' }}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
               <figcaption className="mt-2 text-sm text-muted">
-                Shaded bands: the middle 50% and 90% of evenings. Thick line: median. Thin lines: 15
-                individual evenings. Dashed: where you started.
+                Shaded bands: the middle 50% and 90% of evenings. Thick gold line: median. Thin colored lines:
+                15 individual evenings. Dashed: where you started.
               </figcaption>
             </figure>
           </Section>

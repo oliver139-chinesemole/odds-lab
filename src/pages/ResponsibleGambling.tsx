@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom';
 import { SITE_NAME } from '../config';
 import { STATIC_META, usePageMeta } from '../seo';
+import { Ace } from '../components/mascot/Ace';
+import { ACE_LINES } from '../content/ace';
 
 export default function ResponsibleGambling() {
   usePageMeta(STATIC_META['responsible-gambling']);
   return (
-    <article className="prose-lab mx-auto max-w-3xl">
-      <h1 className="text-3xl font-extrabold">Responsible gambling</h1>
+    <article className="prose-lab card mx-auto max-w-3xl">
+      <h1 className="text-4xl font-bold">Responsible gambling</h1>
       <p>
         {SITE_NAME} teaches how casino games work and why the numbers come out the way they do. No real money
         is ever involved, and fake chips have no real-world value and cannot be bought. If you choose to
@@ -50,7 +52,14 @@ export default function ResponsibleGambling() {
       </ul>
 
       <h2>Get help</h2>
-      <div className="card not-prose">
+      {/* Calm and supportive only on this page: no game styling, no motion. */}
+      <div className="not-prose mb-3 flex items-end gap-2">
+        <Ace size={64} mood="encouraging" pose="idle" animate={false} />
+        <p className="mb-2 rounded-2xl rounded-bl-sm border-[1.5px] border-border bg-surface2 px-3 py-2 text-sm">
+          {ACE_LINES.responsible}
+        </p>
+      </div>
+      <div className="not-prose rounded-[20px] border-[1.5px] border-border bg-surface2/50 p-4 sm:p-5">
         <p className="text-lg font-bold">United States</p>
         {/* Checked against ncpgambling.org in December 2026: NCPG's National Problem Gambling Helpline is
             1-800-MY-RESET (call, text or chat, 24/7); 1-800-522-4700 remains active. */}

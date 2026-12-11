@@ -43,15 +43,20 @@ export function HomeHero({ progress, reducedMotion }: { progress: ProgressState;
             <Link to={to} className={`btn-primary px-7 py-3.5 text-xl ${reducedMotion ? '' : 'anim-glow'}`}>
               {started ? 'Continue campaign' : 'Start the campaign'} ›
             </Link>
-            {!started && (
+            <Link to="/bankroll" className="btn-secondary">
+              What to expect at a real table
+            </Link>
+          </div>
+          {!started && (
+            <p className="mt-3">
               <Link
                 to="/placement"
                 className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4"
               >
-                Know some already? Find your start
+                Know some already? Take the 2-minute placement check
               </Link>
-            )}
-          </div>
+            </p>
+          )}
           {next && started && (
             <p className="mt-3 text-sm text-muted">
               Next up: <strong className="text-ink">{next.title}</strong>
@@ -69,10 +74,7 @@ export function HomeHero({ progress, reducedMotion }: { progress: ProgressState;
               world={next?.world as WorldId | undefined}
             />
           </div>
-          <div
-            className="absolute left-[2%] top-[4%] max-w-[62%] rounded-2xl rounded-br-sm border border-border bg-surface px-3.5 py-2.5 text-[15px] font-semibold shadow-lg"
-            role="status"
-          >
+          <div className="absolute left-[2%] top-[4%] max-w-[62%] rounded-2xl rounded-br-sm border border-border bg-surface px-3.5 py-2.5 text-[15px] font-semibold shadow-lg">
             <span className="sr-only">Ace says: </span>
             {greeting}
           </div>
