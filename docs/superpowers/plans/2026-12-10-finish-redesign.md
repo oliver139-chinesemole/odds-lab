@@ -5,6 +5,7 @@
 **Goal:** Close the redesign's open items: Ace walks along the road with transform-only animation, six worlds get their own scenery, the playtest kit fits the new UI, and first-visit Lighthouse is measured (and fixed if needed).
 
 **Architecture:**
+
 - Pure geometry (`layout.ts` Bézier segments, `walk.ts` sampling) feeds a Web Animations API walk on Ace's wrapper, which only moves with `transform`.
 - Scenery is one lazy-loaded SVG module per world, registered in its own `scenery/index.ts`, so the walk task and the scenery task never touch the same file.
 - Docs are updated at the end.
@@ -38,6 +39,7 @@
 ### Task 0: Docs and file split (lead)
 
 **Files:**
+
 - Add: `docs/REDESIGN.md` (already written)
 - Modify: `docs/AGENT_HANDOFF.md` §9, `README.md` Design section
 - Create: `src/features/campaign/map/scenery/index.ts` (exports `SCENERY`, `GenericScenery`)
@@ -50,11 +52,13 @@
 ### Task 2: Ace walks along the road (subagent A)
 
 **Files:**
+
 - Modify: `src/features/campaign/map/layout.ts` (add `roadSegments`, rebuild `roadPath` on it)
 - Create: `src/features/campaign/map/walk.ts`, `tests/unit/walk.test.ts`, `tests/e2e/map-walk.spec.ts`
 - Modify: `src/features/campaign/map/WorldMap.tsx`
 
 **Interfaces:**
+
 - Produces:
   - `roadSegments(p: MapPoint[]): Bezier[]`, with `type Bezier = [MapPoint, MapPoint, MapPoint, MapPoint]`.
   - `walkSamples(points: MapPoint[], from: number, to: number, perSegment?: number): MapPoint[]`, where `from === to` returns `[]`.
@@ -83,11 +87,13 @@
 ### Task 3: Scenery for six worlds (subagent B)
 
 **Files:**
+
 - Create: `scenery/basics.tsx`, `baccarat.tsx`, `poker.tsx`, `roulette.tsx`, `craps.tsx`, `casino-night.tsx`
 - Modify: `scenery/index.ts`, `tests/unit/design.test.ts`, `scripts/redesign-screenshots.mjs`
 - Output: `docs/img/redesign/maps/*.jpg`
 
 **Interfaces:**
+
 - Consumes: the `({ height }: { height: number }) => JSX` default export pattern from `scenery/blackjack.tsx`.
 - Produces: `SCENERY: Record<WorldId, Scenery>` (no longer `Partial`).
 
