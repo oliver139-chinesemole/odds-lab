@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { cardName } from '../../core/cards';
+import { cardName, type Card } from '../../core/cards';
 import { formatSigned } from '../../core/format';
 import { mulberry32 } from '../../core/rng';
-import { Hand } from '../../components/PlayingCard';
+import { PlayingCard } from '../../components/PlayingCard';
 import { StatCard } from '../../components/ui';
 import { announce } from '../../store/announce';
 import { useApp } from '../../store/appStore';
@@ -52,6 +52,56 @@ export function gradeSpot(
     correct: choice === spot.best || !!spot.acceptable?.includes(choice),
     evLoss: evLossOf(spot, choice),
   };
+}
+
+/** A hand on the drill table. Cards are small on phones, so the dealer and your hand share a row. */
+function TableHand({ label, cards, hideFirst }: { label: string; cards: Card[]; hideFirst?: boolean }) {
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <span className="chip-label text-feltInk/80">{label}</span>
+      <div className="flex flex-wrap gap-1.5">
+        {cards.map((c, i) => (
+          <PlayingCard key={i} card={c} faceDown={hideFirst && i === 0} size="sm" className="sm:w-20" dealt />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The strip of the window not covered by sticky or fixed bars (the site header, the phone tab bar). */
+function visibleBand(gap = 8): { top: number; bottom: number } {
+  let top = 0;
+  let bottom = window.innerHeight;
+  for (const el of document.querySelectorAll('header, nav')) {
+    const { position } = getComputedStyle(el);
+    if (position !== 'sticky' && position !== 'fixed') continue;
+    const r = el.getBoundingClientRect();
+    if (!r.height) continue;
+    if (r.top <= 1) top = Math.max(top, r.bottom);
+    else if (r.bottom >= window.innerHeight - 1) bottom = Math.min(bottom, r.top);
+  }
+  return { top: top + gap, bottom: bottom - gap };
+}
+
+/**
+ * The window scroll position that shows the table's top and the answer buttons together, or null
+ * when they already are. Shows the stats row above the table too when everything fits; when even
+ * the table and the buttons don't fit, the buttons win.
+ */
+function scrollTargetFor(drill: Element, table: Element, actions: Element): number | null {
+  const band = visibleBand();
+  const tableTop = table.getBoundingClientRect().top;
+  const actionsBottom = actions.getBoundingClientRect().bottom;
+  if (tableTop >= band.top && actionsBottom <= band.bottom) return null;
+  const room = band.bottom - band.top;
+  const drillTop = drill.getBoundingClientRect().top;
+  const top =
+    actionsBottom - drillTop <= room
+      ? drillTop
+      : actionsBottom - tableTop <= room
+        ? tableTop
+        : actionsBottom - room;
+  return Math.max(0, window.scrollY + top - band.top);
 }
 
 /** Waits for the pool's async setup (if any), then runs the drill. */
@@ -114,6 +164,9 @@ function DrillRunner({
   const started = useRef(performance.now());
   const [now, setNow] = useState(() => performance.now());
   const nextRef = useRef<HTMLButtonElement>(null);
+  const drillRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
+  const actionsRef = useRef<HTMLDivElement>(null);
   const done = rounds !== undefined && count >= rounds;
 
   useEffect(() => {
@@ -181,6 +234,16 @@ function DrillRunner({
     return () => window.removeEventListener('keydown', onKey);
   }, [answer, spot, choose, next]);
 
+  // Each new spot: bring the table and the answer buttons into view together (phones scroll the
+  // dealer's card away while you read the feedback). Instant under reduced motion.
+  useEffect(() => {
+    const [drill, table, actions] = [drillRef.current, tableRef.current, actionsRef.current];
+    if (!drill || !table || !actions) return;
+    const top = scrollTargetFor(drill, table, actions);
+    if (top !== null) window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per spot, not when the setting changes
+  }, [spot]);
+
   useEffect(() => {
     if (spot.cards?.length)
       announce(
@@ -198,7 +261,7 @@ function DrillRunner({
   const bestOpt = spot.options?.find((o) => o.key === spot.best);
 
   return (
-    <div className="space-y-4" data-testid="drill">
+    <div ref={drillRef} className="space-y-4" data-testid="drill">
       <div className="grid grid-cols-3 gap-2">
         <StatCard
           label={rounds ? 'Progress' : 'Answered'}
@@ -208,16 +271,15 @@ function DrillRunner({
         <StatCard label="Streak" value={streak} />
       </div>
 
-      <div className="felt space-y-3 p-4 sm:p-6">
+      <div ref={tableRef} className="felt space-y-2 p-3 sm:space-y-3 sm:p-6">
         {spot.cards && (
-          <div className="flex flex-wrap gap-6">
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
             {spot.cards.map((g, i) => (
-              <Hand
+              <TableHand
                 key={`${spot.id}-${i}-${count}`}
                 label={g.label}
                 cards={g.cards}
                 hideFirst={g.hideFirst}
-                size="md"
               />
             ))}
           </div>
@@ -239,68 +301,73 @@ function DrillRunner({
         )}
       </div>
 
-      {spot.numeric ? (
-        <form
-          className="flex flex-wrap items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const v = parseFloat(numText.replace(/[−–]/g, '-').replace(/[,%\s]/g, ''));
-            if (Number.isFinite(v)) choose(String(v), v);
-          }}
-        >
-          <label className="flex flex-col gap-1">
-            <span className="chip-label">
-              Your answer{spot.numeric.unit ? ` (${spot.numeric.unit})` : ''}
-            </span>
-            <input
-              autoFocus
-              inputMode="decimal"
-              value={numText}
-              disabled={!!answer}
-              onChange={(e) => setNumText(e.target.value)}
-              className="num w-40 rounded-lg border border-border bg-surface2 px-3 py-2 text-ink"
-            />
-          </label>
-          <button type="submit" className="btn-primary" disabled={!!answer || !numText.trim()}>
-            Answer
-          </button>
-        </form>
-      ) : (
-        <div role="group" aria-label="Your decision" className="flex flex-wrap gap-2">
-          {spot.options?.map((o) => {
-            const state = answer
-              ? o.key === spot.best
-                ? 'best'
-                : o.key === answer.choice
-                  ? 'mistake'
-                  : ''
-              : '';
-            return (
-              <button
-                key={o.key}
-                type="button"
+      <div ref={actionsRef}>
+        {spot.numeric ? (
+          <form
+            className="flex flex-wrap items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const v = parseFloat(numText.replace(/[−–]/g, '-').replace(/[,%\s]/g, ''));
+              if (Number.isFinite(v)) choose(String(v), v);
+            }}
+          >
+            <label className="flex flex-col gap-1">
+              <span className="chip-label">
+                Your answer{spot.numeric.unit ? ` (${spot.numeric.unit})` : ''}
+              </span>
+              <input
+                autoFocus
+                inputMode="decimal"
+                value={numText}
                 disabled={!!answer}
-                onClick={() => choose(o.key)}
-                aria-keyshortcuts={o.hotkey}
-                className={`btn min-w-[6.5rem] border disabled:opacity-100 ${
-                  state === 'best'
-                    ? 'border-best bg-best/20'
-                    : state === 'mistake'
-                      ? 'border-mistake bg-mistake/20'
-                      : 'border-border bg-surface2 hover:border-best'
-                }`}
-              >
-                {o.label}
-                {o.hotkey && (
-                  <kbd className="rounded border border-border px-1.5 text-xs text-muted" aria-hidden="true">
-                    {o.hotkey.toUpperCase()}
-                  </kbd>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
+                onChange={(e) => setNumText(e.target.value)}
+                className="num w-40 rounded-lg border border-border bg-surface2 px-3 py-2 text-ink"
+              />
+            </label>
+            <button type="submit" className="btn-primary" disabled={!!answer || !numText.trim()}>
+              Answer
+            </button>
+          </form>
+        ) : (
+          <div role="group" aria-label="Your decision" className="flex flex-wrap gap-2">
+            {spot.options?.map((o) => {
+              const state = answer
+                ? o.key === spot.best
+                  ? 'best'
+                  : o.key === answer.choice
+                    ? 'mistake'
+                    : ''
+                : '';
+              return (
+                <button
+                  key={o.key}
+                  type="button"
+                  disabled={!!answer}
+                  onClick={() => choose(o.key)}
+                  aria-keyshortcuts={o.hotkey}
+                  className={`btn min-w-[6.5rem] border disabled:opacity-100 ${
+                    state === 'best'
+                      ? 'border-best bg-best/20'
+                      : state === 'mistake'
+                        ? 'border-mistake bg-mistake/20'
+                        : 'border-border bg-surface2 hover:border-best'
+                  }`}
+                >
+                  {o.label}
+                  {o.hotkey && (
+                    <kbd
+                      className="rounded border border-border px-1.5 text-xs text-muted"
+                      aria-hidden="true"
+                    >
+                      {o.hotkey.toUpperCase()}
+                    </kbd>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {hints && !answer && (
         <div>
