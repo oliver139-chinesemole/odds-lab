@@ -7,6 +7,7 @@ How each number shown in Odds Lab is computed. The rule throughout: **compute, d
 - **Randomness.** Every random event uses `mulberry32`, a seeded 32-bit PRNG (`src/core/rng.ts`). Shuffles are Fisher–Yates. The seed is shown as "Hand #XXXXXXXX" / "Shoe #…", so any deal can be replayed. ESLint forbids `Math.random`.
 - **Exact counts.** `nCr` and factorials use `BigInt`; probabilities stay as exact fractions `{numerator, denominator}` and become decimals only for display.
 - **Confidence intervals.** Simulated proportions use the Wilson score interval (95%); simulated means use the normal approximation from running sums. A 95% interval misses the true value about 1 time in 20 by design; the UI says so where simulated values are compared with exact ones.
+- **Gambler's ruin** (`src/core/ruin.ts`): the chance of reaching a target before going broke with one-unit even-money bets that win with probability p is (1 − r^start) / (1 − r^target) with r = q/p (start / target when p = ½), computed in log space with `expm1` so long or very unfair games don't overflow. Unit tests check the recurrence P(i) = p·P(i+1) + q·P(i−1), the complement for the other side, the closed form, and a seeded simulation.
 - **Heavy work** runs in a Web Worker (`src/workers`), with progress reporting and cancellation (worker termination).
 
 ## Probability Basics
