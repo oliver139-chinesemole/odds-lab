@@ -239,5 +239,6 @@ Longer write-ups: `docs/BUILD_REPORT.md` (what was built, bugs found, design dec
 - `METHODOLOGY.md`: the math behind every number and every grade
 - `docs/BUILD_REPORT.md`: full build history, bugs and decisions
 - `docs/PLAYTEST.md`: the playtest script
+- `docs/REDESIGN.md`: the "Midnight Card Club" redesign: what changed, where it lives, its rules and checks
 - `src/games/poker/bots.ts` and `src/games/poker/components/PokerTable.tsx`: the most recently changed logic
 - `tests/unit/content-audit.test.ts`: read it before editing any lesson text

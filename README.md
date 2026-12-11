@@ -28,7 +28,7 @@ It still teaches the same math in the same way. Rewards celebrate good decisions
 | ![World map before](docs/img/before/map.png)           | ![World map after](docs/img/after/map.png)           |
 | ![Drill feedback before](docs/img/before/feedback.png) | ![Drill feedback after](docs/img/after/feedback.png) |
 
-The approved style tile (colors, type, Ace's moods and poses, map nodes, a table corner) and the mocked screens are in [`docs/img/redesign/`](docs/img/redesign/). Run `npx vite`, then open `/styleguide` (development only; it isn't in the production build). Fonts and libraries are credited in [docs/CREDITS.md](docs/CREDITS.md).
+The approved style tile (colors, type, Ace's moods and poses, map nodes, a table corner) and the mocked screens are in [`docs/img/redesign/`](docs/img/redesign/). Run `npx vite`, then open `/styleguide` (development only; it isn't in the production build). The full write-up (what changed, where it lives, the rules it keeps, how it was checked) is [docs/REDESIGN.md](docs/REDESIGN.md). Fonts and libraries are credited in [docs/CREDITS.md](docs/CREDITS.md).
 
 ## How the numbers are verified
 
