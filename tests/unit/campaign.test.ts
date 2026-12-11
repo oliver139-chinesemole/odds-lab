@@ -272,6 +272,43 @@ describe('level data is complete and self-consistent', () => {
       } else expect(boss!.unlock.minWorldStars).toBeGreaterThan(0);
     }
   });
+  it('tiers: Beginner, then Intermediate, then Advanced, each a run that ends with its boss', () => {
+    const order = ['beginner', 'intermediate', 'advanced'];
+    for (const w of WORLDS) {
+      const tiers = w.levels.map((l) => l.tier ?? 'beginner');
+      // Contiguous and in order.
+      for (let i = 1; i < tiers.length; i++)
+        expect(order.indexOf(tiers[i]), `${w.id} ${w.levels[i].id}`).toBeGreaterThanOrEqual(
+          order.indexOf(tiers[i - 1]),
+        );
+      for (const t of order.slice(1)) {
+        const run = w.levels.filter((l) => (l.tier ?? 'beginner') === t);
+        if (!run.length) {
+          expect(w.tierBadges?.[t as 'intermediate' | 'advanced'], `${w.id} ${t} badge`).toBeUndefined();
+          continue;
+        }
+        const first = run[0];
+        const before = w.levels[w.levels.indexOf(first) - 1];
+        // New levels hang off the previous tier's boss (no existing level's unlock changes).
+        expect(before?.type, `${w.id}: ${t} follows a boss`).toBe('boss');
+        if (w.id !== 'casino-night') expect(first.unlock.requires).toContain(before.id);
+        expect(run.at(-1)!.type, `${w.id}: ${t} ends with a boss`).toBe('boss');
+        const need = run.at(-1)!.unlock.minTierStars;
+        if (need !== undefined) expect(need).toBeLessThanOrEqual(3 * (run.length - 1));
+      }
+    }
+  });
+  it('new lessons and scenarios grade at least 5 decisions (review C5)', () => {
+    for (const l of levels) {
+      if ((l.tier ?? 'beginner') === 'beginner' || (l.type !== 'lesson' && l.type !== 'scenario')) continue;
+      const graded = (l.setup.steps ?? []).filter((st) => st.kind === 'question' || st.kind === 'choice');
+      expect(graded.length, l.id).toBeGreaterThanOrEqual(5);
+    }
+  });
+  it('badge ids are unique across world and tier badges', () => {
+    const ids = WORLDS.flatMap((w) => [w.badge.id, ...Object.values(w.tierBadges ?? {}).map((b) => b.id)]);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
   it('scenario EV losses in level data match the baccarat engine', () => {
     const ev = enumerateBaccarat(8).ev;
     const bac04 = getLevel('bac-04')!;

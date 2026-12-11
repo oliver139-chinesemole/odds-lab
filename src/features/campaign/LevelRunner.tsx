@@ -21,7 +21,8 @@ import { AceDialogue } from '../../components/club/Feedback';
 import { ResultsPanel, type MissedDecision } from '../../components/club/Results';
 import type { WorldId } from '../../design/worlds';
 import { describeObjective, gradeSession, oneStarText } from './grading';
-import { earnedBadges, getWorld } from './levels';
+import { badgeById, earnedBadges } from './levels';
+import { certificateFor } from './certificates';
 import { BOSS_PLAYERS, type BossResult } from './players';
 import { StepsPlayer } from './StepsPlayer';
 import type { GradeResult, LevelDef, SessionLog } from './types';
@@ -148,7 +149,6 @@ export function LevelRunner({
   const updateProgress = useApp((s) => s.updateProgress);
   const reduced = useReducedMotion();
   const sound = useApp((s) => s.settings.sound);
-  const world = getWorld(level.world);
   const BossPlayer = BOSS_PLAYERS[level.setup.game];
   const drillContext = useMemo(() => ({ rules: level.setup.rules ?? {} }), [level]);
 
@@ -322,6 +322,7 @@ export function LevelRunner({
   // results
   const g = result!.grade;
   const texts = starTexts(level);
+  const cert = certificateFor(level.id);
   return (
     <ResultsPanel
       level={level}
@@ -354,13 +355,13 @@ export function LevelRunner({
 
       {result!.newBadges.map((b) => (
         <div key={b} className="card gold-foil text-center font-display text-lg font-semibold" role="status">
-          🏅 Badge earned: <strong>{world?.badge.id === b ? world.badge.name : b}</strong>
+          🏅 Badge earned: <strong>{badgeById(b)?.name ?? b}</strong>
         </div>
       ))}
 
-      {level.setup.game === 'casino-night' && g.stars > 0 && (
-        <Link to="/certificate" className="btn-primary">
-          🎓 View your certificate
+      {cert && g.stars > 0 && (
+        <Link to={cert.path} className="btn-primary">
+          🎓 View your {cert.level === 'cn-03' ? 'Advanced certificate' : 'certificate'}
         </Link>
       )}
     </ResultsPanel>

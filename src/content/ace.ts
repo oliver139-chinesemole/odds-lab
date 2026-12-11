@@ -27,4 +27,5 @@ export const ACE_LINES = {
   placementIntro: 'A few quick questions, then I’ll suggest where to start.',
   responsible: 'If gambling stops being fun, you’re not alone. Help is free and confidential.',
   certificate: 'You did it. You know why the house wins, and how to make it win less.',
+  certificateAdvanced: 'The deep end, done. You can price the bets most players never question.',
 };

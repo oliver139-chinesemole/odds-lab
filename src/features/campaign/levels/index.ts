@@ -1,6 +1,6 @@
 /** World registry plus unlock, star and badge rules. Adding a level = adding an entry to a world file. */
 import type { ProgressState } from '../../../store/appStore';
-import type { LevelDef, WorldDef, WorldId } from '../types';
+import type { BadgeDef, LevelDef, Tier, WorldDef, WorldId } from '../types';
 import { BACCARAT_WORLD } from './baccarat';
 import { BASICS_WORLD } from './basics';
 import { BLACKJACK_WORLD } from './blackjack';
@@ -44,6 +44,22 @@ export function worldStars(progress: ProgressState, world: WorldId | WorldDef): 
   return w ? w.levels.reduce((s, l) => s + starsFor(progress, l.id), 0) : 0;
 }
 
+export const TIERS: readonly Tier[] = ['beginner', 'intermediate', 'advanced'];
+export const TIER_NAMES: Record<Tier, string> = {
+  beginner: 'Beginner',
+  intermediate: 'Intermediate',
+  advanced: 'Advanced',
+};
+export const tierOf = (level: LevelDef): Tier => level.tier ?? 'beginner';
+export const tierLevels = (world: WorldDef, tier: Tier): LevelDef[] =>
+  world.levels.filter((l) => tierOf(l) === tier);
+
+/** Stars earned in one tier of a world (what a tier checkpoint's `minTierStars` counts). */
+export function tierStars(progress: ProgressState, world: WorldId | WorldDef, tier: Tier): number {
+  const w = typeof world === 'string' ? getWorld(world) : world;
+  return w ? tierLevels(w, tier).reduce((s, l) => s + starsFor(progress, l.id), 0) : 0;
+}
+
 /** Position of a level in its world, or -1. */
 const indexInWorld = (level: LevelDef) => getWorld(level.world)?.levels.indexOf(level) ?? -1;
 
@@ -77,6 +93,11 @@ export function isUnlocked(level: LevelDef, progress: ProgressState): boolean {
     worldStars(progress, level.world) < level.unlock.minWorldStars
   )
     return false;
+  if (
+    level.unlock.minTierStars !== undefined &&
+    tierStars(progress, level.world, tierOf(level)) < level.unlock.minTierStars
+  )
+    return false;
   return true;
 }
 
@@ -92,25 +113,56 @@ export function lockReason(level: LevelDef, progress: ProgressState): string | n
     if (have < level.unlock.minWorldStars)
       return `Needs ${level.unlock.minWorldStars} stars in this world (you have ${have}).`;
   }
+  if (level.unlock.minTierStars !== undefined) {
+    const tier = tierOf(level);
+    const have = tierStars(progress, level.world, tier);
+    if (have < level.unlock.minTierStars)
+      return `Needs ${level.unlock.minTierStars} stars in this world’s ${TIER_NAMES[tier]} levels (you have ${have}).`;
+  }
   return null;
 }
 
-/** First level that is unlocked and not yet completed: where "Continue campaign" goes. */
+/**
+ * Where "Continue campaign" goes: the first unlocked, unplayed level, tier by tier. Every world's
+ * Beginner levels (and Casino Night) come before any Intermediate level, so a beginner meets every
+ * game before the deeper material. With Beginner levels only, this is plain world order.
+ */
 export function nextLevel(progress: ProgressState): LevelDef | undefined {
-  return allLevels().find(
+  const open = allLevels().filter(
     (l) => isUnlocked(l, progress) && starsFor(progress, l.id) === 0 && !skippedByPlacement(l, progress),
   );
+  for (const tier of TIERS) {
+    const l = open.find((x) => tierOf(x) === tier);
+    if (l) return l;
+  }
+  return undefined;
 }
 
 export function earnedBadges(progress: ProgressState): string[] {
   const out: string[] = [];
   for (const w of WORLDS) {
-    const levels = w.badge.rule === 'drills3Star' ? w.levels.filter((l) => l.type === 'drill') : w.levels;
+    // The world badge keeps its pre-expansion meaning: it counts Beginner levels only.
+    const beginner = tierLevels(w, 'beginner');
+    const levels = w.badge.rule === 'drills3Star' ? beginner.filter((l) => l.type === 'drill') : beginner;
     if (levels.length && levels.every((l) => starsFor(progress, l.id) === 3)) out.push(w.badge.id);
+    for (const [tier, badge] of Object.entries(w.tierBadges ?? {}) as [Tier, BadgeDef][]) {
+      const ls = tierLevels(w, tier);
+      if (ls.length && ls.every((l) => starsFor(progress, l.id) >= 1)) out.push(badge.id);
+    }
   }
   return out;
 }
 
-export function badgeById(id: string) {
-  return WORLDS.find((w) => w.badge.id === id)?.badge;
+/** Every badge a world offers: the world badge, then its tier badges in tier order. */
+export const worldBadges = (w: WorldDef): BadgeDef[] => [
+  w.badge,
+  ...TIERS.flatMap((t) => (t === 'beginner' ? [] : (w.tierBadges?.[t] ?? []))),
+];
+
+export function badgeById(id: string): BadgeDef | undefined {
+  for (const w of WORLDS) {
+    const b = worldBadges(w).find((x) => x.id === id);
+    if (b) return b;
+  }
+  return undefined;
 }

@@ -1,7 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Star } from '../components/club/Icons';
 import { weakSpots } from '../features/trainer/adaptive';
-import { getWorld, worldStars, WORLDS } from '../features/campaign/levels';
+import { getWorld, TIER_NAMES, worldStars, WORLDS } from '../features/campaign/levels';
 import { WorldMap } from '../features/campaign/map/WorldMap';
 import { useApp } from '../store/appStore';
 import { useReducedMotion } from '../store/hooks';
@@ -62,9 +62,21 @@ export default function CampaignWorld() {
 
       <WorldMap world={world} progress={progress} reducedMotion={reduced} />
 
-      <p className="text-center text-sm text-muted">
-        Badge: <strong className="text-ink">{world.badge.name}</strong>: {world.badge.description}.
-      </p>
+      <div className="space-y-1 text-center text-sm text-muted">
+        <p>
+          Badge: <strong className="text-ink">{world.badge.name}</strong>: {world.badge.description}.
+        </p>
+        {(['intermediate', 'advanced'] as const).map((t) => {
+          const b = world.tierBadges?.[t];
+          return (
+            b && (
+              <p key={t}>
+                {TIER_NAMES[t]} badge: <strong className="text-ink">{b.name}</strong>: {b.description}.
+              </p>
+            )
+          );
+        })}
+      </div>
     </div>
   );
 }
