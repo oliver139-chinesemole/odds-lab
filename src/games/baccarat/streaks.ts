@@ -89,3 +89,33 @@ export function baccaratStreakStats(
   }
   return { shoes, hands, longest, overall, afterBankerRun };
 }
+
+export interface AfterWinnerStats {
+  shoes: number;
+  /** Outcome of the hand right after a Banker win, and right after a Player win, in the same shoe. */
+  afterBanker: Record<Short, number>;
+  afterPlayer: Record<Short, number>;
+}
+
+/** What the scoreboard-following systems bet on: the hand after each win, in dealt shoes. */
+export function nextAfterWinner({
+  shoes,
+  seed,
+  decks = 8,
+}: {
+  shoes: number;
+  seed: number;
+  decks?: number;
+}): AfterWinnerStats {
+  const rng = mulberry32(seed);
+  const afterBanker: Record<Short, number> = { B: 0, P: 0, T: 0 };
+  const afterPlayer: Record<Short, number> = { B: 0, P: 0, T: 0 };
+  for (let s = 0; s < shoes; s++) {
+    const out = dealShoeOutcomes(rng, decks);
+    for (let i = 1; i < out.length; i++) {
+      if (out[i - 1] === 'B') afterBanker[out[i]]++;
+      else if (out[i - 1] === 'P') afterPlayer[out[i]]++;
+    }
+  }
+  return { shoes, afterBanker, afterPlayer };
+}
