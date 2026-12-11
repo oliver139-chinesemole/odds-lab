@@ -2,22 +2,22 @@ import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, useParams } from 'react-router-dom';
 import { GAME_TABS, GAMES, TAB_LABELS, type GameId, type GameTab } from '../config';
 import { formatPercent } from '../core/format';
-import { GAME_MODULES, type HouseEdge } from '../games/modules';
+import { GAME_MODULES } from '../games/modules';
 import { useApp } from '../store/appStore';
 import { Loading } from '../components/ui';
 
-function useHouseEdge(game: GameId): HouseEdge | null {
+function useHouseEdge(game: GameId): number | null {
   const rules = useApp((s) => s.settings.bjRules);
-  // Synchronous values render on the first paint (no "Computing…" flash, no layout shift).
-  const [edge, setEdge] = useState<HouseEdge | null>(() => {
-    const v = GAME_MODULES[game].houseEdge?.();
-    return v && !(v instanceof Promise) ? v : null;
+  // Synchronous values render on the first paint (no "…" flash, no layout shift).
+  const [edge, setEdge] = useState<number | null>(() => {
+    const v = GAME_MODULES[game].houseEdge?.value();
+    return typeof v === 'number' ? v : null;
   });
   useEffect(() => {
     let live = true;
-    const v = GAME_MODULES[game].houseEdge?.();
-    if (!v) return;
-    if (!(v instanceof Promise)) setEdge(v);
+    const v = GAME_MODULES[game].houseEdge?.value();
+    if (v === undefined) return;
+    if (typeof v === 'number') setEdge(v);
     else v.then((e) => live && setEdge(e));
     return () => {
       live = false;
@@ -49,9 +49,11 @@ export default function GameHub({ game }: { game: GameId }) {
             data-testid="house-edge-banner"
           >
             <span className="chip-label block">House edge</span>
-            <span className="num text-lg font-bold">
-              {edge ? `${formatPercent(edge.value)} ${edge.label}` : 'Computing…'}
+            {/* The number is its own small block: when an async value arrives, only it repaints. */}
+            <span className="num block min-h-[1.75rem] text-lg font-bold">
+              {edge !== null ? formatPercent(edge) : '…'}
             </span>
+            <span className="block">{mod.houseEdge?.label}</span>
             <span className="block text-xs text-best underline">What to expect after N hands →</span>
           </Link>
         )}

@@ -13,14 +13,16 @@ import { useApp } from '../store/appStore';
 
 export type TabComponent = LazyExoticComponent<ComponentType>;
 export interface HouseEdge {
-  value: number;
+  /** Shown immediately (static), so the banner's text doesn't change when the value arrives. */
   label: string;
+  /** Computed by the engine (fraction, e.g. 0.0106); may be async (blackjack uses the worker). */
+  value: () => number | Promise<number>;
 }
 
 export interface GameModule {
   tabs: Partial<Record<GameTab, TabComponent>>;
-  /** Headline house edge for house-banked games, computed by the engine (fraction, e.g. 0.0106). */
-  houseEdge?: () => HouseEdge | Promise<HouseEdge>;
+  /** Headline house edge for house-banked games. */
+  houseEdge?: HouseEdge;
 }
 
 function tabsFrom<M extends Record<string, unknown>>(
@@ -49,10 +51,10 @@ export const GAME_MODULES: Record<GameId, GameModule> = {
       train: 'TrainTab',
       play: 'PlayTab',
     }),
-    houseEdge: async () => ({
-      value: -(await loadStrategy(useApp.getState().settings.bjRules)).overallEV,
+    houseEdge: {
       label: 'with basic strategy, your rules',
-    }),
+      value: async () => -(await loadStrategy(useApp.getState().settings.bjRules)).overallEV,
+    },
   },
   poker: {
     tabs: tabsFrom(poker, {
@@ -71,7 +73,7 @@ export const GAME_MODULES: Record<GameId, GameModule> = {
       train: 'TrainTab',
       play: 'PlayTab',
     }),
-    houseEdge: () => ({ value: enumerateBaccarat(8).houseEdge.banker, label: 'on Banker (best bet)' }),
+    houseEdge: { label: 'on Banker (best bet)', value: () => enumerateBaccarat(8).houseEdge.banker },
   },
   roulette: {
     tabs: tabsFrom(roulette, {
@@ -81,10 +83,10 @@ export const GAME_MODULES: Record<GameId, GameModule> = {
       train: 'TrainTab',
       play: 'PlayTab',
     }),
-    houseEdge: () => ({
-      value: -fracToNumber(betEV('red', 'european')),
+    houseEdge: {
       label: 'European wheel (American: 5.26%)',
-    }),
+      value: () => -fracToNumber(betEV('red', 'european')),
+    },
   },
   craps: {
     tabs: tabsFrom(craps, {
@@ -94,6 +96,6 @@ export const GAME_MODULES: Record<GameId, GameModule> = {
       train: 'TrainTab',
       play: 'PlayTab',
     }),
-    houseEdge: () => ({ value: -fracToNumber(passEV()), label: 'on the pass line (odds bet: 0%)' }),
+    houseEdge: { label: 'on the pass line (odds bet: 0%)', value: () => -fracToNumber(passEV()) },
   },
 };
