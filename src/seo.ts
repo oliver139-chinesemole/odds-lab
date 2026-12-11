@@ -60,6 +60,10 @@ export const STATIC_META: Record<string, PageMeta> = {
     'Graduate certificate',
     'The printable Odds Lab Graduate certificate, earned by finishing Casino Night.',
   ),
+  practice: page(
+    'Practice',
+    'Two-minute drills, tables with fake chips and odds tools for blackjack, poker, baccarat, roulette and craps.',
+  ),
   placement: page(
     'Where should I start?',
     'An optional two-minute check that suggests where to start in each campaign world. It never locks anything.',

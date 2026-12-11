@@ -21,6 +21,9 @@ const Explorer = lazy(() => import('./pages/Explorer'));
 const Certificate = lazy(() => import('./pages/Certificate'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const Placement = lazy(() => import('./pages/Placement'));
+const Practice = lazy(() => import('./pages/Practice'));
+// Dev only (redesign style tile): the import sits in a dead branch in production builds, so it's dropped.
+const Styleguide = import.meta.env.DEV ? lazy(() => import('./pages/dev/Styleguide')) : null;
 
 const s = (el: ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
 
@@ -52,11 +55,13 @@ export const routes = [
           { path: '/about', element: s(<About />) },
           { path: '/privacy', element: s(<Privacy />) },
           { path: '/placement', element: s(<Placement />) },
+          { path: '/practice', element: s(<Practice />) },
           { path: '*', element: s(<NotFound />) },
         ],
       },
     ],
   },
+  ...(Styleguide ? [{ path: '/styleguide/*', element: s(<Styleguide />) }] : []),
 ];
 
 // Strip the trailing slash: React Router expects '/odds-lab', Vite gives '/odds-lab/'.

@@ -29,6 +29,7 @@ const ROUTES = [
   '/about',
   '/privacy',
   '/placement',
+  '/practice',
 ];
 
 for (const theme of ['dark', 'light'] as const) {

@@ -9,18 +9,28 @@ import { AgeGate } from './AgeGate';
 import { SettingsDialog } from './SettingsDialog';
 import { UpdatePrompt } from './UpdatePrompt';
 import { DebugPanel, useDebugFlag } from './DebugPanel';
+import { PlayerBadge } from './club/Shell';
+import { IconCompass, IconGear, IconHome, IconMap, IconPractice, IconTrophy } from './club/Icons';
+import { AceHead } from './mascot/Ace';
 
-const PRIMARY = [
-  { to: '/campaign', label: 'Campaign' },
-  { to: '/basics', label: 'Basics' },
-  { to: '/explorer', label: 'Explorer' },
-  { to: '/bankroll', label: 'Bankroll' },
-  { to: '/progress', label: 'Progress' },
-  { to: '/glossary', label: 'Glossary' },
+/** Main destinations: header tabs on wide screens, the bottom tab bar on phones. */
+const TABS = [
+  { to: '/', label: 'Home', Icon: IconHome, end: true },
+  { to: '/campaign', label: 'Campaign', Icon: IconMap },
+  { to: '/practice', label: 'Practice', Icon: IconPractice },
+  { to: '/explorer', label: 'Explorer', Icon: IconCompass },
+  { to: '/progress', label: 'Progress', Icon: IconTrophy },
 ];
-
-const navCls = ({ isActive }: { isActive: boolean }) =>
-  `rounded-md px-2.5 py-2 text-sm font-semibold ${isActive ? 'bg-surface2 text-best' : 'text-ink hover:bg-surface2'}`;
+/** Everything else, in the Menu panel. */
+const MORE = [
+  { to: '/basics', label: 'Probability Basics' },
+  ...GAMES.map((g) => ({ to: `/${g.id}`, label: g.name })),
+  { to: '/bankroll', label: 'Bankroll simulator' },
+  { to: '/placement', label: 'Placement check' },
+  { to: '/glossary', label: 'Glossary' },
+  { to: '/responsible-gambling', label: 'Responsible gambling' },
+  { to: '/about', label: 'About & methodology' },
+];
 
 function LiveRegion() {
   const { message, nonce } = useAnnouncer();
@@ -34,6 +44,7 @@ function LiveRegion() {
 export function Layout() {
   const theme = useApp((s) => s.settings.theme);
   const gated = useApp((s) => s.ageGate !== 'adult');
+  const progress = useApp((s) => s.progress);
   const debug = useDebugFlag();
   const reduced = useReducedMotion();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -56,63 +67,72 @@ export function Layout() {
       <div className="flex min-h-screen flex-col" {...(gated ? { inert: '' } : {})}>
         <a
           href="#main"
-          className="sr-only-focusable fixed left-2 top-2 z-50 rounded bg-accent px-3 py-2 font-semibold text-bg"
+          className="sr-only-focusable fixed left-2 top-2 z-50 rounded-full bg-goldFill px-4 py-2 font-semibold text-onAccent"
         >
           Skip to content
         </a>
-        <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur print:hidden">
+        <header className="sticky top-0 z-30 border-b border-border/60 bg-bg/75 backdrop-blur-md print:hidden">
           <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-2">
-            <Link to="/" className="mr-2 flex items-center gap-2 text-lg font-extrabold tracking-tight">
-              <span
-                aria-hidden="true"
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-felt font-serif text-best"
-              >
-                %
-              </span>
-              {SITE_NAME}
+            <Link
+              to="/"
+              viewTransition
+              className="mr-1 flex items-center gap-2"
+              aria-label={`${SITE_NAME} home`}
+            >
+              <AceHead size={34} />
+              <span className="font-display text-2xl font-bold text-accent">{SITE_NAME}</span>
             </Link>
-            <nav aria-label="Main" className="hidden flex-1 items-center gap-0.5 lg:flex">
-              {PRIMARY.map((n) => (
-                <NavLink key={n.to} to={n.to} className={navCls}>
-                  {n.label}
+            <nav aria-label="Main" className="ml-4 hidden items-center gap-1 md:flex">
+              {TABS.slice(1).map((t) => (
+                <NavLink
+                  key={t.to}
+                  to={t.to}
+                  viewTransition
+                  className={({ isActive }) =>
+                    `rounded-full px-3 py-1.5 font-display font-semibold ${isActive ? 'bg-surface2 text-accent' : 'text-ink/90 hover:bg-surface2'}`
+                  }
+                >
+                  {t.label}
                 </NavLink>
               ))}
             </nav>
-            <div className="ml-auto flex items-center gap-1">
+            <div className="ml-auto flex items-center gap-1.5">
+              <span className="hidden sm:block">
+                <PlayerBadge progress={progress} />
+              </span>
               <button
                 type="button"
-                className="btn-ghost px-3"
+                className="rounded-full p-2 text-ink hover:bg-surface2"
                 onClick={() => setSettingsOpen(true)}
                 aria-label="Settings"
               >
-                <span aria-hidden="true">⚙</span>
-                <span className="hidden sm:inline">Settings</span>
+                <IconGear />
               </button>
               <button
                 type="button"
-                className="btn-ghost px-3 lg:hidden"
+                className="rounded-full px-3 py-2 font-display font-semibold text-ink hover:bg-surface2"
                 aria-expanded={menuOpen}
-                aria-controls="mobile-nav"
+                aria-controls="site-menu"
                 onClick={() => setMenuOpen((o) => !o)}
               >
                 <span aria-hidden="true">☰</span> Menu
               </button>
             </div>
           </div>
-          <nav aria-label="Games" className="hidden border-t border-border/60 lg:block">
-            <div className="mx-auto flex max-w-6xl gap-0.5 px-4 py-1">
-              {GAMES.map((g) => (
-                <NavLink key={g.id} to={`/${g.id}`} className={navCls}>
-                  {g.name}
-                </NavLink>
-              ))}
-            </div>
-          </nav>
           {menuOpen && (
-            <nav id="mobile-nav" aria-label="Mobile" className="border-t border-border px-4 py-2 lg:hidden">
-              <div className="grid grid-cols-2 gap-1">
-                {[...PRIMARY, ...GAMES.map((g) => ({ to: `/${g.id}`, label: g.name }))].map((n) => (
-                  <NavLink key={n.to} to={n.to} className={navCls}>
+            <nav id="site-menu" aria-label="More" className="border-t border-border/60 px-4 py-3">
+              <div className="mx-auto grid max-w-6xl grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
+                <span className="col-span-full sm:hidden">
+                  <PlayerBadge progress={progress} />
+                </span>
+                {MORE.map((n) => (
+                  <NavLink
+                    key={n.to}
+                    to={n.to}
+                    className={({ isActive }) =>
+                      `rounded-2xl px-3 py-2 font-display font-semibold ${isActive ? 'bg-surface2 text-accent' : 'text-ink hover:bg-surface2'}`
+                    }
+                  >
                     {n.label}
                   </NavLink>
                 ))}
@@ -129,20 +149,23 @@ export function Layout() {
           <Outlet />
         </main>
 
-        <footer className="border-t border-border bg-surface/60" data-testid="site-footer">
+        <footer
+          className="border-t border-border/60 bg-surface/50 pb-24 md:pb-0 print:hidden"
+          data-testid="site-footer"
+        >
           <div className="mx-auto max-w-6xl px-4 py-5 text-sm">
             <p className="font-medium">{FOOTER_NOTICE}</p>
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-muted">
-              <Link to="/responsible-gambling" className="underline hover:text-best">
+              <Link to="/responsible-gambling" className="underline hover:text-ink">
                 Responsible gambling
               </Link>
-              <Link to="/about" className="underline hover:text-best">
+              <Link to="/about" className="underline hover:text-ink">
                 About &amp; methodology
               </Link>
-              <Link to="/glossary" className="underline hover:text-best">
+              <Link to="/glossary" className="underline hover:text-ink">
                 Glossary
               </Link>
-              <Link to="/privacy" className="underline hover:text-best">
+              <Link to="/privacy" className="underline hover:text-ink">
                 Privacy
               </Link>
               <a
@@ -151,13 +174,43 @@ export function Layout() {
                 onClick={(e) => (e.currentTarget.href = reportIssueUrl())}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline hover:text-best"
+                className="underline hover:text-ink"
               >
                 Report a problem
               </a>
             </p>
           </div>
         </footer>
+
+        {/* Phone tab bar. After the footer in the DOM, so keyboard order is unchanged. */}
+        <nav
+          aria-label="Tabs"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-bg/85 px-1 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 backdrop-blur-md md:hidden print:hidden"
+        >
+          <ul className="grid grid-cols-5">
+            {TABS.map(({ to, label, Icon, end }) => (
+              <li key={to}>
+                <NavLink
+                  to={to}
+                  end={end}
+                  viewTransition
+                  className={({ isActive }) =>
+                    `flex flex-col items-center gap-0.5 rounded-xl py-1 text-[11px] font-bold ${isActive ? 'text-accent' : 'text-muted'}`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className={`rounded-full px-3 py-0.5 ${isActive ? 'bg-goldFill/20' : ''}`}>
+                        <Icon size={22} />
+                      </span>
+                      {label}
+                    </>
+                  )}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <LiveRegion />
         <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />

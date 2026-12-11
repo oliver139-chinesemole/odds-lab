@@ -1,5 +1,7 @@
 /** Small shared UI pieces: stat cards, segmented controls, tabs, progress bars. */
 import { useId, type ReactNode } from 'react';
+import { ACE_LINES } from '../content/ace';
+import { Ace } from './mascot/Ace';
 
 export function StatCard({
   label,
@@ -244,10 +246,12 @@ export function Toggle({
   );
 }
 
-export function Loading() {
+/** Suspense and worker-busy fallback: Ace shuffling cards. */
+export function Loading({ label = ACE_LINES.busy }: { label?: string }) {
   return (
-    <div role="status" className="py-10 text-center text-muted">
-      Loading…
+    <div role="status" className="flex flex-col items-center gap-2 py-10 text-center text-muted">
+      <Ace size={84} pose="shuffle" mood="thinking" />
+      <span>{label}</span>
     </div>
   );
 }

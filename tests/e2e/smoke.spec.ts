@@ -18,6 +18,7 @@ const ROUTES = [
   '/about',
   '/privacy',
   '/placement',
+  '/practice',
 ];
 
 test('age gate appears on first visit to every page, and the footer is always present', async ({

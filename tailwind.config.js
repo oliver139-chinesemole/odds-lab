@@ -18,8 +18,21 @@ export default {
         mistake: v('mistake'),
         accent: v('accent'),
         warn: v('warn'),
+        // Redesign tokens ("Midnight Card Club", src/design/club.css).
+        rail: v('rail'),
+        goldFill: v('gold-fill'),
+        onAccent: v('on-accent'),
+        pop1: v('pop-1'),
+        pop2: v('pop-2'),
+        pop3: v('pop-3'),
+        pop4: v('pop-4'),
+        world1: v('world-1'),
+        world2: v('world-2'),
+        world3: v('world-3'),
       },
       fontFamily: {
+        display: ['var(--font-display)'],
+        body: ['var(--font-body)'],
         sans: [
           'system-ui',
           '-apple-system',
