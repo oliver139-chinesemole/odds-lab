@@ -3,7 +3,7 @@
  * chips, and Ace standing on the current level. Underneath it is still an ordered list of links
  * with the same accessible names; the road and scenery are decorative.
  */
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Ace } from '../../../components/mascot/Ace';
 import { ChipNode, type NodeState } from '../../../components/club/GamePieces';
@@ -11,11 +11,19 @@ import type { WorldId } from '../../../design/worlds';
 import type { ProgressState } from '../../../store/appStore';
 import { isUnlocked, lockReason } from '../levels';
 import type { WorldDef } from '../types';
-import { MAP_W, nodePositions, roadPath } from './layout';
+import { MAP_W, nodePositions, roadPath, type MapPoint } from './layout';
 import { GenericScenery, SCENERY } from './scenery';
+import { walkDuration, walkKeyframes, walkSamples } from './walk';
 
 /** Where Ace stood the last time each world's map was shown (memory only, for this visit). */
 const lastSeen = new Map<string, number>();
+
+/** Ace stands beside the chip, on the side facing the middle of the map (pixels, not map units). */
+const sidePx = (p: MapPoint) => (p.x > MAP_W / 2 ? -78 : 78);
+const ACE_SIZE = 74;
+const PER_SEGMENT = 12;
+/** A beat at the old level before he sets off, so the walk reads as a walk. */
+const START_DELAY = 300;
 
 export function WorldMap({
   world,
@@ -28,7 +36,7 @@ export function WorldMap({
 }) {
   const levels = world.levels;
   const bossLast = levels.at(-1)?.type === 'boss';
-  const { points, height } = nodePositions(levels.length, bossLast);
+  const { points, height } = useMemo(() => nodePositions(levels.length, bossLast), [levels.length, bossLast]);
   const states: NodeState[] = levels.map((l) => {
     if ((progress.campaign.levels[l.id]?.stars ?? 0) > 0) return 'done';
     return isUnlocked(l, progress) ? 'open' : 'locked';
@@ -37,24 +45,77 @@ export function WorldMap({
   if (current >= 0) states[current] = 'current';
   const Scene = SCENERY[world.id as WorldId] ?? GenericScenery;
   const currentRef = useRef<HTMLLIElement>(null);
-  // After clearing a level, Ace starts where he stood last time and walks to the new current level,
-  // lighting the road as he goes. Reduced motion: he's simply there.
-  const previous = lastSeen.get(world.id);
-  const [aceAt, setAceAt] = useState(() =>
-    !reducedMotion && previous !== undefined && previous < current ? previous : current,
-  );
+  const mapRef = useRef<HTMLDivElement>(null);
+  const aceRef = useRef<HTMLDivElement>(null);
+  // After clearing a level, Ace walks along the road from where he stood last time to the new
+  // current level, lighting it node by node. Reduced motion: he's simply there.
+  const [walk, setWalk] = useState(() => {
+    const from = lastSeen.get(world.id);
+    return !reducedMotion && from !== undefined && from >= 0 && from < current ? { from, to: current } : null;
+  });
+  const active = reducedMotion ? null : walk;
+  const [reached, setReached] = useState(walk?.from ?? current);
   useEffect(() => {
     lastSeen.set(world.id, current);
-    if (aceAt === current) return;
-    const t = setTimeout(() => setAceAt(current), 450);
-    return () => clearTimeout(t);
-  }, [world.id, current, aceAt]);
-  const litTo = current >= 0 ? Math.max(0, aceAt) : states.lastIndexOf('done');
+  }, [world.id, current]);
+  const litTo = active ? reached : current >= 0 ? current : states.lastIndexOf('done');
+
+  // A layout effect so that on arrival the new resting position and the cancelled animations land
+  // in the same paint. StrictMode's extra mount is cancelled here before its observer ever fires.
+  useLayoutEffect(() => {
+    const ace = aceRef.current;
+    const map = mapRef.current;
+    if (!active || !ace || !map) return;
+    const { from, to } = active;
+    const segments = to - from;
+    const duration = walkDuration(segments) / segments;
+    const samples = walkSamples(points, from, to, PER_SEGMENT);
+    const animations: Animation[] = [];
+    let scale = 0;
+    let stopped = false;
+    const step = (k: number) => {
+      if (k === segments) {
+        setWalk(null);
+        return;
+      }
+      // Built per segment so a resize between segments uses the new scale. The side offset blends
+      // from one node's side to the next, so the walk ends exactly where he'll stand.
+      const shifted = samples.map((p, j) => {
+        const s = Math.min(Math.floor(j / PER_SEGMENT), segments - 1);
+        const t = j / PER_SEGMENT - s;
+        const side = sidePx(points[from + s]) * (1 - t) + sidePx(points[from + s + 1]) * t;
+        return { x: p.x + (side - sidePx(points[from])) / scale, y: p.y };
+      });
+      const frames = walkKeyframes(shifted, scale).slice(k * PER_SEGMENT, (k + 1) * PER_SEGMENT + 1);
+      const a = ace.animate(frames, { duration, delay: k === 0 ? START_DELAY : 0, fill: 'forwards' });
+      animations.push(a);
+      a.finished.then(
+        () => {
+          if (stopped) return;
+          setReached(from + k + 1);
+          step(k + 1);
+        },
+        () => {}, // cancelled
+      );
+    };
+    const ro = new ResizeObserver(([entry]) => {
+      const first = scale === 0;
+      scale = entry.contentRect.width / MAP_W;
+      if (first && scale > 0) step(0);
+    });
+    ro.observe(map);
+    return () => {
+      stopped = true;
+      ro.disconnect();
+      animations.forEach((a) => a.cancel());
+    };
+  }, [active, points]);
 
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
   }, [reducedMotion]);
 
+  const aceAt = active ? active.from : current;
   const pct = (p: { x: number; y: number }) => ({
     left: `${(p.x / MAP_W) * 100}%`,
     top: `${(p.y / height) * 100}%`,
@@ -65,7 +126,11 @@ export function WorldMap({
       className="-mx-4 overflow-x-clip px-4 md:[mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]"
       data-world={world.id}
     >
-      <div className="relative mx-auto w-full max-w-lg" style={{ aspectRatio: `${MAP_W} / ${height}` }}>
+      <div
+        ref={mapRef}
+        className="relative mx-auto w-full max-w-lg"
+        style={{ aspectRatio: `${MAP_W} / ${height}` }}
+      >
         {/* Scenery: three map-widths wide at the same scale, centred, clipped by the wrapper. */}
         <svg
           viewBox={`${-MAP_W} 0 ${MAP_W * 3} ${height}`}
@@ -167,18 +232,25 @@ export function WorldMap({
           })}
         </ol>
 
-        {current >= 0 && aceAt >= 0 && (
+        {current >= 0 && (
           <div
-            className="pointer-events-none absolute -translate-x-1/2"
+            ref={aceRef}
+            data-testid="map-ace"
+            className="pointer-events-none absolute"
+            // Centred with a margin, not a translate class: the walk owns this element's transform.
             style={{
               ...pct(points[aceAt]),
-              // Standing on the road beside the chip, on the side facing the middle of the map.
               marginTop: -62,
-              marginLeft: points[aceAt].x > MAP_W / 2 ? -78 : 78,
-              transition: reducedMotion ? undefined : 'left 900ms ease-in-out, top 900ms ease-in-out',
+              marginLeft: sidePx(points[aceAt]) - ACE_SIZE / 2,
             }}
           >
-            <Ace size={74} pose="wave" mood="happy" world={world.id as WorldId} animate={!reducedMotion} />
+            <Ace
+              size={ACE_SIZE}
+              pose={active ? 'point' : 'wave'}
+              mood="happy"
+              world={world.id as WorldId}
+              animate={!reducedMotion}
+            />
           </div>
         )}
       </div>

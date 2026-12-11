@@ -3,6 +3,9 @@ export const MAP_W = 400;
 const TOP = 96;
 const GAP = 186;
 const BOSS_GAP = 40;
+/** How the road winds: x = 200 + SWING_X · sin(level · SWING). */
+const SWING = 0.95;
+const SWING_X = 104;
 
 export interface MapPoint {
   x: number;
@@ -14,15 +17,16 @@ export function nodePositions(n: number, bossLast: boolean): { points: MapPoint[
   const points: MapPoint[] = [];
   for (let i = 0; i < n; i++) {
     const extra = bossLast && i === n - 1 ? BOSS_GAP : 0;
-    points.push({ x: MAP_W / 2 + 104 * Math.sin(i * 0.95), y: TOP + i * GAP + extra });
+    points.push({ x: MAP_W / 2 + SWING_X * Math.sin(i * SWING), y: TOP + i * GAP + extra });
   }
   return { points, height: (points.at(-1)?.y ?? TOP) + 160 };
 }
 
-/** A smooth path through the points (Catmull–Rom converted to cubic Béziers). */
-export function roadPath(p: MapPoint[]): string {
-  if (p.length === 0) return '';
-  let d = `M${p[0].x.toFixed(1)} ${p[0].y.toFixed(1)}`;
+export type Bezier = [MapPoint, MapPoint, MapPoint, MapPoint];
+
+/** The road as cubic Béziers, one per pair of neighbouring nodes (Catmull–Rom converted). */
+export function roadSegments(p: MapPoint[]): Bezier[] {
+  const segments: Bezier[] = [];
   for (let i = 0; i < p.length - 1; i++) {
     const a = p[i - 1] ?? p[i];
     const b = p[i];
@@ -30,7 +34,22 @@ export function roadPath(p: MapPoint[]): string {
     const e = p[i + 2] ?? c;
     const c1 = { x: b.x + (c.x - a.x) / 6, y: b.y + (c.y - a.y) / 6 };
     const c2 = { x: c.x - (e.x - b.x) / 6, y: c.y - (e.y - b.y) / 6 };
-    d += ` C${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`;
+    segments.push([b, c1, c2, c]);
   }
-  return d;
+  return segments;
 }
+
+/** A smooth path through the points: the same curve Ace walks along. */
+export function roadPath(p: MapPoint[]): string {
+  if (p.length === 0) return '';
+  const f = (q: MapPoint) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+  return (
+    `M${f(p[0])}` +
+    roadSegments(p)
+      .map(([, c1, c2, c]) => ` C${f(c1)} ${f(c2)} ${f(c)}`)
+      .join('')
+  );
+}
+
+/** Which side of the map (−1 left, 1 right) is away from the road at height y, for scenery motifs. */
+export const awayFromRoad = (y: number): -1 | 1 => (Math.sin(((y - TOP) / GAP) * SWING) > 0 ? -1 : 1);
