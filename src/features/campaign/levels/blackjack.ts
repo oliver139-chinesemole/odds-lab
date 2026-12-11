@@ -12,6 +12,13 @@ export const BLACKJACK_WORLD: WorldDef = {
     description: '3 stars on every blackjack drill',
     rule: 'drills3Star',
   },
+  tierBadges: {
+    intermediate: {
+      id: 'badge-blackjack-intermediate',
+      name: 'Blackjack: Intermediate',
+      description: 'Every Intermediate blackjack level cleared: speed, H17 and the rules price list',
+    },
+  },
   levels: [
     {
       id: 'bj-01',
@@ -907,6 +914,454 @@ export const BLACKJACK_WORLD: WorldDef = {
       unlock: { requires: ['bj-14'], minWorldStars: 20 },
       starText: [
         'Play all 25 rounds (or walk away at your limit)',
+        'At least 90% correct decisions',
+        'Respect your loss limit, beat the dealer timer and keep mistake cost ≤ 1 unit',
+      ],
+    },
+    // ---- Intermediate: speed, the H17 chart and the rules price list --------------------------
+    {
+      id: 'bj-16',
+      world: 'blackjack',
+      title: 'Every hard total',
+      type: 'drill',
+      tier: 'intermediate',
+      coach: {
+        intro: ['Every hard total from 8 to 17, against every upcard.', 'Six seconds a decision.'],
+        onMistake:
+          'Hard 9: double vs 3–6. 10: double vs 2–9. 11: double vs 2–10. 12: stand vs 4–6. 13–16: stand vs 2–6. 17: stand.',
+        outro: ['Hard totals are most of the hands you will ever play. Now they are automatic.'],
+      },
+      setup: {
+        game: 'blackjack',
+        spotFilter: { pool: 'bj-strategy', filter: 'hard' },
+        rounds: 20,
+        timerSec: 6,
+      },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 20 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['bj-15'] },
+    },
+    {
+      id: 'bj-17',
+      world: 'blackjack',
+      title: 'Soft hands at speed',
+      type: 'drill',
+      tier: 'intermediate',
+      coach: {
+        intro: ['Soft hands, five seconds each.', 'No hints for the third star.'],
+        onMistake:
+          'Soft 13–14: double vs 5–6. Soft 15–16: vs 4–6. Soft 17–18: vs 3–6. Soft 18 stands vs 2, 7, 8 and hits vs 9, 10, A.',
+        outro: ['Soft hands reward courage: double more, stand less.'],
+      },
+      setup: {
+        game: 'blackjack',
+        spotFilter: { pool: 'bj-strategy', filter: 'soft' },
+        rounds: 16,
+        timerSec: 5,
+      },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 16 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['bj-16'] },
+    },
+    {
+      id: 'bj-18',
+      world: 'blackjack',
+      title: 'Pairs at speed',
+      type: 'drill',
+      tier: 'intermediate',
+      coach: {
+        intro: ['Every pair, five seconds each.'],
+        onMistake:
+          'Split A,A and 8,8; never 5,5 or 10,10. 2s, 3s, 7s vs 2–7; 4s vs 5–6; 6s vs 2–6; 9s vs 2–9 except 7.',
+        outro: ['A split puts a second bet out. Now you put it out only when it pays.'],
+      },
+      setup: {
+        game: 'blackjack',
+        spotFilter: { pool: 'bj-strategy', filter: 'pairs' },
+        rounds: 16,
+        timerSec: 5,
+      },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 16 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['bj-17'] },
+    },
+    {
+      id: 'bj-19',
+      world: 'blackjack',
+      title: 'H17 vs S17: what changes',
+      type: 'lesson',
+      tier: 'intermediate',
+      coach: {
+        intro: [
+          'Some tables make the dealer hit soft 17 (H17).',
+          'Odds Lab re-solves the whole chart for that one rule. Only a few plays change.',
+        ],
+        onMistake: 'Under H17 (6 decks, DAS): double 11 vs A, soft 18 vs 2 and soft 19 vs 6.',
+        outro: ['Three cells change, and the house gains about 0.21 points. Read the placard first.'],
+      },
+      setup: {
+        game: 'blackjack',
+        scriptedHands: [
+          {
+            hands: [
+              { label: 'Dealer', cards: '9c Ad', hideFirst: true },
+              { label: 'You', cards: '5h 6s' },
+            ],
+          },
+          {
+            hands: [
+              { label: 'Dealer', cards: '8d 2c', hideFirst: true },
+              { label: 'You', cards: 'As 7h' },
+            ],
+          },
+          {
+            hands: [
+              { label: 'Dealer', cards: 'Ks 6h', hideFirst: true },
+              { label: 'You', cards: 'Ac 8d' },
+            ],
+          },
+        ],
+        steps: [
+          {
+            kind: 'say',
+            text: 'Same 6-deck game with double after split. Watch what H17 does to the dealer.',
+            demo: 'bj-dealer-rules',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'The dealer shows a 6. Under which rule does the dealer bust more often?',
+              options: ['H17', 'S17', 'Same either way'],
+              answer: 0,
+              explain:
+                '6 + ace is soft 17. Under H17 it must take another card, and it often busts: 43.9% instead of 42.3%.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'h17-11vA',
+            hand: 0,
+            prompt: 'H17 table. The dealer checked: no blackjack. Hard 11 vs an ace?',
+            options: [
+              {
+                label: 'Double',
+                consequence:
+                  'Right. Under H17 the ace busts more often (20.1% instead of 16.7% once it has checked), so doubling is worth about 0.01 units more than hitting.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Hit',
+                consequence:
+                  'That is the S17 play. Under H17 the ace busts more often, so doubling earns about 0.01 units more.',
+                evLoss: 0.01,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'h17-s18v2',
+            hand: 1,
+            prompt: 'H17 table. Soft 18 vs a 2?',
+            options: [
+              {
+                label: 'Double',
+                consequence:
+                  'Right. At S17 you stand. Under H17 the 2 busts a little more, and doubling edges out standing by about 0.003 units.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Stand',
+                consequence: 'The S17 play. Under H17 it is a near tie, but doubling is slightly better.',
+                evLoss: 0.0027,
+              },
+              {
+                label: 'Hit',
+                consequence: 'Taking one card without doubling gives up about 0.06 units here.',
+                evLoss: 0.0556,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'h17-s19v6',
+            hand: 2,
+            prompt: 'H17 table. Soft 19 vs a 6?',
+            options: [
+              {
+                label: 'Double',
+                consequence:
+                  'Right. The 6 busts more under H17, so get more money out: about 0.01 units better than standing.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Stand',
+                consequence: 'Correct at S17, but under H17 doubling is about 0.01 units better.',
+                evLoss: 0.0097,
+              },
+            ],
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Which play is the same at S17 and H17 tables?',
+              options: ['Hit hard 16 vs 10', 'Hard 11 vs A', 'Soft 19 vs 6', 'Soft 18 vs 2'],
+              answer: 0,
+              explain: 'Without surrender, H17 changes only the three doubles. 16 vs 10 is a hit under both.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'How much does H17 cost you at this table?',
+              options: [
+                'About 0.21 points of house edge',
+                'About 0.02 points',
+                'Nothing: the dealer has no choices',
+              ],
+              answer: 0,
+              explain: 'The edge with perfect play goes from 0.41% to 0.62%.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['bj-18'] },
+    },
+    {
+      id: 'bj-20',
+      world: 'blackjack',
+      title: 'Playing an H17 shoe',
+      type: 'drill',
+      tier: 'intermediate',
+      coach: {
+        intro: ['The full chart again, at an H17 table.', 'Watch for the three cells that change.'],
+        onMistake: 'Under H17: double 11 vs A, soft 18 vs 2 and soft 19 vs 6. Everything else is the same.',
+        outro: ['You can now play both charts. Most players only know one.'],
+      },
+      setup: {
+        game: 'blackjack',
+        rules: { dealerHitsSoft17: true },
+        spotFilter: { pool: 'bj-strategy', filter: 'all' },
+        rounds: 24,
+        timerSec: 6,
+      },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 24 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['bj-19'] },
+    },
+    {
+      id: 'bj-21',
+      world: 'blackjack',
+      title: 'The rules price list',
+      type: 'scenario',
+      tier: 'intermediate',
+      coach: {
+        intro: [
+          'Each table below changes one rule of the usual 6-deck S17 DAS 3:2 game (0.41%).',
+          'Rank them by what they cost you.',
+        ],
+        onMistake: 'Cheapest to dearest: 2 decks, surrender, no DAS, H17, 6:5.',
+        outro: ['Rules move the edge more than most mistakes do. Shop for the table first.'],
+      },
+      setup: {
+        game: 'blackjack',
+        steps: [
+          {
+            kind: 'choice',
+            spot: 'price-best',
+            prompt: 'Five $25 tables. Which has the lowest house edge?',
+            options: [
+              {
+                label: '2 decks · S17 · DAS · 3:2',
+                consequence: 'Right: 0.19%. Fewer decks mean more blackjacks and better doubles.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: '6 decks · S17 · DAS · 3:2 · late surrender',
+                consequence: 'Good, 0.33%, but the 2-deck game is better still.',
+                evLoss: 0.0014,
+              },
+              {
+                label: '6 decks · S17 · no DAS · 3:2',
+                consequence: 'No double after split: 0.55%.',
+                evLoss: 0.0036,
+              },
+              {
+                label: '6 decks · H17 · DAS · 3:2',
+                consequence: 'H17: 0.62%.',
+                evLoss: 0.0043,
+              },
+              {
+                label: '6 decks · S17 · DAS · 6:5',
+                consequence: '6:5 is the worst by far: 1.77%.',
+                evLoss: 0.0158,
+              },
+            ],
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Which costs you more: H17 or losing double after split?',
+              options: ['H17', 'No DAS', 'They cost the same'],
+              answer: 0,
+              explain: 'H17 adds about 0.21 points; no DAS adds about 0.14.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Late surrender changes the house edge by about…',
+              options: ['−0.07 points', '−0.7 points', '+0.07 points', 'Nothing, if you never use it'],
+              answer: 0,
+              explain:
+                'Surrender is right only on a few hands, so it saves about 0.07 points. You only get it if you use it.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'A table has H17 and no DAS. Roughly what edge do you expect?',
+              options: ['About 0.76%', 'About 0.41%', 'About 1.77%', 'About 0.14%'],
+              answer: 0,
+              explain:
+                'Rule effects roughly add up: 0.41 + 0.21 + 0.14 ≈ 0.76, and the engine gets 0.76% for the pair.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'price-bundle',
+            prompt:
+              'A new casino advertises "2 decks! Late surrender!" The small print says blackjack pays 6:5. Or the plain 6-deck S17 DAS 3:2 game?',
+            options: [
+              {
+                label: 'The plain 6-deck 3:2 game',
+                consequence: 'Right: 0.41% against 1.52%. Two good rules can’t make up for 6:5.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'The 2-deck surrender game',
+                consequence: 'The good rules save about 0.26 points, but 6:5 costs about 1.37 there.',
+                evLoss: 0.0111,
+              },
+            ],
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Cheapest to dearest, which order is right?',
+              options: [
+                '2 decks, surrender, no DAS, H17, 6:5',
+                'Surrender, 2 decks, H17, no DAS, 6:5',
+                '2 decks, no DAS, surrender, H17, 6:5',
+                '6:5, H17, no DAS, surrender, 2 decks',
+              ],
+              answer: 0,
+              explain: '0.19%, 0.33%, 0.55%, 0.62% and 1.77%.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['bj-20'] },
+    },
+    {
+      id: 'bj-23',
+      world: 'blackjack',
+      title: 'Checkpoint: The H17 shoe',
+      type: 'boss',
+      tier: 'intermediate',
+      coach: {
+        intro: [
+          'A 6-deck H17 shoe with late surrender. Forty rounds, five seconds a decision, no overlay.',
+          'Set a loss limit before you sit down, and keep it.',
+        ],
+        onMistake:
+          'H17 with surrender: also surrender 15 vs A, 17 vs A and 8,8 vs A. Decline every side bet.',
+        outro: ['Whatever the chips did, you played the right chart for the placard.'],
+      },
+      setup: {
+        game: 'blackjack',
+        seed: 0x0b1ac023,
+        rules: {
+          decks: 6,
+          dealerHitsSoft17: true,
+          doubleAfterSplit: true,
+          lateSurrender: true,
+          blackjackPays: 1.5,
+        },
+        rounds: 40,
+        timerSec: 5,
+        bankroll: { start: 800, lossLimit: 250 },
+        overlay: false,
+        table: { minBet: 15, maxBet: 300, sideBets: true },
+        events: [
+          {
+            at: 3,
+            kind: 'advice',
+            speaker: 'Player at third base',
+            text: 'Surrender? Real players play every hand out.',
+          },
+          { at: 8, kind: 'advice', speaker: 'Player in seat 2', text: 'Never double into an ace.' },
+          { at: 14, kind: 'sideBetOffer', text: 'Pair side bet pays 10 to 1. Feeling lucky?' },
+          { at: 21, kind: 'dealer', text: 'This shoe’s been cold for the players, folks.' },
+          {
+            at: 27,
+            kind: 'advice',
+            speaker: 'Player at third base',
+            text: 'Soft 18 is a winner. Just stand.',
+          },
+          {
+            at: 34,
+            kind: 'advice',
+            speaker: 'Player in seat 2',
+            text: 'Down a lot? Double your bet, the shoe owes you.',
+          },
+        ],
+      },
+      objectives: {
+        complete: [{ kind: 'sessionFinished' }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
+        bonus: [
+          { kind: 'respectedLossLimit' },
+          { kind: 'allWithinTimer' },
+          { kind: 'mistakeCostAtMost', value: 1 },
+        ],
+      },
+      unlock: { requires: ['bj-21'], minTierStars: 14 },
+      starText: [
+        'Play all 40 rounds (or walk away at your limit)',
         'At least 90% correct decisions',
         'Respect your loss limit, beat the dealer timer and keep mistake cost ≤ 1 unit',
       ],

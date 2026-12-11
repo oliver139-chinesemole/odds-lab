@@ -270,6 +270,29 @@ export function buildStrategy(rules: RuleConfig): StrategyTable {
   return table;
 }
 
+export interface ChartChange {
+  kind: 'hard' | 'soft' | 'pair';
+  total: number;
+  up: number;
+  from: ActionKey;
+  to: ActionKey;
+}
+
+/** Every chart cell whose best play differs between two tables (e.g. S17 and H17), from `a` to `b`. */
+export function chartChanges(a: StrategyTable, b: StrategyTable): ChartChange[] {
+  const out: ChartChange[] = [];
+  for (const kind of ['hard', 'soft', 'pair'] as const) {
+    a[kind].forEach((row, total) =>
+      row?.forEach((cell, up) => {
+        const other = b[kind][total]?.[up];
+        if (cell && other && cell.ranked[0] !== other.ranked[0])
+          out.push({ kind, total, up, from: cell.ranked[0], to: other.ranked[0] });
+      }),
+    );
+  }
+  return out;
+}
+
 /** Which chart cell applies to a hand (value list), for an upcard. */
 export function cellFor(
   table: StrategyTable,
