@@ -26,7 +26,7 @@ export function DebugPanel() {
 
   return (
     <details
-      className="fixed bottom-2 left-2 z-30 max-h-[70vh] w-[min(96vw,44rem)] overflow-auto rounded-xl border border-accent bg-surface p-2 text-xs shadow-xl print:hidden"
+      className="fixed bottom-[5.5rem] left-2 z-30 max-h-[70vh] md:bottom-2 w-[min(96vw,44rem)] overflow-auto rounded-xl border border-accent bg-surface p-2 text-xs shadow-xl print:hidden"
       data-testid="debug-panel"
     >
       <summary className="cursor-pointer font-bold">
