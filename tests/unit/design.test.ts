@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { blackjackFeltText } from '../../src/components/club/GamePieces';
-import { rankOf, RANKS, totalStars } from '../../src/design/worlds';
+import { rankOf, RANKS, totalStars, type WorldId } from '../../src/design/worlds';
 import { WORLDS } from '../../src/features/campaign/levels';
+import { SCENERY } from '../../src/features/campaign/map/scenery';
 import { DEFAULT_RULES } from '../../src/games/blackjack/rules';
 import { EMPTY_PROGRESS, type ProgressState } from '../../src/store/appStore';
 
@@ -47,5 +48,13 @@ describe('felt text is printed from the active rules', () => {
     ]);
     const t = blackjackFeltText({ ...DEFAULT_RULES, blackjackPays: 1.2, dealerHitsSoft17: true });
     expect(t.slice(0, 2)).toEqual(['BLACKJACK PAYS 6 TO 5', 'DEALER HITS SOFT 17']);
+  });
+});
+
+describe('world map scenery', () => {
+  it('every world has its own scenery', () => {
+    const ids: WorldId[] = ['basics', 'baccarat', 'blackjack', 'poker', 'roulette', 'craps', 'casino-night'];
+    for (const id of ids) expect(SCENERY[id], id).toBeDefined();
+    for (const w of WORLDS) expect(SCENERY[w.id as WorldId], w.id).toBeDefined();
   });
 });

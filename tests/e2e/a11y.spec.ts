@@ -4,7 +4,13 @@ import { expect, test } from '@playwright/test';
 const ROUTES = [
   '/',
   '/campaign',
+  '/campaign/basics',
+  '/campaign/baccarat',
   '/campaign/blackjack',
+  '/campaign/poker',
+  '/campaign/roulette',
+  '/campaign/craps',
+  '/campaign/casino-night',
   '/campaign/basics/basics-01',
   '/basics',
   '/blackjack',
