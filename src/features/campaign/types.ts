@@ -117,6 +117,13 @@ export interface WorldDef {
   levels: LevelDef[];
 }
 
+/**
+ * What the app shell needs about a level (Home, the header's rank, unlocks, badges): everything but
+ * the content. Generated into levels/meta.generated.json, so level text loads with the campaign pages.
+ */
+export type LevelMeta = Pick<LevelDef, 'id' | 'world' | 'title' | 'type' | 'tier' | 'unlock'>;
+export type WorldMeta = Omit<WorldDef, 'levels'> & { levels: LevelMeta[] };
+
 /** Everything grading needs, collected while a level is played. */
 export interface SessionLog {
   levelId: string;

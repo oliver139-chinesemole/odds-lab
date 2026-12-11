@@ -1,0 +1,708 @@
+[
+  {
+    "id": "basics",
+    "title": "Probability Basics",
+    "subtitle": "Chance, expected value and the house edge",
+    "weakSpot": {
+      "pool": "basics-edge",
+      "drillKey": "basics-edge"
+    },
+    "badge": {
+      "id": "badge-basics",
+      "name": "Probability Graduate",
+      "description": "3 stars on every Probability Basics level",
+      "rule": "all3Star"
+    },
+    "levels": [
+      {
+        "id": "basics-01",
+        "world": "basics",
+        "title": "Coin flips and the long run",
+        "type": "lesson",
+        "unlock": {
+          "requires": []
+        }
+      },
+      {
+        "id": "basics-02",
+        "world": "basics",
+        "title": "Dice sums",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "basics-01"
+          ]
+        }
+      },
+      {
+        "id": "basics-03",
+        "world": "basics",
+        "title": "Cards and combinations",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "basics-02"
+          ]
+        }
+      },
+      {
+        "id": "basics-04",
+        "world": "basics",
+        "title": "Expected value",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "basics-03"
+          ]
+        }
+      },
+      {
+        "id": "basics-05",
+        "world": "basics",
+        "title": "The house edge",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "basics-04"
+          ]
+        }
+      },
+      {
+        "id": "basics-06",
+        "world": "basics",
+        "title": "Boss: Spot the gambler's fallacy",
+        "type": "boss",
+        "unlock": {
+          "requires": [
+            "basics-05"
+          ],
+          "minWorldStars": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "baccarat",
+    "title": "Baccarat",
+    "subtitle": "No decisions, only bet choice",
+    "weakSpot": {
+      "pool": "baccarat-tableau",
+      "drillKey": "baccarat-tableau"
+    },
+    "badge": {
+      "id": "badge-baccarat",
+      "name": "Tableau Master",
+      "description": "3 stars on every baccarat drill",
+      "rule": "drills3Star"
+    },
+    "levels": [
+      {
+        "id": "bac-01",
+        "world": "baccarat",
+        "title": "How a hand is scored",
+        "type": "lesson",
+        "unlock": {
+          "requires": []
+        }
+      },
+      {
+        "id": "bac-02",
+        "world": "baccarat",
+        "title": "When the Player draws",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "bac-01"
+          ]
+        }
+      },
+      {
+        "id": "bac-03",
+        "world": "baccarat",
+        "title": "The Banker's tableau",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "bac-02"
+          ]
+        }
+      },
+      {
+        "id": "bac-04",
+        "world": "baccarat",
+        "title": "Banker, Player or Tie?",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "bac-03"
+          ]
+        }
+      },
+      {
+        "id": "bac-05",
+        "world": "baccarat",
+        "title": "Scoreboard myths",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "bac-04"
+          ]
+        }
+      },
+      {
+        "id": "bac-06",
+        "world": "baccarat",
+        "title": "Boss: Mini-baccarat on a budget",
+        "type": "boss",
+        "unlock": {
+          "requires": [
+            "bac-05"
+          ],
+          "minWorldStars": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "blackjack",
+    "title": "Blackjack",
+    "subtitle": "The game where your decisions change the edge",
+    "weakSpot": {
+      "pool": "bj-strategy",
+      "drillKey": "blackjack-strategy"
+    },
+    "badge": {
+      "id": "badge-blackjack",
+      "name": "Basic Strategy Certified",
+      "description": "3 stars on every blackjack drill",
+      "rule": "drills3Star"
+    },
+    "levels": [
+      {
+        "id": "bj-01",
+        "world": "blackjack",
+        "title": "Hand values",
+        "type": "lesson",
+        "unlock": {
+          "requires": []
+        }
+      },
+      {
+        "id": "bj-02",
+        "world": "blackjack",
+        "title": "The dealer's rules",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "bj-01"
+          ]
+        }
+      },
+      {
+        "id": "bj-03",
+        "world": "blackjack",
+        "title": "Hit or stand on hard totals",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "bj-02"
+          ]
+        }
+      },
+      {
+        "id": "bj-04",
+        "world": "blackjack",
+        "title": "The dealer's bust cards",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "bj-03"
+          ]
+        }
+      },
+      {
+        "id": "bj-05",
+        "world": "blackjack",
+        "title": "Doubling down",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "bj-04"
+          ]
+        }
+      },
+      {
+        "id": "bj-06",
+        "world": "blackjack",
+        "title": "Splitting pairs",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "bj-05"
+          ]
+        }
+      },
+      {
+        "id": "bj-07",
+        "world": "blackjack",
+        "title": "Soft hands",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "bj-06"
+          ]
+        }
+      },
+      {
+        "id": "bj-08",
+        "world": "blackjack",
+        "title": "Surrender",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "bj-07"
+          ]
+        }
+      },
+      {
+        "id": "bj-09",
+        "world": "blackjack",
+        "title": "Insurance is a side bet",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "bj-08"
+          ]
+        }
+      },
+      {
+        "id": "bj-10",
+        "world": "blackjack",
+        "title": "Reading the rules placard",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "bj-09"
+          ]
+        }
+      },
+      {
+        "id": "bj-11",
+        "world": "blackjack",
+        "title": "Hand signals and etiquette",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "bj-10"
+          ]
+        }
+      },
+      {
+        "id": "bj-12",
+        "world": "blackjack",
+        "title": "Mixed drill at dealer speed",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "bj-11"
+          ]
+        }
+      },
+      {
+        "id": "bj-13",
+        "world": "blackjack",
+        "title": "Table talk and bad advice",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "bj-12"
+          ]
+        }
+      },
+      {
+        "id": "bj-14",
+        "world": "blackjack",
+        "title": "Bankroll and stop-loss",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "bj-13"
+          ]
+        }
+      },
+      {
+        "id": "bj-15",
+        "world": "blackjack",
+        "title": "Boss: Friday Night Table",
+        "type": "boss",
+        "unlock": {
+          "requires": [
+            "bj-14"
+          ],
+          "minWorldStars": 20
+        }
+      }
+    ]
+  },
+  {
+    "id": "poker",
+    "title": "Texas Hold'em",
+    "subtitle": "Outs, pot odds and equity against real-looking opponents",
+    "badge": {
+      "id": "badge-poker",
+      "name": "Pot Odds Pro",
+      "description": "3 stars on every Hold’em drill",
+      "rule": "drills3Star"
+    },
+    "levels": [
+      {
+        "id": "pk-01",
+        "world": "poker",
+        "title": "Hand rankings",
+        "type": "lesson",
+        "unlock": {
+          "requires": []
+        }
+      },
+      {
+        "id": "pk-02",
+        "world": "poker",
+        "title": "Which hand wins?",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "pk-01"
+          ]
+        }
+      },
+      {
+        "id": "pk-03",
+        "world": "poker",
+        "title": "Betting rounds and blinds",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "pk-02"
+          ]
+        }
+      },
+      {
+        "id": "pk-04",
+        "world": "poker",
+        "title": "Starting hands",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "pk-03"
+          ]
+        }
+      },
+      {
+        "id": "pk-05",
+        "world": "poker",
+        "title": "Position",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "pk-04"
+          ]
+        }
+      },
+      {
+        "id": "pk-06",
+        "world": "poker",
+        "title": "Counting outs",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "pk-05"
+          ]
+        }
+      },
+      {
+        "id": "pk-07",
+        "world": "poker",
+        "title": "The rule of 2 and 4",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "pk-06"
+          ]
+        }
+      },
+      {
+        "id": "pk-08",
+        "world": "poker",
+        "title": "Pot odds",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "pk-07"
+          ]
+        }
+      },
+      {
+        "id": "pk-09",
+        "world": "poker",
+        "title": "Call or fold?",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "pk-08"
+          ]
+        }
+      },
+      {
+        "id": "pk-10",
+        "world": "poker",
+        "title": "Estimating equity",
+        "type": "drill",
+        "unlock": {
+          "requires": [
+            "pk-09"
+          ]
+        }
+      },
+      {
+        "id": "pk-11",
+        "world": "poker",
+        "title": "Reading bet sizes",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "pk-10"
+          ]
+        }
+      },
+      {
+        "id": "pk-12",
+        "world": "poker",
+        "title": "Bot play styles",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "pk-11"
+          ]
+        }
+      },
+      {
+        "id": "pk-ranges",
+        "world": "poker",
+        "title": "What a bet tells you",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "pk-12"
+          ]
+        }
+      },
+      {
+        "id": "pk-13",
+        "world": "poker",
+        "title": "Bluffing basics",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "pk-12"
+          ]
+        }
+      },
+      {
+        "id": "pk-14",
+        "world": "poker",
+        "title": "Tournaments vs cash games",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "pk-13"
+          ]
+        }
+      },
+      {
+        "id": "pk-15",
+        "world": "poker",
+        "title": "Boss: The 6-max table",
+        "type": "boss",
+        "unlock": {
+          "requires": [
+            "pk-14"
+          ],
+          "minWorldStars": 20
+        }
+      }
+    ]
+  },
+  {
+    "id": "roulette",
+    "title": "Roulette",
+    "subtitle": "Independent spins and why betting systems fail",
+    "badge": {
+      "id": "badge-roulette",
+      "name": "System Skeptic",
+      "description": "3 stars on every roulette level",
+      "rule": "all3Star"
+    },
+    "levels": [
+      {
+        "id": "rl-01",
+        "world": "roulette",
+        "title": "Bets and payouts",
+        "type": "lesson",
+        "unlock": {
+          "requires": []
+        }
+      },
+      {
+        "id": "rl-02",
+        "world": "roulette",
+        "title": "European vs American",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "rl-01"
+          ]
+        }
+      },
+      {
+        "id": "rl-03",
+        "world": "roulette",
+        "title": "The gambler's fallacy",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "rl-02"
+          ]
+        }
+      },
+      {
+        "id": "rl-04",
+        "world": "roulette",
+        "title": "Betting systems, tested",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "rl-03"
+          ]
+        }
+      },
+      {
+        "id": "rl-05",
+        "world": "roulette",
+        "title": "Boss: The bankroll session",
+        "type": "boss",
+        "unlock": {
+          "requires": [
+            "rl-04"
+          ],
+          "minWorldStars": 6
+        }
+      }
+    ]
+  },
+  {
+    "id": "craps",
+    "title": "Craps",
+    "subtitle": "Dice odds, the pass line and the free odds bet",
+    "badge": {
+      "id": "badge-craps",
+      "name": "Odds Taker",
+      "description": "3 stars on every craps level",
+      "rule": "all3Star"
+    },
+    "levels": [
+      {
+        "id": "cr-01",
+        "world": "craps",
+        "title": "Dice odds",
+        "type": "lesson",
+        "unlock": {
+          "requires": []
+        }
+      },
+      {
+        "id": "cr-02",
+        "world": "craps",
+        "title": "The pass line",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "cr-01"
+          ]
+        }
+      },
+      {
+        "id": "cr-03",
+        "world": "craps",
+        "title": "The free odds bet",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "cr-02"
+          ]
+        }
+      },
+      {
+        "id": "cr-04",
+        "world": "craps",
+        "title": "Place bets",
+        "type": "lesson",
+        "unlock": {
+          "requires": [
+            "cr-03"
+          ]
+        }
+      },
+      {
+        "id": "cr-05",
+        "world": "craps",
+        "title": "The proposition-bet trap",
+        "type": "scenario",
+        "unlock": {
+          "requires": [
+            "cr-04"
+          ]
+        }
+      },
+      {
+        "id": "cr-06",
+        "world": "craps",
+        "title": "Boss: The busy table",
+        "type": "boss",
+        "unlock": {
+          "requires": [
+            "cr-05"
+          ],
+          "minWorldStars": 8
+        }
+      }
+    ]
+  },
+  {
+    "id": "casino-night",
+    "title": "Casino Night",
+    "subtitle": "One budget, a full casino floor, and every lesson at once",
+    "badge": {
+      "id": "badge-graduate",
+      "name": "Odds Lab Graduate",
+      "description": "Finish Casino Night",
+      "rule": "all3Star"
+    },
+    "levels": [
+      {
+        "id": "cn-01",
+        "world": "casino-night",
+        "title": "Casino Night",
+        "type": "boss",
+        "unlock": {
+          "requires": [
+            "bac-06",
+            "bj-15",
+            "pk-15",
+            "rl-05",
+            "cr-06"
+          ]
+        }
+      }
+    ]
+  }
+]

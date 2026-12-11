@@ -1,5 +1,6 @@
 /** World ids (campaign worlds) and the player's rank, which is computed from stars, never stored. */
-import { tierLevels, worldStars, WORLDS } from '../features/campaign/levels';
+// Metadata only: the header's rank must not pull every level's content into the app shell.
+import { tierLevels, WORLD_META as WORLDS, worldStars } from '../features/campaign/levels/rules';
 import type { ProgressState } from '../store/appStore';
 
 export type WorldId = 'basics' | 'baccarat' | 'blackjack' | 'poker' | 'roulette' | 'craps' | 'casino-night';

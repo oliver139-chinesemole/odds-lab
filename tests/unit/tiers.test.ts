@@ -1,7 +1,7 @@
 /**
  * Campaign tiers (review Part C, Phase 1): minTierStars, tier badges, the Beginner-only world badge,
  * tier-by-tier "Continue", and ranks that never drop when tiers are added. Uses a fixture world put
- * first in WORLDS (this file's own module copy; vitest isolates test files).
+ * first in WORLD_META (this file's own module copy; vitest isolates test files).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -12,7 +12,7 @@ import {
   nextLevel,
   tierOf,
   tierStars,
-  WORLDS,
+  WORLD_META,
 } from '../../src/features/campaign/levels';
 import type { LevelDef, Tier, WorldDef, WorldId } from '../../src/features/campaign/types';
 import { rankOf } from '../../src/design/worlds';
@@ -71,7 +71,7 @@ const withStars = (stars: Record<string, Stars>): ProgressState => ({
 const level = (id: string) => FIXTURE.levels.find((l) => l.id === id)!;
 
 beforeAll(() => {
-  WORLDS.unshift(FIXTURE);
+  WORLD_META.unshift(FIXTURE); // the rules read the metadata
 });
 
 describe('tiers', () => {
@@ -134,7 +134,9 @@ describe('Continue campaign goes tier by tier', () => {
 
   it('once every Beginner level is done, Intermediate is next', () => {
     const beginner = Object.fromEntries(
-      WORLDS.flatMap((w) => w.levels.filter((l) => tierOf(l) === 'beginner').map((l) => [l.id, 1 as Stars])),
+      WORLD_META.flatMap((w) =>
+        w.levels.filter((l) => tierOf(l) === 'beginner').map((l) => [l.id, 1 as Stars]),
+      ),
     );
     expect(nextLevel(withStars(beginner))?.id).toBe('t-i1');
   });
@@ -142,10 +144,10 @@ describe('Continue campaign goes tier by tier', () => {
 
 describe('ranks never drop when tiers are added', () => {
   it('thresholds come from Beginner stars; Intermediate stars still count toward them', () => {
-    const beginnerMax = WORLDS.reduce((s, w) => s + w.levels.filter((l) => !l.tier).length * 3, 0);
+    const beginnerMax = WORLD_META.reduce((s, w) => s + w.levels.filter((l) => !l.tier).length * 3, 0);
     const sharpAt = Math.ceil(0.35 * beginnerMax);
     // Exactly the Sharp threshold, made of Beginner stars only (spread over real levels).
-    const ids = WORLDS.flatMap((w) => w.levels.filter((l) => !l.tier).map((l) => l.id));
+    const ids = WORLD_META.flatMap((w) => w.levels.filter((l) => !l.tier).map((l) => l.id));
     const stars: Record<string, Stars> = {};
     let left = sharpAt;
     for (const id of ids) {

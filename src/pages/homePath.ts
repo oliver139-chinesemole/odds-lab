@@ -2,7 +2,7 @@
  * Home's "Recommended learning path", built from the campaign worlds so the two can't drift
  * apart (review A1). Casino Night is the finale, not a step.
  */
-import { WORLDS } from '../features/campaign/levels';
+import { WORLD_META as WORLDS } from '../features/campaign/levels/rules';
 
 const NOTES: Record<string, string> = {
   basics: 'Chance, expected value, house edge',

@@ -166,7 +166,8 @@ tests/unit, tests/e2e, tests/live
 3. Tiers: a level without `tier` is Beginner. An Intermediate or Advanced tier is a run of levels after the previous tier's boss: its first level `requires` that boss, and it ends with its own boss, which may need `minTierStars` (stars in that tier only). Each added tier can have a badge in the world's `tierBadges`. Lessons and scenarios outside Beginner grade at least 5 decisions.
 4. Audit any numbers in its text in the world's table, `tests/unit/audit/<world>.ts` (`content-audit.test.ts` merges the tables and runs the checks).
 5. `tests/unit/campaign.test.ts` checks that it can run from data alone, and the tier rules.
-6. A new drill pool goes in its game's pool list (`BASICS_POOLS`, `BACCARAT_POOLS`, …); `src/features/trainer/pools.ts` registers them all.
+6. Run `npm run gen:levels`. Home and the header read generated level metadata (`levels/meta.generated.json`, via `levels/rules.ts`) so that level content loads only with the campaign pages; `tests/unit/level-meta.test.ts` fails when it is stale. Don't import `levels/index.ts` (the full content) from anything in the app shell.
+7. A new drill pool goes in its game's pool list (`BASICS_POOLS`, `BACCARAT_POOLS`, …); `src/features/trainer/pools.ts` registers them all.
 
 **Add a page**
 
