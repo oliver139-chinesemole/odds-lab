@@ -46,7 +46,9 @@ export const routes = [
   },
 ];
 
-const router = createBrowserRouter(routes);
+// Strip the trailing slash: React Router expects '/odds-lab', Vite gives '/odds-lab/'.
+const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
+const router = createBrowserRouter(routes, { basename });
 
 export default function App() {
   return <RouterProvider router={router} />;

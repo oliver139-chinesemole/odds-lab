@@ -1,6 +1,19 @@
 # Odds Lab
 
-A free, static website that teaches how casino games work through the math behind them: rules, probabilities, best decisions (by expected value) and practice with fake chips. No real money, no accounts, no backend. Progress is stored in the browser under one key (`oddslab:v1`).
+[![CI](https://github.com/oliver139-chinesemole/odds-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/oliver139-chinesemole/odds-lab/actions/workflows/ci.yml)
+[![Deploy](https://github.com/oliver139-chinesemole/odds-lab/actions/workflows/deploy.yml/badge.svg)](https://github.com/oliver139-chinesemole/odds-lab/actions/workflows/deploy.yml)
+
+**▶ [Open the live site](https://oliver139-chinesemole.github.io/odds-lab/)** · [Repository](https://github.com/oliver139-chinesemole/odds-lab)
+
+A free, static website that teaches how blackjack, Texas Hold'em, baccarat, roulette and craps work through the math behind them: rules, probabilities, best decisions (by expected value) and practice with fake chips. No real money, no accounts, no backend. Progress is stored in the browser under one key (`oddslab:v1`).
+
+| Campaign map                                             | Every decision graded by EV                                                                              | What to expect over an evening                                              |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| ![Blackjack world map with stars](docs/img/campaign.png) | ![A blackjack drill showing the best play and the EV cost of a mistake](docs/img/blackjack-feedback.png) | ![Fan chart of 1,000 simulated evenings at baccarat](docs/img/bankroll.png) |
+
+## How the numbers are verified
+
+Every probability on the site comes from the game engines, not from typed-in tables. Exact values come from enumeration or recursion; simulated values always show their sample size and 95% confidence interval. The build spec's reference values (all ten poker hand counts, baccarat to 4 decimals, dealer bust rates for S17 and H17, roulette and craps house edges, and more) are reproduced by **188 unit tests**, and **26 end-to-end tests** cover keyboard-only play at phone width, accessibility (axe-core) and persistence. Details for every number: [METHODOLOGY.md](METHODOLOGY.md). How the site was built: [docs/BUILD_REPORT.md](docs/BUILD_REPORT.md).
 
 The site name is a single constant: `SITE_NAME` in `src/config.ts`.
 
@@ -15,7 +28,13 @@ npm run build      # typecheck + production build into dist/
 npm run preview    # serve the production build
 ```
 
-Deploy `dist/` to any static host. SPA fallbacks are included for Netlify (`public/_redirects`) and Vercel (`vercel.json`):
+**GitHub Pages (the live site):** every push to `main` runs `.github/workflows/deploy.yml`: lint, typecheck and unit tests first, then `npm run build:pages` (builds with `BASE_PATH=/odds-lab/` and copies `index.html` to `404.html` so deep links work) and publishes `dist/`. A failing test blocks the deploy. To check the live site afterwards:
+
+```bash
+E2E_BASE_URL=https://oliver139-chinesemole.github.io/odds-lab/ npx playwright test -c playwright.live.config.ts
+```
+
+The app also deploys to any other static host from `dist/` (built with the default base `/`). SPA fallbacks are included for Netlify (`public/_redirects`) and Vercel (`vercel.json`):
 
 - **Vercel:** import the repo; framework preset "Vite", build command `npm run build`, output directory `dist`.
 - **Netlify:** build command `npm run build`, publish directory `dist`.
@@ -35,17 +54,18 @@ The end-to-end suite includes an accessibility audit (axe-core, WCAG 2.1 A/AA, b
 
 ## Quality results (last run)
 
-| Check | Result |
-|---|---|
-| Unit tests (Vitest) | 188 passing, including every §11 reference value |
-| End-to-end (Playwright) | 26 passing; every boss level is played at 360px with the keyboard only |
-| axe-core | No serious or critical violations |
-| Lighthouse, game hubs (mobile, simulated throttling, first visit) | Performance 96–100, Accessibility 100 |
+| Check                                                             | Result                                                                                             |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Unit tests (Vitest)                                               | 188 passing, including every §11 reference value                                                   |
+| End-to-end (Playwright)                                           | 26 passing; the five game-world bosses and Casino Night are played at 360px with the keyboard only |
+| axe-core                                                          | No serious or critical violations                                                                  |
+| Lighthouse, game hubs (mobile, simulated throttling, first visit) | Performance 96–100, Accessibility 100                                                              |
 
 ## Regenerate precomputed data
 
 ```bash
 npm run gen:poker-grid   # writes src/games/poker/data/*.json (Hold'em 169-hand equity grid)
+node scripts/screenshots.mjs http://localhost:4173   # README screenshots (run `npm run preview` first)
 ```
 
 ## Layout
