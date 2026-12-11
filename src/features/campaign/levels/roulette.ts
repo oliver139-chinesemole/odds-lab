@@ -703,6 +703,137 @@ export const ROULETTE_WORLD: WorldDef = {
 
     // ---- Advanced ----------------------------------------------------------------------------
     {
+      id: 'rl-11',
+      world: 'roulette',
+      tier: 'advanced',
+      title: 'La partage and en prison',
+      type: 'scenario',
+      coach: {
+        intro: [
+          'Some single-zero tables hand back half an even-money bet when zero hits. What is that worth?',
+        ],
+        onMistake: 'Half back on a zero halves the edge, but only on even-money bets.',
+        outro: ['Same wheel, half the edge on even money. Rules on the placard are worth reading.'],
+      },
+      setup: {
+        game: 'roulette',
+        steps: [
+          {
+            kind: 'say',
+            text: 'La partage: when zero hits, even-money bets (red, black, odd, even, 1–18, 19–36) lose only half. En prison: the bet waits for the next spin instead.',
+          },
+          {
+            kind: 'choice',
+            spot: 'partage-number',
+            prompt: 'A la partage table, 10 chips. Red, or the number 17?',
+            options: [
+              {
+                label: 'Red',
+                consequence: 'Right: la partage halves red’s edge to 1.35%. Seventeen still costs 2.70%.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: '17',
+                consequence: 'Single numbers get nothing back on a zero: 2.70%, twice red’s 1.35%.',
+                evLoss: 0.0135,
+              },
+            ],
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'With la partage, what is the house edge on red?',
+              answer: 1.35,
+              tolerance: 0.01,
+              unit: '%',
+              explain: '18 wins and 18 losses cancel; the zero costs half: −½ × 1/37 = −1/74 ≈ 1.35%.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'partage-dozen',
+            prompt: 'Same table. Red, or the first dozen?',
+            options: [
+              {
+                label: 'Red',
+                consequence: 'Right: 1.35%. La partage covers even-money bets only.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'First dozen',
+                consequence: 'A dozen loses in full on a zero: 2.70%.',
+                evLoss: 0.0135,
+              },
+            ],
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                'En prison: zero hits your 10 chips on red. Next spin, red frees the bet, black loses it, another zero keeps it waiting. What is the held bet worth on average, in chips?',
+              answer: 5,
+              tolerance: 0.1,
+              explain:
+                'Each deciding spin is red or black, 18 against 18, so the bet comes back half the time: 5 chips, just like la partage.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'prison-rule',
+            prompt:
+              'Two en prison tables. At A, a second zero keeps the bet waiting; at B, it loses the bet. Which for red?',
+            options: [
+              {
+                label: 'Table A',
+                consequence: 'Right: 1.35%, the same as la partage.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Table B',
+                consequence: 'A second zero takes the bet: 1.39%. Close, but A is cheaper.',
+                evLoss: 0.0004,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'surrender',
+            prompt:
+              'Red only. An American table gives half back on 0 and 00; a European table gives nothing back. A third table is American with no half-back rule. Where?',
+            options: [
+              {
+                label: 'American, half back',
+                consequence: 'Right, just: half of 5.26% is 2.63%, a hair under the European 2.70%.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'European, nothing back',
+                consequence: '2.70% against 2.63%: close, but the half-back rule wins.',
+                evLoss: 0.0007,
+              },
+              {
+                label: 'American, nothing back',
+                consequence: 'The worst of the three: 5.26%.',
+                evLoss: 0.0263,
+              },
+            ],
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['rl-10'] },
+    },
+    {
       id: 'rl-15',
       world: 'roulette',
       tier: 'advanced',
@@ -720,7 +851,7 @@ export const ROULETTE_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
         bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
       },
-      unlock: { requires: ['rl-10'] },
+      unlock: { requires: ['rl-11'] },
     },
     {
       id: 'rl-16',

@@ -6,6 +6,7 @@ import {
   martingaleSeries,
   sessionOutcome,
 } from '../../../src/games/roulette/sessions';
+import { evenMoneyEV } from '../../../src/games/roulette/engine';
 import { type AuditTable, arith, engine, f, given, pct, rouletteEdge, winFraction } from './check';
 
 export const ROULETTE_AUDIT: AuditTable = {
@@ -68,6 +69,13 @@ export const ROULETTE_AUDIT: AuditTable = {
     '4': arith(() => pct(16 / 400)),
     '7.89': engine(() => rouletteEdge('fiveNumber', 'american')),
     '5.26': engine(() => rouletteEdge('red', 'american')),
+  },
+  'rl-11': {
+    '1.35': engine(() => -pct(f(evenMoneyEV('european', 'laPartage')))),
+    '2.70': engine(() => rouletteEdge('straight', 'european')),
+    '1.39': engine(() => -pct(f(evenMoneyEV('european', 'enPrisonOnce')))),
+    '5.26': engine(() => rouletteEdge('red', 'american')),
+    '2.63': engine(() => -pct(f(evenMoneyEV('american', 'laPartage')))),
   },
   'rl-16': {
     '1,000': given('the starting budget'),

@@ -4,7 +4,7 @@ import { fracToNumber } from '../../src/core/combinatorics';
 import { mulberry32 } from '../../src/core/rng';
 import { getLevel } from '../../src/features/campaign/levels';
 import type { LevelDef, LevelStep } from '../../src/features/campaign/types';
-import { betEV, winFraction } from '../../src/games/roulette/engine';
+import { betEV, evenMoneyEV, winFraction } from '../../src/games/roulette/engine';
 import { betMoments, martingaleSeries, sessionOutcome } from '../../src/games/roulette/sessions';
 import { colorOf, DOUBLE_ZERO, spinWheel, type WheelType } from '../../src/games/roulette/wheel';
 
@@ -16,6 +16,12 @@ const numeric = (id: string, text: string) => {
   const q = questions(id).find((s) => s.q.prompt.includes(text))!.q;
   if (q.kind !== 'numeric') throw new Error(`${id}: "${text}" is not numeric`);
   return q;
+};
+/** The evLoss of the option starting with `label` in a choice step. */
+const option = (id: string, spot: string, label: string) => {
+  const step = level(id).setup.steps!.find((s) => s.kind === 'choice' && s.spot === spot);
+  if (step?.kind !== 'choice') throw new Error(`${id}: no choice ${spot}`);
+  return step.options.find((o) => o.label.startsWith(label))!.evLoss;
 };
 const edge = (wheel: WheelType) => -fracToNumber(betEV('red', wheel));
 /** The pockets a boss level's seeded wheel lands on, in order. */
@@ -66,6 +72,23 @@ describe('Roulette Intermediate', () => {
 });
 
 describe('Roulette Advanced', () => {
+  it('rl-11: zero rules, priced by the engine', () => {
+    const lp = (w: WheelType) => -fracToNumber(evenMoneyEV(w, 'laPartage'));
+    expect(numeric('rl-11', 'house edge on red').answer).toBeCloseTo(100 * lp('european'), 2);
+    // En prison's EV is (1/37)·V, V the held bet's net value per unit; a held 10-chip bet returns 10·(1 + V).
+    const v = fracToNumber(evenMoneyEV('european', 'enPrison')) * 37;
+    expect(numeric('rl-11', 'held bet worth').answer).toBeCloseTo(10 * (1 + v), 9);
+    expect(option('rl-11', 'partage-number', '17')).toBeCloseTo(edge('european') - lp('european'), 4);
+    expect(option('rl-11', 'partage-dozen', 'First dozen')).toBeCloseTo(edge('european') - lp('european'), 4);
+    const once = -fracToNumber(evenMoneyEV('european', 'enPrisonOnce'));
+    expect(option('rl-11', 'prison-rule', 'Table B')).toBeCloseTo(once - lp('european'), 4);
+    expect(option('rl-11', 'surrender', 'European')).toBeCloseTo(edge('european') - lp('american'), 4);
+    expect(option('rl-11', 'surrender', 'American, nothing')).toBeCloseTo(
+      edge('american') - lp('american'),
+      4,
+    );
+  });
+
   it('rl-16: the plan matches the table limit, and the table talk is true of the seeded wheel', () => {
     const l = level('rl-16');
     expect(l.setup.bankroll!.start * (l.setup.table!.maxShare as number)).toBe(30);
