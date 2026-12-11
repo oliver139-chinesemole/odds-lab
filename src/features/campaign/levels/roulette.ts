@@ -5,6 +5,7 @@ export const ROULETTE_WORLD: WorldDef = {
   id: 'roulette',
   title: 'Roulette',
   subtitle: 'Independent spins and why betting systems fail',
+  weakSpot: { pool: 'roulette-bets', drillKey: 'roulette-bets' },
   badge: {
     id: 'badge-roulette',
     name: 'System Skeptic',
