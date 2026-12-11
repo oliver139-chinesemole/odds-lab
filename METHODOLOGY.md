@@ -14,6 +14,14 @@ How each number shown in Odds Lab is computed. The rule throughout: **compute, d
 
 Lesson numbers are derived in each lesson's "Show the math" panel (e.g. P(two aces) = 4/52 · 3/51 = 1/221; roulette single number EV = −1/37). Demos are seeded simulations. The claim that "a run of 6+ of one color is very likely in 200 spins" is checked by a unit test (simulation, 5,000 sessions).
 
+The Intermediate and Advanced levels use `src/content/basicsMath.ts` (tests: `tests/unit/basics-math.test.ts`):
+
+- **Spread of a bet.** A bet is a list of exact outcomes (chance, payout). EV, E[X²] and the variance E[X²] − EV² stay exact fractions; only the SD takes a square root. Red on a European wheel has variance 1368/1369 (SD ≈ 1.00), one number E[X²] = 1261/37 (SD ≈ 5.84), and Banker's push on a tie lowers its SD to ≈ 0.93. A session of n independent bets has mean n·EV and SD √n·σ. "Roughly 95% of sessions" means mean ± 2 SD, the normal approximation; for every range a level or drill asks about, a test sums the exact binomial distribution of wins and checks that the range holds between 93% and 97% of sessions.
+- **The long run.** P(still ahead after n bets on red) is the exact binomial tail P(wins > n/2), summed term by term with each term built in log space so n = 10,000 neither overflows nor underflows. It matches BigInt sums at 100 and 1,000 spins to 10⁻¹². Red is ahead about 35.5% of the time after 100 spins and 0.33% after 10,000.
+- **At least once.** 1 − (1 − p)ⁿ in exact fractions, checked against a brute-force count of all 6⁴ four-roll sequences and the one-more-try recurrence: de Méré's 671/1296 ≈ 51.8% against 1 − (35/36)²⁴ ≈ 49.1%, with 25 rolls the first count past 50%.
+- **Bayes.** P(H | E) = P(H)·P(E | H) / (P(H)·P(E | H) + P(not H)·P(E | not H)) in exact fractions. Tests check that two updates in a row equal one update on both pieces of evidence, and that k sixes from a 50/50 bag (fair die or one that shows 6 half the time) give odds of 3ᵏ to 1.
+- **Drill pools** (`src/content/basicsPools.ts`, tests: `tests/unit/basics-pools.test.ts`). "Spread of a bet" builds the answer and every wrong option from the same exact moments: the variance without its square root, |EV|, twice or half the SD, n·σ instead of √n·σ, a ±1 SD range, or a range that forgets the EV. Options whose labels repeat are dropped.
+
 ## Baccarat (`src/games/baccarat`)
 
 - **Rules.** Standard punto banco: naturals on 8–9, Player draws on 0–5, Banker follows the standard tableau (`bankerDraws`). Banker wins pay 0.95:1 (5% commission), Tie pays 8:1, Player/Banker bets push on a tie, Pair side bets pay 11:1.

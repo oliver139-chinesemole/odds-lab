@@ -3,6 +3,7 @@ import { formatPercent } from '../core/format';
 import { shuffle, type Rng } from '../core/rng';
 import type { DrillPool, DrillSpot } from '../features/trainer/types';
 import { enumerateBaccarat } from '../games/baccarat/probability';
+import { basicsSpreadPool } from './basicsPools';
 
 interface EVItem {
   id: string;
@@ -225,4 +226,4 @@ export const basicsEdgePool: DrillPool = {
 };
 
 /** Every Basics drill pool (registered in features/trainer/pools.ts). */
-export const BASICS_POOLS: DrillPool[] = [basicsEVPool, basicsEdgePool];
+export const BASICS_POOLS: DrillPool[] = [basicsEVPool, basicsEdgePool, basicsSpreadPool];

@@ -17,6 +17,25 @@ import {
   rouletteMoments,
   winFraction,
 } from './check';
+import { frac } from '../../../src/core/combinatorics';
+import {
+  atLeastOnce,
+  binomialAtLeast,
+  moments,
+  sessionSpread,
+  simpleBet,
+} from '../../../src/content/basicsMath';
+
+// ---- Helpers for the Intermediate and Advanced levels ---------------------------------------
+
+const RED = () => simpleBet(frac(18, 37), 1);
+const STRAIGHT = () => simpleBet(frac(1, 37), 35);
+const COIN = () => simpleBet(frac(1, 2), 2);
+/** P(at least one success in n tries at a/b), as a percentage. */
+const once = (a: number, b: number, n: number) => pct(f(atLeastOnce(frac(a, b), n)));
+/** P(still ahead after n one-unit bets on red, European): more than half of them won. */
+const redAhead = (n: number) => binomialAtLeast(n, 18 / 37, Math.floor(n / 2) + 1);
+const red = (n: number) => sessionSpread(RED(), n);
 
 export const BASICS_AUDIT: AuditTable = {
   'basics-probability': {
@@ -99,5 +118,88 @@ export const BASICS_AUDIT: AuditTable = {
     '1.06': engine(() => pct(bac().houseEdge.banker)),
     '1.24': engine(() => pct(bac().houseEdge.player)),
     '14.36': engine(() => pct(bac().houseEdge.tie)),
+  },
+  'basics-07': {
+    '2.78': arith(() => pct(1 / 36)),
+    '5.88': arith(() => pct((13 / 52) * (12 / 51))),
+    '6.25': arith(() => pct(1 / 16)),
+    '12.5': arith(() => pct(1 / 8)),
+    '25': arith(() => pct(1 / 4)),
+  },
+  'basics-08': {
+    '1,000': given('sessions per bet in the variance demo'),
+    '0.5': engine(() => f(moments(COIN()).ev)),
+    '2.5': engine(() => f(moments(COIN()).ex2)),
+    '0.25': arith(() => 0.5 ** 2),
+    '2.25': engine(() => f(moments(COIN()).variance)),
+    '1.5': engine(() => moments(COIN()).sd),
+    '34.08': [engine(() => f(moments(STRAIGHT()).ex2)), engine(() => f(moments(STRAIGHT()).variance))],
+    '5.84': engine(() => moments(STRAIGHT()).sd),
+    '1.00': engine(() => moments(RED()).sd),
+    '0.03': given('wrong option: the edge per unit, not the SD'),
+    '0.50': given('wrong option'),
+    '58.4': engine(() => sessionSpread(STRAIGHT(), 100).sd),
+    '2.70': engine(() => -sessionSpread(STRAIGHT(), 100).mean),
+  },
+  'basics-09': {
+    '95': given(
+      'coverage of mean ± 2 SD (normal approximation); exact binomial coverage of every drill range is tested',
+    ),
+  },
+  'basics-10': {
+    '3.5': arith(() => 21 / 6),
+    '10,000': given('number of rolls or spins'),
+    '2.70': engine(() => rouletteEdge('red', 'european')),
+    '270.27': engine(() => -red(10_000).mean),
+    '0.9996': engine(() => moments(RED()).sd),
+    '99.96': engine(() => red(10_000).sd),
+    '35.5': engine(() => pct(redAhead(100))),
+    '0.33': engine(() => pct(redAhead(10_000))),
+    '50': given('wrong option'),
+    '2.7': engine(() => -red(10_000).mean / red(10_000).sd),
+    '0.027': engine(() => f(moments(RED()).ev)),
+    '0.0270': engine(() => f(moments(RED()).ev)),
+  },
+  'basics-11': {
+    '100': given('a probability cannot pass 100%'),
+    '66.7': arith(() => pct(4 / 6)),
+    '51.8': engine(() => once(1, 6, 4)),
+    '48.2': engine(() => 100 - once(1, 6, 4)),
+    '0.08': arith(() => pct((1 / 6) ** 4)),
+    '50.9': engine(() => 100 - once(1, 36, 24)),
+    '49.1': engine(() => once(1, 36, 24)),
+    '0.035': engine(() => 2 * f(atLeastOnce(frac(1, 6), 4)) - 1),
+    '0.017': engine(() => 2 * f(atLeastOnce(frac(1, 36), 24)) - 1),
+    '39.8': engine(() => once(1, 36, 18)),
+    '50.6': engine(() => once(1, 36, 25)),
+    '50': given('the break-even chance at even money'),
+    '63.7': [engine(() => once(1, 36, 36)), engine(() => once(1, 37, 37))],
+    '36.3': engine(() => 100 - once(1, 37, 37)),
+    '75': arith(() => pct(3 / 4)),
+    '57.8': arith(() => pct(1 - (3 / 4) ** 3)),
+    '58.6': arith(() => pct(1 - (39 / 52) * (38 / 51) * (37 / 50))),
+  },
+  'basics-12': {
+    '51.8': engine(() => once(1, 6, 4)),
+    '7.69': arith(() => pct(4 / 52)),
+    '4': arith(() => pct(2 / 50)),
+    '0.05': arith(() => pct((4 / 52) ** 3)),
+    '49.1': engine(() => once(1, 36, 24)),
+    '50.9': engine(() => 100 - once(1, 36, 24)),
+    '2.70': engine(() => -red(100).mean),
+    '58.4': engine(() => sessionSpread(STRAIGHT(), 100).sd),
+    '10.0': engine(() => red(100).sd),
+    '10.8': engine(() => -red(400).mean),
+    '20.0': engine(() => red(400).sd),
+    '95': given('coverage of mean ± 2 SD (normal approximation, exact coverage tested)'),
+    '30.8': engine(() => red(400).mean - red(400).sd),
+    '9.2': engine(() => red(400).mean + red(400).sd),
+    '50.8': engine(() => red(400).low),
+    '29.2': engine(() => red(400).high),
+    '40.0': engine(() => 2 * red(400).sd),
+    '50': arith(() => pct(3 / 6)),
+    '42.1': engine(() => once(1, 6, 3)),
+    '57.9': engine(() => 100 - once(1, 6, 3)),
+    '0.46': arith(() => pct((1 / 6) ** 3)),
   },
 };
