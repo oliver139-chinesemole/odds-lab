@@ -1,5 +1,5 @@
 /** Casino Night scenery: neon-outline suits, a hanging lamp and a chandelier. All static, nothing blinks. */
-import { awayFromRoad } from '../layout';
+import { awayFromRoad, type MapPoint } from '../layout';
 
 /** A neon tube: a soft wide glow under a thin bright line. */
 const neon = (color: string) => [
@@ -47,7 +47,7 @@ const lamp = (x: number, y: number, s: number) => (
   </g>
 );
 
-export default function CasinoNightScenery({ height }: { height: number }) {
+export default function CasinoNightScenery({ height, points }: { height: number; points: MapPoint[] }) {
   // Below the first screen (only if the world ever grows): pairs of suits on the side away from the road.
   const more = Math.max(0, Math.ceil((height - 320) / 300));
   return (
@@ -76,7 +76,7 @@ export default function CasinoNightScenery({ height }: { height: number }) {
       {suit(520, 200, '♠', 64, '--world-1', 'S')}
       {Array.from({ length: more }, (_, i) => {
         const y = 420 + i * 300;
-        const x = 200 + awayFromRoad(y) * 160;
+        const x = 200 + awayFromRoad(y, points) * 160;
         return (
           <g key={i}>
             {suit(x, y, ['♣', '♦', '♠', '♥'][i % 4], 38, '--world-1', 'a')}

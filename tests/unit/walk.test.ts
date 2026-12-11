@@ -8,7 +8,7 @@ import {
 } from '../../src/features/campaign/map/layout';
 import { walkDuration, walkKeyframes, walkSamples } from '../../src/features/campaign/map/walk';
 
-const { points } = nodePositions(7, true);
+const { points } = nodePositions(Array.from({ length: 7 }, (_, i) => ({ boss: i === 6 })));
 
 function cubic([a, b, c, d]: Bezier, t: number): MapPoint {
   const u = 1 - t;

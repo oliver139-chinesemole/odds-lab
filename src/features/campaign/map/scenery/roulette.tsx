@@ -1,5 +1,5 @@
 /** Roulette world scenery: a still wheel with the ball resting in a pocket, and pieces of the number layout. */
-import { awayFromRoad } from '../layout';
+import { awayFromRoad, type MapPoint } from '../layout';
 
 const BRASS = 'rgb(var(--world-2) / 0.5)';
 const RED = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
@@ -62,7 +62,7 @@ const layout = (x: number, y: number, c: number) => (
   </g>
 );
 
-export default function RouletteScenery({ height }: { height: number }) {
+export default function RouletteScenery({ height, points }: { height: number; points: MapPoint[] }) {
   const rows = Math.ceil(height / 360);
   return (
     <g aria-hidden="true">
@@ -72,7 +72,7 @@ export default function RouletteScenery({ height }: { height: number }) {
         const outer = k >= rows;
         const y = 250 + i * 360 + (outer ? 180 : 0);
         if (k > 0 && y + 80 > height) return null;
-        const side = outer ? (i % 2 ? 1 : -1) : awayFromRoad(y);
+        const side = outer ? (i % 2 ? 1 : -1) : awayFromRoad(y, points);
         const cx = 200 + side * (outer ? 370 : 168);
         const d = -side; // toward the middle of the map
         return (

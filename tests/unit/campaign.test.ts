@@ -4,7 +4,7 @@ import { mulberry32 } from '../../src/core/rng';
 import { basicsEdgePool, basicsEVPool } from '../../src/content/basicsDrills';
 import { gradeSession, oneStarText, PASS_ACCURACY } from '../../src/features/campaign/grading';
 import { answerText } from '../../src/features/campaign/StepsPlayer';
-import { nodePositions } from '../../src/features/campaign/map/layout';
+import { awayFromRoad, nodePositions } from '../../src/features/campaign/map/layout';
 import { resultsLook } from '../../src/components/club/Results';
 import { allLevels, getLevel, isUnlocked, WORLDS, earnedBadges } from '../../src/features/campaign/levels';
 import { scriptedBaccaratRounds } from '../../src/features/campaign/scripted';
@@ -215,13 +215,58 @@ describe('grading: ★ needs at least 50% of decisions right (approved 2026-12-1
 });
 
 describe('world map layout', () => {
+  const plain = (n: number, bosses: number[] = [n - 1]) =>
+    Array.from({ length: n }, (_, i) => ({ boss: bosses.includes(i) }));
+
   it('leaves room under a boss for its platform, star row and a three-line label', () => {
     // 170px of label stack at 0.82 px per map unit (a 360px phone) is ~207 units.
     for (const n of [1, 5, 6, 15, 16]) {
-      const { points, height } = nodePositions(n, true);
+      const { points, height } = nodePositions(plain(n));
       expect(height - points.at(-1)!.y).toBeGreaterThanOrEqual(210);
       // Only the height changed: node positions match a map without a boss at the end, bar the boss gap.
-      expect(points.slice(0, -1)).toEqual(nodePositions(n, false).points.slice(0, -1));
+      expect(points.slice(0, -1)).toEqual(nodePositions(plain(n, [])).points.slice(0, -1));
+    }
+  });
+
+  it('keeps every pre-tier map exactly where it was (one boss, last)', () => {
+    const { points, signs } = nodePositions(plain(6));
+    expect(points.map((p) => p.y)).toEqual([96, 282, 468, 654, 840, 1066]);
+    expect(signs).toEqual([]);
+  });
+
+  it('gives every boss its gap, not only the last one', () => {
+    const one = nodePositions(plain(8, [7])).points;
+    const two = nodePositions(plain(8, [3, 7])).points;
+    expect(two[3].y - one[3].y).toBe(40);
+    expect(two[4].y - one[4].y).toBe(40);
+  });
+
+  it('puts a tier signpost between the previous boss label and the new tier’s first chip', () => {
+    const stops = [...plain(3), { tierStart: true }, {}, { boss: true }];
+    const { points, signs } = nodePositions(stops);
+    expect(signs).toHaveLength(1);
+    const [sign] = signs;
+    expect(sign.index).toBe(3);
+    // The boss label above needs ~150 units on a phone; the chip below starts ~50 units up.
+    expect(sign.y - points[2].y).toBeGreaterThanOrEqual(190);
+    expect(points[3].y - sign.y).toBeGreaterThanOrEqual(90);
+    // A folded map can start with a tier: its sign still sits below the top edge.
+    const top = nodePositions([{ tierStart: true }, {}, { boss: true }]);
+    expect(top.signs[0].y).toBeGreaterThan(60);
+    expect(top.points[0].y - top.signs[0].y).toBeGreaterThanOrEqual(90);
+  });
+
+  it('scenery sides follow the real road, matching the old formula on a plain map', () => {
+    const { points } = nodePositions(plain(15, []));
+    for (let y = 0; y < 96 + 14 * 186; y += 7) {
+      const old = Math.sin(((y - 96) / 186) * 0.95) > 0 ? -1 : 1;
+      expect(awayFromRoad(y, points)).toBe(old);
+    }
+    // With gaps, the side flips where the road crosses the middle, not where the old formula guessed.
+    const gappy = nodePositions(plain(10, [3, 9])).points;
+    for (let i = 0; i < gappy.length; i++) {
+      const away = awayFromRoad(gappy[i].y, gappy);
+      if (Math.abs(gappy[i].x - 200) > 20) expect(away).toBe(gappy[i].x > 200 ? -1 : 1);
     }
   });
 });

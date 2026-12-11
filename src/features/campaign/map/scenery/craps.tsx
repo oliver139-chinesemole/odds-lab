@@ -1,5 +1,5 @@
 /** Craps world scenery: table ends inside a curved rail, dice pairs showing different totals, the stick and a puck. */
-import { awayFromRoad } from '../layout';
+import { awayFromRoad, type MapPoint } from '../layout';
 
 const PIPS: Record<number, number[][]> = {
   1: [[0, 0]],
@@ -112,7 +112,7 @@ const end = (cx: number, y: number, k: number, outer: boolean) => {
   );
 };
 
-export default function CrapsScenery({ height }: { height: number }) {
+export default function CrapsScenery({ height, points }: { height: number; points: MapPoint[] }) {
   const rows = Math.ceil(height / 360);
   return (
     <g aria-hidden="true">
@@ -122,7 +122,7 @@ export default function CrapsScenery({ height }: { height: number }) {
         const outer = k >= rows;
         const y = 250 + i * 360 + (outer ? 180 : 0);
         if (k > 0 && y + 80 > height) return null;
-        const side = outer ? (i % 2 ? 1 : -1) : awayFromRoad(y);
+        const side = outer ? (i % 2 ? 1 : -1) : awayFromRoad(y, points);
         return end(200 + side * (outer ? 370 : 168), y, k, outer);
       })}
       {/* single dice resting further out */}

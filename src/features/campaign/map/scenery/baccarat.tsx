@@ -1,5 +1,5 @@
 /** Baccarat world scenery: lacquered tables with gold trim, face-down cards, a card shoe and the dealer's paddle. */
-import { awayFromRoad } from '../layout';
+import { awayFromRoad, type MapPoint } from '../layout';
 
 const GOLD = 'rgb(var(--world-2) / 0.5)';
 
@@ -68,7 +68,7 @@ const table = (cx: number, y: number, k: number, outer: boolean) => {
   );
 };
 
-export default function BaccaratScenery({ height }: { height: number }) {
+export default function BaccaratScenery({ height, points }: { height: number; points: MapPoint[] }) {
   const rows = Math.ceil(height / 360);
   return (
     <g aria-hidden="true">
@@ -85,7 +85,7 @@ export default function BaccaratScenery({ height }: { height: number }) {
         const outer = k >= rows;
         const y = 250 + i * 360 + (outer ? 180 : 0);
         if (k > 0 && y + 80 > height) return null;
-        const side = outer ? (i % 2 ? -1 : 1) : awayFromRoad(y);
+        const side = outer ? (i % 2 ? -1 : 1) : awayFromRoad(y, points);
         return table(200 + side * (outer ? 370 : 168), y, k, outer);
       })}
       {/* small gold lozenges, like inlay on the lacquer */}
