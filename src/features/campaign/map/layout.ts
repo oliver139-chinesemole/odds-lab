@@ -3,6 +3,13 @@ export const MAP_W = 400;
 const TOP = 96;
 const GAP = 186;
 const BOSS_GAP = 40;
+/**
+ * Room under the last node, in map units. Labels and star rows are sized in CSS pixels while the
+ * map scales with its width (0.82 px per unit on a 360px phone), so a boss at the bottom, with its
+ * platform, star row and a label of up to three lines (~170px), needs more than a plain node.
+ */
+const BOTTOM = 160;
+const BOSS_BOTTOM = 230;
 /** How the road winds: x = 200 + SWING_X · sin(level · SWING). */
 const SWING = 0.95;
 const SWING_X = 104;
@@ -19,7 +26,7 @@ export function nodePositions(n: number, bossLast: boolean): { points: MapPoint[
     const extra = bossLast && i === n - 1 ? BOSS_GAP : 0;
     points.push({ x: MAP_W / 2 + SWING_X * Math.sin(i * SWING), y: TOP + i * GAP + extra });
   }
-  return { points, height: (points.at(-1)?.y ?? TOP) + 160 };
+  return { points, height: (points.at(-1)?.y ?? TOP) + (bossLast ? BOSS_BOTTOM : BOTTOM) };
 }
 
 export type Bezier = [MapPoint, MapPoint, MapPoint, MapPoint];
