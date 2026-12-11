@@ -1,9 +1,10 @@
 /** Roulette Intermediate and Advanced levels: answers, plans and table talk checked against the engines. */
 import { describe, expect, it } from 'vitest';
-import { fracToNumber } from '../../src/core/combinatorics';
+import { frac, fracToNumber } from '../../src/core/combinatorics';
 import { mulberry32 } from '../../src/core/rng';
 import { getLevel } from '../../src/features/campaign/levels';
 import type { LevelDef, LevelStep } from '../../src/features/campaign/types';
+import { boldPlay } from '../../src/games/roulette/bold';
 import { betEV, evenMoneyEV, winFraction } from '../../src/games/roulette/engine';
 import { betMoments, martingaleSeries, sessionOutcome } from '../../src/games/roulette/sessions';
 import { colorOf, DOUBLE_ZERO, spinWheel, type WheelType } from '../../src/games/roulette/wheel';
@@ -86,6 +87,13 @@ describe('Roulette Advanced', () => {
     expect(option('rl-11', 'surrender', 'American, nothing')).toBeCloseTo(
       edge('american') - lp('american'),
       4,
+    );
+  });
+
+  it('rl-12: bold play doubles 100 chips with one spin', () => {
+    expect(numeric('rl-12', 'all 100 on red').answer).toBeCloseTo(
+      100 * fracToNumber(boldPlay(frac(18, 37), 100, 200)),
+      2,
     );
   });
 

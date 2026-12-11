@@ -834,6 +834,109 @@ export const ROULETTE_WORLD: WorldDef = {
       unlock: { requires: ['rl-10'] },
     },
     {
+      id: 'rl-12',
+      world: 'roulette',
+      tier: 'advanced',
+      title: 'Bold play vs timid play',
+      type: 'lesson',
+      coach: {
+        intro: [
+          'You have 100 chips and want 200 tonight, betting red. Which plan gives you the best chance?',
+        ],
+        onMistake: 'In an unfair game every chip you wager pays the edge. Fewer chips wagered, better odds.',
+        outro: [
+          'Bold play is the best way to double, and it still fails more often than not.',
+          'For a night out, a loss limit beats any plan to double.',
+        ],
+      },
+      setup: {
+        game: 'roulette',
+        steps: [
+          {
+            kind: 'say',
+            text: 'Timid play bets 1 chip a spin. Bold play bets what it needs to reach the target, or everything it has if that is less.',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                'Bold play from 100 to 200 is one spin: all 100 on red. What is the chance you leave with 200?',
+              answer: 48.65,
+              tolerance: 0.05,
+              unit: '%',
+              explain: '18/37 ≈ 48.65%: one spin, one chance.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Timid play: 1 chip a spin until you have 200 or nothing. Your chance?',
+              options: ['About 0.45%', 'About 48.65%, like one spin', 'About 50%: small bets are safe'],
+              answer: 0,
+              explain: 'Gambler’s ruin with p = 18/37: (1 − r¹⁰⁰)/(1 − r²⁰⁰) with r = 19/18, about 0.45%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Middle ground: 10 chips a spin. Where does that land?',
+              options: ['About 36.80%', 'About 0.45%, like 1 chip', 'Better than 48.65%'],
+              answer: 0,
+              explain:
+                'That is 10 units chasing 20: 36.80%. The bigger the bets, the better the chance of doubling.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Why does timid play do so badly?',
+              options: [
+                'It wagers about 3,667 chips on average, and the edge takes its share of every one',
+                'Small bets lose more often',
+                'The wheel punishes long sessions',
+              ],
+              answer: 0,
+              explain:
+                'Expected loss = edge × total wagered. Timid play expects to lose 99.11 of the 100 chips; bold play 2.70.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'Start with 30 and aim for 100. Bold play bets 30, then what it needs or has. Chance of reaching 100?',
+              options: ['About 28.31%', 'About 30%: your share of the target', 'About 1.83%'],
+              answer: 0,
+              explain:
+                'Solved exactly over every bankroll bold play can reach: 28.31%. Timid play gets 1.83%. Only a fair game gives 30%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'In a fair game (no zero), which plan doubles your money most often?',
+              options: ['None: every plan gives start ÷ target', 'Bold play', 'Timid play'],
+              answer: 0,
+              explain:
+                'With no edge, any plan doubles you half the time. Bold play helps only because the game is unfair.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['rl-11'] },
+    },
+    {
       id: 'rl-15',
       world: 'roulette',
       tier: 'advanced',
@@ -851,7 +954,7 @@ export const ROULETTE_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
         bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
       },
-      unlock: { requires: ['rl-11'] },
+      unlock: { requires: ['rl-12'] },
     },
     {
       id: 'rl-16',

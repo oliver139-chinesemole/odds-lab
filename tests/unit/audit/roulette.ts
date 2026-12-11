@@ -7,7 +7,16 @@ import {
   sessionOutcome,
 } from '../../../src/games/roulette/sessions';
 import { evenMoneyEV } from '../../../src/games/roulette/engine';
+import { frac } from '../../../src/core/combinatorics';
+import { gamblersRuin } from '../../../src/core/ruin';
+import { boldPlay } from '../../../src/games/roulette/bold';
 import { type AuditTable, arith, engine, f, given, pct, rouletteEdge, winFraction } from './check';
+
+// Red on a European wheel, for the bold-vs-timid lesson.
+const RED = frac(18, 37);
+const P_RED = 18 / 37;
+/** Expected chips lost by timid play (1-unit bets) from `start` until `target` or broke: start − target·P. */
+const timidLoss = (start: number, target: number) => start - target * gamblersRuin(P_RED, start, target);
 
 export const ROULETTE_AUDIT: AuditTable = {
   'roulette-rules': {
@@ -76,6 +85,21 @@ export const ROULETTE_AUDIT: AuditTable = {
     '1.39': engine(() => -pct(f(evenMoneyEV('european', 'enPrisonOnce')))),
     '5.26': engine(() => rouletteEdge('red', 'american')),
     '2.63': engine(() => -pct(f(evenMoneyEV('american', 'laPartage')))),
+  },
+  'rl-12': {
+    '48.65': engine(() => pct(f(boldPlay(RED, 100, 200)))),
+    '0.45': engine(() => pct(gamblersRuin(P_RED, 100, 200))),
+    '50': given('a wrong answer option'),
+    '36.80': engine(() => pct(gamblersRuin(P_RED, 10, 20))),
+    '3,667': engine(() => timidLoss(100, 200) / (rouletteEdge('red', 'european') / 100)),
+    '99.11': engine(() => timidLoss(100, 200)),
+    '2.70': [
+      engine(() => rouletteEdge('red', 'european')),
+      engine(() => 100 - 200 * f(boldPlay(RED, 100, 200))),
+    ],
+    '28.31': engine(() => pct(f(boldPlay(RED, 30, 100)))),
+    '30': arith(() => pct(30 / 100)),
+    '1.83': engine(() => pct(gamblersRuin(P_RED, 30, 100))),
   },
   'rl-16': {
     '1,000': given('the starting budget'),
