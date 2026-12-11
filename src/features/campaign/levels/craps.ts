@@ -5,6 +5,7 @@ export const CRAPS_WORLD: WorldDef = {
   id: 'craps',
   title: 'Craps',
   subtitle: 'Dice odds, the pass line and the free odds bet',
+  weakSpot: { pool: 'craps-bets', drillKey: 'craps-bets' },
   badge: {
     id: 'badge-craps',
     name: 'Odds Taker',
