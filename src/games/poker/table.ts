@@ -24,6 +24,17 @@ export interface Seat {
   profileId?: string;
 }
 
+/** One action and the situation it was taken in, so a player's range can be rebuilt later. */
+export interface ActionRecord {
+  seat: number;
+  street: Street;
+  type: ActionType;
+  toCall: number;
+  canRaise: boolean;
+  /** Whether someone had already raised preflop when this action was taken. */
+  preflopRaised: boolean;
+}
+
 export interface HandState {
   seats: Seat[];
   button: number;
@@ -38,6 +49,7 @@ export interface HandState {
   /** Whether anyone has raised preflop (beyond the big blind). */
   preflopRaised: boolean;
   log: string[];
+  actions: ActionRecord[];
   result?: { winners: { seat: number; amount: number; hand: string }[]; showdown: boolean };
 }
 
@@ -114,6 +126,7 @@ export function newHand(
     minRaise: bb,
     preflopRaised: false,
     log: [],
+    actions: [],
   };
   s.log.push(`${seats[sbSeat].name} posts ${sb}, ${seats[bbSeat].name} posts ${bb}.`);
   s.toAct = nextIdx(s, bbSeat, canAct);
@@ -188,6 +201,17 @@ export function act(s: HandState, type: ActionType, to = 0): HandState {
     minRaise,
     preflopRaised,
     log: [...s.log, `${x.name} ${text}.`],
+    actions: [
+      ...s.actions,
+      {
+        seat: i,
+        street: s.street,
+        type,
+        toCall: L.toCall,
+        canRaise: L.canRaise,
+        preflopRaised: s.preflopRaised,
+      },
+    ],
   };
   if (live(next).length === 1) return awardUncontested(next);
   const roundDone = next.seats.every((o) => !canAct(o) || (o.acted && o.bet === next.currentBet));

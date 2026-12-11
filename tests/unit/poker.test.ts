@@ -281,3 +281,117 @@ describe('short all-in raises (TDA Rule 43)', () => {
     }
   });
 });
+
+import { BOT_PROFILES, equityVsRanges, madeTier, representedRange } from '../../src/games/poker/bots';
+import { gradePokerDecision } from '../../src/games/poker/components/PokerTable';
+import type { HandState } from '../../src/games/poker/table';
+
+describe('bot ranges: grading uses the range a bot really plays', () => {
+  const c = (s: string) => parseCards(s).map(toInt);
+  it('classifies made hands by how they use the hole cards', () => {
+    expect(madeTier(c('Qs Qd'), c('Jh 7c 2d'))).toBe(2); // overpair
+    expect(madeTier(c('Ks Td'), c('Kh 7c 2d'))).toBe(2); // top pair
+    expect(madeTier(c('7s 6d'), c('Kh 7c 2d'))).toBe(1); // second pair
+    expect(madeTier(c('4s 4d'), c('Kh 7c 2d'))).toBe(1); // underpair
+    expect(madeTier(c('Ks 7d'), c('Kh 7c 2d'))).toBe(3); // two pair
+    expect(madeTier(c('7s 7d'), c('Kh 7c 2d'))).toBe(4); // set
+    expect(madeTier(c('9s 8d'), c('Th 7c 6d'))).toBe(5); // straight
+    expect(madeTier(c('As 3d'), c('Kh Kc 2d'))).toBe(0); // the pair is on the board
+    expect(madeTier(c('2s 3d'), c('9h Tc Jd Qs Kh'))).toBe(0); // the straight is the board's, not theirs
+  });
+
+  it("a bot's real hand is always inside the range rebuilt from its actions", () => {
+    const ids = BOT_PROFILES.map((p) => p.id);
+    let checks = 0;
+    for (let seed = 1; seed <= 150; seed++) {
+      const rng = mulberry32(seed);
+      const table = Array.from({ length: 6 }, (_, i) => ({
+        name: `P${i}`,
+        stack: 200,
+        isHero: false,
+        profileId: ids[(seed + i) % ids.length],
+      }));
+      let s = newHand(table, seed % 6, 1, 2, rng);
+      let guard = 0;
+      while (s.street !== 'done' && guard++ < 200) {
+        for (const [i, x] of s.seats.entries()) {
+          if (x.folded) continue;
+          const r = representedRange(s, i, s.board);
+          const k = r.combos.findIndex(
+            (cb) =>
+              (cb[0] === x.hole[0] && cb[1] === x.hole[1]) || (cb[0] === x.hole[1] && cb[1] === x.hole[0]),
+          );
+          expect(k, `seed ${seed}, seat ${i}, ${s.street}`).toBeGreaterThanOrEqual(0);
+          expect(r.weights[k]).toBeGreaterThan(0);
+          checks++;
+        }
+        s = botAct(s, rng);
+      }
+    }
+    expect(checks).toBeGreaterThan(3000);
+  });
+
+  // Heads-up: hero (button) limps, Rocky checks his option, then Rocky bets the K-9-8 flop.
+  const rockyBetsTheFlop = (hero: string): HandState => {
+    let s = newHand(
+      [
+        { name: 'You', stack: 200, isHero: true },
+        { name: 'Rocky', stack: 200, isHero: false, profileId: 'rock' },
+      ],
+      0,
+      1,
+      2,
+      mulberry32(5),
+    );
+    s = {
+      ...s,
+      seats: s.seats.map((x, i) => (i === 0 ? { ...x, hole: c(hero) } : { ...x, hole: c('9c 8c') })),
+    };
+    s = act(s, 'call');
+    s = act(s, 'check');
+    expect(s.street).toBe('flop');
+    s = { ...s, board: c('Ks 9d 8h') };
+    return act(s, 'bet', 4);
+  };
+
+  it("against a tight player's bet, top pair is far weaker than it looks against random hands", () => {
+    const s = rockyBetsTheFlop('Kh Qd');
+    expect(s.toAct).toBe(0);
+    const { vsRanges, vsRandom } = equityVsRanges(s, 0, 20_000, mulberry32(1));
+    expect(vsRandom).toBeGreaterThan(0.7);
+    expect(vsRanges).toBeLessThan(0.3); // Rocky never bluffs: his bet is two pair or better
+  });
+
+  it('pot odds then say fold, although random-hand equity says call', () => {
+    const s = rockyBetsTheFlop('Kh Qd');
+    const g = gradePokerDecision(s, 0, 'call', mulberry32(2))!;
+    expect(g.need).toBeCloseTo(4 / 12, 6);
+    expect(g.vsRandom!).toBeGreaterThan(g.need!);
+    expect(g.log).toMatchObject({ bestChoice: 'fold', correct: false });
+  });
+
+  it('the call is graded against the range, and the random-hand number is reported for comparison', () => {
+    const s = rockyBetsTheFlop('Kh Qd');
+    const g = gradePokerDecision(s, 0, 'call', mulberry32(2))!;
+    expect(g.vsRandom).toBeGreaterThan(g.equity);
+    expect(g.text).toMatch(/Rocky bets with two pair or better, and never bluffs\./);
+    expect(g.text).toMatch(/against random hands/);
+    expect(g.log.bestChoice).toBe(g.equity >= g.need! ? 'call' : 'fold');
+  });
+
+  it("bots' ranges only rule hands out: a bot that has not acted can hold anything", () => {
+    const s = newHand(
+      Array.from({ length: 3 }, (_, i) => ({
+        name: `P${i}`,
+        stack: 200,
+        isHero: i === 0,
+        profileId: 'rock',
+      })),
+      0,
+      1,
+      2,
+      mulberry32(3),
+    );
+    expect(representedRange(s, 2, []).combos).toHaveLength(1326);
+  });
+});

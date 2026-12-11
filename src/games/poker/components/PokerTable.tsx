@@ -11,11 +11,19 @@ import { setSeed } from '../../../store/diagnostics';
 import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
 import { playTone } from '../../../store/sound';
-import { BOT_PROFILES, PROFILE_BY_ID, botAct, preflopEquity } from '../bots';
-import { equityVsRandom } from '../equity';
+import {
+  BOT_PROFILES,
+  PROFILE_BY_ID,
+  botAct,
+  describeAggression,
+  describeProfile,
+  equityVsRanges,
+  preflopEquity,
+} from '../bots';
 import { callEV, requiredEquity } from '../probability';
 import { classOf, OPENING_RANGES, parseRange } from '../ranges';
 import { act, legal, newHand, positionOf, potSize, type ActionType, type HandState } from '../table';
+import { emitDecision } from '../../../store/sessionLog';
 
 export interface PokerSummary {
   hands: number;
@@ -37,7 +45,9 @@ const RANGES: Record<string, Set<string>> = Object.fromEntries(
 
 /**
  * Grade a hero decision. Unopened preflop pots are graded against the simplified opening range
- * for the seat; any spot facing a bet is graded by pot odds against equity versus random hands.
+ * for the seat. Any spot facing a bet is graded by pot odds against equity versus the ranges the
+ * opponents represent (rebuilt from their actions with the rules they play by); equity versus
+ * random hands is reported alongside for comparison.
  */
 export function gradePokerDecision(s: HandState, heroIdx: number, type: ActionType, rng: Rng) {
   const me = s.seats[heroIdx];
@@ -57,14 +67,18 @@ export function gradePokerDecision(s: HandState, heroIdx: number, type: ActionTy
       log: { spot: `preflop-open:${pos}`, choice, bestChoice: best, evLoss: 0, correct },
       text: `${cls} from ${pos}: ${inRange ? 'in' : 'outside'} the simplified opening range, so ${best === 'raise' ? 'raise' : 'fold'}${choice === 'call' ? '. Just calling (limping) is not in the plan' : ''}.`,
       equity: preflopEquity(me.hole, opp),
+      vsRandom: null as number | null,
       need: null as number | null,
     };
   }
   if (L.toCall <= 0) return null;
-  const eq =
-    s.street === 'preflop'
-      ? preflopEquity(me.hole, opp)
-      : equityVsRandom(me.hole as [number, number], s.board, opp, 1500, rng);
+  const { vsRanges: eq, vsRandom } = equityVsRanges(s, heroIdx, 4000, rng);
+  const live = s.seats.map((x, i) => (i !== heroIdx && !x.folded ? i : -1)).filter((i) => i >= 0);
+  const who =
+    live.length === 1
+      ? `${s.seats[live[0]].name}'s range`
+      : `the ranges of ${live.map((i) => s.seats[i].name).join(', ')}`;
+  const why = live.map((i) => describeAggression(s, i)).filter(Boolean);
   const need = requiredEquity(pot, L.toCall);
   const ev = callEV(eq, pot, L.toCall);
   const best = ev >= 0 ? 'call' : 'fold';
@@ -78,8 +92,9 @@ export function gradePokerDecision(s: HandState, heroIdx: number, type: ActionTy
       evLoss: correct ? 0 : bbUnits(Math.abs(ev)),
       correct,
     },
-    text: `Equity ${formatPercent(eq, 0)} vs ${opp} random hand${opp > 1 ? 's' : ''}; you needed ${formatPercent(need, 0)} to call ${L.toCall} into ${pot}. EV of calling ${formatSigned(bbUnits(ev), 1)} BB, so ${best}.`,
+    text: `${why.length ? `${why.join(' ')} ` : ''}Equity ${formatPercent(eq, 0)} against ${who} (${formatPercent(vsRandom, 0)} against random hands); you needed ${formatPercent(need, 0)} to call ${L.toCall} into ${pot}. EV of calling ${formatSigned(bbUnits(ev), 1)} BB, so ${best}.`,
     equity: eq,
+    vsRandom,
     need,
   };
 }
@@ -204,7 +219,7 @@ export function PokerTable({
       if (g) {
         const log: DecisionLog = { ...g.log, timeMs: performance.now() - started.current };
         decisions.current.push(log);
-        onDecision?.(log);
+        emitDecision(onDecision, log);
         setStats((s) => ({
           decisions: s.decisions + 1,
           correct: s.correct + (log.correct ? 1 : 0),
@@ -274,22 +289,21 @@ export function PokerTable({
     ].filter((x, i, arr) => arr.findIndex((y) => y.to === x.to) === i);
   }, [hand, L, pot]);
 
+  // Keyed on the hand state only (not the per-render `L`), so choosing a bet size doesn't recompute.
+  const heroToAct = !!hand && phase === 'playing' && hand.toAct === 0;
   const overlayInfo = useMemo(() => {
-    if (!overlay || !hand || !L) return null;
-    const opp = hand.seats.filter((x, i) => i !== 0 && !x.folded).length;
-    const eq =
-      hand.street === 'preflop'
-        ? preflopEquity(hand.seats[0].hole, opp)
-        : equityVsRandom(
-            hand.seats[0].hole as [number, number],
-            hand.board,
-            opp,
-            1500,
-            mulberry32(hand.board.length * 7919 + hand.seats[0].hole[0]),
-          );
-    const need = L.toCall > 0 ? requiredEquity(pot, L.toCall) : 0;
-    return { eq, need, ev: L.toCall > 0 ? callEV(eq, pot, L.toCall) / hand.bb : null, opp };
-  }, [overlay, hand, L, pot]);
+    if (!overlay || !hand || !heroToAct) return null;
+    const toCall = legal(hand).toCall;
+    const potNow = potSize(hand);
+    const { vsRanges: eq, vsRandom } = equityVsRanges(
+      hand,
+      0,
+      1500,
+      mulberry32(hand.actions.length * 7919 + hand.seats[0].hole[0]),
+    );
+    const need = toCall > 0 ? requiredEquity(potNow, toCall) : 0;
+    return { eq, vsRandom, need, ev: toCall > 0 ? callEV(eq, potNow, toCall) / hand.bb : null };
+  }, [overlay, hand, heroToAct]);
 
   // Keyboard: F fold, C check/call, R bet/raise, 1–5 choose size, Enter/N next hand.
   useEffect(() => {
@@ -430,8 +444,9 @@ export function PokerTable({
           {overlayInfo && (
             <div className="num rounded-lg bg-black/25 p-2 text-xs">
               <div>
-                Equity vs {overlayInfo.opp} random: <strong>{formatPercent(overlayInfo.eq, 0)}</strong>
+                Equity vs their ranges: <strong>{formatPercent(overlayInfo.eq, 0)}</strong>
               </div>
+              <div className="opacity-80">vs random hands: {formatPercent(overlayInfo.vsRandom, 0)}</div>
               {L && L.toCall > 0 && (
                 <>
                   <div>
@@ -558,13 +573,32 @@ export function PokerTable({
       </details>
       <p className="text-xs text-muted">
         Keys: <kbd>F</kbd> fold · <kbd>C</kbd> check/call · <kbd>R</kbd> bet/raise · <kbd>1</kbd>–<kbd>5</kbd>{' '}
-        size · <kbd>N</kbd> next hand. Opponents:{' '}
-        {BOT_PROFILES.filter((b) => profileIds.includes(b.id))
-          .map((b) => `${b.name} (${b.style.split(':')[0]})`)
-          .join(', ')}
-        . Grading against random hands is a simplification: real opponents who bet usually hold stronger
-        hands.
+        size · <kbd>N</kbd> next hand.
       </p>
+      <details className="text-sm" data-testid="bot-ranges">
+        <summary className="cursor-pointer text-muted">
+          How the opponents play (the ranges you are graded against)
+        </summary>
+        <p className="mt-1 text-muted">
+          Each opponent follows fixed rules. When one bets, your call is graded against the hands its rules
+          bet with, not against random hands: a bet usually means a stronger hand. The “vs random hands”
+          number is shown for comparison.
+        </p>
+        <ul className="mt-1 space-y-2">
+          {BOT_PROFILES.filter((b) => profileIds.includes(b.id)).map((b) => (
+            <li key={b.id}>
+              <strong>
+                {b.name} ({b.style.split(':')[0]})
+              </strong>
+              <ul className="list-disc pl-6 text-muted">
+                {describeProfile(b).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }

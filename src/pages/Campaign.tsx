@@ -18,6 +18,13 @@ export default function Campaign() {
             From your first hand to a real casino table, one short level at a time. Retries are unlimited and
             instant.
           </p>
+          <p className="mt-1 text-sm text-muted">
+            Already know some of this?{' '}
+            <Link to="/placement" className="underline">
+              The 2-minute placement check
+            </Link>{' '}
+            suggests where to start.
+          </p>
         </div>
         {next && (
           <Link to={`/campaign/${next.world}/${next.id}`} className="btn-primary px-6 py-3">

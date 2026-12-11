@@ -11,6 +11,7 @@ import { renderInline } from '../lessons/Markdown';
 import { nextSpot, recordAnswer } from './adaptive';
 import type { DecisionLog, DrillContext, DrillPool, DrillSpot } from './types';
 import { Loading } from '../../components/ui';
+import { emitDecision } from '../../store/sessionLog';
 
 export interface DrillPlayerProps {
   pool: DrillPool;
@@ -130,7 +131,7 @@ function DrillRunner({
         weightsRef.current = next.drills[pool.drillKey].weights;
         return next;
       });
-      onDecision?.({ spot: spot.id, choice, bestChoice: spot.best, evLoss, timeMs, correct });
+      emitDecision(onDecision, { spot: spot.id, choice, bestChoice: spot.best, evLoss, timeMs, correct });
       const bestLabel =
         spot.options?.find((o) => o.key === spot.best)?.label ?? String(spot.numeric?.answer ?? spot.best);
       announce(correct ? 'Correct.' : `Mistake. Best answer: ${bestLabel}.`);

@@ -69,7 +69,12 @@ export interface ProgressState {
   quizzes: Record<string, { best: number; last: number; attempts: number }>;
   drills: Record<string, DrillStats>;
   practice: Record<string, PracticeStats>;
-  campaign: { levels: Record<string, LevelProgress>; badges: string[] };
+  campaign: {
+    levels: Record<string, LevelProgress>;
+    badges: string[];
+    /** Levels opened by the placement check: world id → the furthest opened level (bosses excluded). */
+    openedTo?: Record<string, string>;
+  };
 }
 
 export const EMPTY_PROGRESS: ProgressState = {
@@ -234,7 +239,18 @@ export function sanitizeProgress(raw: unknown): ProgressState {
       };
     }
   const badges = Array.isArray(c.badges) ? c.badges.filter((b): b is string => typeof b === 'string') : [];
-  return { lessons, quizzes, drills, practice, campaign: { levels, badges } };
+  const openedTo = isObj(c.openedTo)
+    ? Object.fromEntries(
+        Object.entries(c.openedTo).filter((e): e is [string, string] => typeof e[1] === 'string'),
+      )
+    : {};
+  return {
+    lessons,
+    quizzes,
+    drills,
+    practice,
+    campaign: { levels, badges, ...(Object.keys(openedTo).length ? { openedTo } : {}) },
+  };
 }
 
 /** JSON export of everything saved (for the progress page's "Export"). */

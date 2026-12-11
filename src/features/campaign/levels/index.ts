@@ -44,8 +44,34 @@ export function worldStars(progress: ProgressState, world: WorldId | WorldDef): 
   return w ? w.levels.reduce((s, l) => s + starsFor(progress, l.id), 0) : 0;
 }
 
+/** Position of a level in its world, or -1. */
+const indexInWorld = (level: LevelDef) => getWorld(level.world)?.levels.indexOf(level) ?? -1;
+
+/** Opened by the placement check: at or before the world's suggested start, and not a boss. */
+export function openedByPlacement(level: LevelDef, progress: ProgressState): boolean {
+  const to = progress.campaign.openedTo?.[level.world];
+  const target = to ? getLevel(to) : undefined;
+  return (
+    !!target &&
+    target.world === level.world &&
+    level.type !== 'boss' &&
+    indexInWorld(level) <= indexInWorld(target)
+  );
+}
+
+/** Before the suggested start in a world the placement check opened (so "Continue" skips it). */
+function skippedByPlacement(level: LevelDef, progress: ProgressState): boolean {
+  const to = progress.campaign.openedTo?.[level.world];
+  const target = to ? getLevel(to) : undefined;
+  return !!target && target.world === level.world && indexInWorld(level) < indexInWorld(target);
+}
+
 export function isUnlocked(level: LevelDef, progress: ProgressState): boolean {
-  if (!level.unlock.requires.every((id) => starsFor(progress, id) >= 1)) return false;
+  if (
+    !openedByPlacement(level, progress) &&
+    !level.unlock.requires.every((id) => starsFor(progress, id) >= 1)
+  )
+    return false;
   if (
     level.unlock.minWorldStars !== undefined &&
     worldStars(progress, level.world) < level.unlock.minWorldStars
@@ -56,7 +82,9 @@ export function isUnlocked(level: LevelDef, progress: ProgressState): boolean {
 
 /** Why a level is locked, in plain language (or null if it isn't). */
 export function lockReason(level: LevelDef, progress: ProgressState): string | null {
-  const missing = level.unlock.requires.filter((id) => starsFor(progress, id) < 1);
+  const missing = openedByPlacement(level, progress)
+    ? []
+    : level.unlock.requires.filter((id) => starsFor(progress, id) < 1);
   if (missing.length)
     return `Finish ${missing.map((id) => `“${getLevel(id)?.title ?? id}”`).join(' and ')} first.`;
   if (level.unlock.minWorldStars !== undefined) {
@@ -69,7 +97,9 @@ export function lockReason(level: LevelDef, progress: ProgressState): string | n
 
 /** First level that is unlocked and not yet completed: where "Continue campaign" goes. */
 export function nextLevel(progress: ProgressState): LevelDef | undefined {
-  return allLevels().find((l) => isUnlocked(l, progress) && starsFor(progress, l.id) === 0);
+  return allLevels().find(
+    (l) => isUnlocked(l, progress) && starsFor(progress, l.id) === 0 && !skippedByPlacement(l, progress),
+  );
 }
 
 export function earnedBadges(progress: ProgressState): string[] {

@@ -14,6 +14,7 @@ import { fracToNumber } from '../../core/combinatorics';
 import type { DecisionLog } from '../trainer/types';
 import { CoachBubble } from './Coach';
 import type { BossPlayerProps } from './players';
+import { emitDecision } from '../../store/sessionLog';
 
 type TableId = 'bj-good' | 'bj-bad' | 'baccarat' | 'roulette-eu' | 'roulette-us' | 'craps';
 
@@ -122,7 +123,7 @@ export default function CasinoNight({ seed, bankroll, onDecision, onFinish }: Bo
       timeMs: performance.now() - t0.current,
       correct: ok,
     };
-    onDecision(d);
+    emitDecision(onDecision, d);
     setLog((l) => [
       ...l,
       `${TABLES.find((t) => t.id === id)!.name}: ${ok ? '✓ a low-edge table' : `✗ ${formatPercent(e)} house edge with best play; better tables were open`}.`,

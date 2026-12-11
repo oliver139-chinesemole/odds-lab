@@ -4,11 +4,13 @@
  * pre-fills a GitHub issue the user chooses to open.
  */
 import { REPO_URL } from '../config';
+import { noteSeed } from './sessionLog';
 
 let currentSeed: string | null = null;
 
 export function setSeed(label: string | null): void {
   currentSeed = label;
+  noteSeed(label);
 }
 
 export function reportIssueUrl(opts: { title?: string; error?: string } = {}): string {

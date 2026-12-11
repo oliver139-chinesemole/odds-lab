@@ -42,6 +42,15 @@ export default function Home() {
             What to expect at a real table
           </Link>
         </div>
+        {!started && (
+          <p className="mt-4 text-sm text-feltInk/90">
+            Already know some of this?{' '}
+            <Link to="/placement" className="font-semibold underline">
+              Take the 2-minute placement check
+            </Link>{' '}
+            to see where to start.
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="path-h">

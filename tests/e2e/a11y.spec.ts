@@ -28,6 +28,7 @@ const ROUTES = [
   '/responsible-gambling',
   '/about',
   '/privacy',
+  '/placement',
 ];
 
 for (const theme of ['dark', 'light'] as const) {

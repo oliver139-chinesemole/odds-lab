@@ -82,3 +82,66 @@ test('progress survives a reload', async ({ page }) => {
   await expect(page.getByText('Coin flips and the long run')).toBeVisible();
   await expect(page.getByRole('img', { name: '3 of 3 stars' }).first()).toBeVisible();
 });
+
+test('link previews: each route serves its own tags to crawlers, and the image loads', async ({
+  request,
+}) => {
+  const meta = (html: string, key: string) =>
+    new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`).exec(html)?.[1];
+  for (const [path, title] of [
+    ['./', 'Odds Lab: learn the math behind casino games'],
+    ['blackjack/strategy/', 'Blackjack strategy · Odds Lab'],
+    ['privacy/', 'Privacy · Odds Lab'],
+  ]) {
+    const res = await request.get(path, { headers: { 'user-agent': 'facebookexternalhit/1.1' } });
+    expect(res.status(), path).toBe(200);
+    const html = await res.text();
+    expect(meta(html, 'og:title'), path).toBe(title);
+    expect(meta(html, 'twitter:card')).toBe('summary_large_image');
+    expect(meta(html, 'og:url'), path).toBe(res.url());
+    const img = await request.get(meta(html, 'og:image')!);
+    expect(img.status()).toBe(200);
+    expect(img.headers()['content-type']).toBe('image/png');
+  }
+});
+
+test('privacy page and Report-a-problem link', async ({ page }) => {
+  const bad = watchAssets(page);
+  await page.goto('privacy');
+  await acceptAge(page);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy');
+  const href = await page.getByRole('link', { name: 'Report a problem' }).getAttribute('href');
+  expect(href).toMatch(/^https:\/\/github\.com\/oliver139-chinesemole\/odds-lab\/issues\/new\?/);
+  expect(bad).toEqual([]);
+});
+
+test.describe('installed app on a phone', () => {
+  test.use({
+    viewport: { width: 360, height: 780 },
+    isMobile: true,
+    hasTouch: true,
+    serviceWorkers: 'allow',
+  });
+  test('has a valid manifest and works offline after the first visit', async ({ page, context }) => {
+    await page.goto('./');
+    await acceptAge(page);
+    const manifest = await (
+      await page.request.get(
+        new URL((await page.locator('link[rel="manifest"]').getAttribute('href'))!, page.url()).href,
+      )
+    ).json();
+    expect(manifest).toMatchObject({ name: 'Odds Lab', display: 'standalone', scope: '/odds-lab/' });
+    await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.ready;
+      if (reg.active?.state !== 'activated')
+        await new Promise((r) => reg.active!.addEventListener('statechange', r));
+    });
+    await context.setOffline(true);
+    await page.goto('blackjack/train');
+    await expect(page.getByTestId('drill')).toBeVisible({ timeout: 30_000 });
+    await page.goto('campaign/basics/basics-01');
+    await page.getByRole('button', { name: 'Start level' }).click();
+    await expect(page.getByTestId('steps-player')).toBeVisible();
+    await context.setOffline(false);
+  });
+});

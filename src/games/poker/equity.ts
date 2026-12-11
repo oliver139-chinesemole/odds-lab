@@ -8,7 +8,11 @@ import { evaluate } from './evaluator';
 import { rangeCombos } from './ranges';
 
 export type Villain =
-  { kind: 'hand'; cards: [number, number] } | { kind: 'range'; labels: string[] } | { kind: 'random' };
+  | { kind: 'hand'; cards: [number, number] }
+  | { kind: 'range'; labels: string[] }
+  /** Concrete combos with relative weights (e.g. a bot's betting range, where bluffs count partly). */
+  | { kind: 'weighted'; combos: [number, number][]; weights: number[] }
+  | { kind: 'random' };
 
 export interface EquityParams {
   hero: [number, number];
@@ -134,9 +138,19 @@ function monteCarlo(p: EquityParams, samples: number, rng: Rng, onProgress?: (d:
     ...p.board,
     ...p.villains.flatMap((v) => (v.kind === 'hand' ? v.cards : [])),
   ]);
-  const ranges = p.villains.map((v) => (v.kind === 'range' ? rangeCombos(v.labels, [...baseDead]) : null));
+  const ranges = p.villains.map((v) =>
+    v.kind === 'range' ? rangeCombos(v.labels, [...baseDead]) : v.kind === 'weighted' ? v.combos : null,
+  );
   if (ranges.some((r) => r && r.length === 0))
     throw new Error('A villain range has no possible hands with these cards.');
+  // Cumulative weights for weighted villains; dead-card combos get weight 0.
+  const cums = p.villains.map((v) => {
+    if (v.kind !== 'weighted') return null;
+    let acc = 0;
+    const out = v.combos.map((c, i) => (acc += baseDead.has(c[0]) || baseDead.has(c[1]) ? 0 : v.weights[i]));
+    if (!(acc > 0)) throw new Error('A villain range has no possible hands with these cards.');
+    return out;
+  });
   const board = new Int32Array(5);
   const buf = new Int32Array(7);
   const used = new Uint8Array(52);
@@ -154,11 +168,12 @@ function monteCarlo(p: EquityParams, samples: number, rng: Rng, onProgress?: (d:
     for (let v = 0; v < p.villains.length && ok; v++) {
       const vil = p.villains[v];
       if (vil.kind === 'hand') hands.push(vil.cards);
-      else if (vil.kind === 'range') {
+      else if (vil.kind === 'range' || vil.kind === 'weighted') {
         const combos = ranges[v]!;
+        const cum = cums[v];
         let tries = 0;
         let pick: [number, number];
-        do pick = combos[Math.floor(rng() * combos.length)];
+        do pick = combos[cum ? weightedIndex(cum, rng) : Math.floor(rng() * combos.length)];
         while ((used[pick[0]] || used[pick[1]]) && ++tries < 100);
         if (used[pick[0]] || used[pick[1]]) ok = false;
         else {
@@ -192,6 +207,19 @@ function monteCarlo(p: EquityParams, samples: number, rng: Rng, onProgress?: (d:
     n,
     halfWidth: 1.96 * Math.sqrt(variance / n),
   };
+}
+
+/** Index i with probability proportional to its weight, given cumulative weights. */
+function weightedIndex(cum: number[], rng: Rng): number {
+  const r = rng() * cum[cum.length - 1];
+  let lo = 0;
+  let hi = cum.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (cum[mid] > r) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
 }
 
 function drawFree(used: Uint8Array, rng: Rng): number {

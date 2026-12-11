@@ -213,7 +213,7 @@ export const BLACKJACK_WORLD: WorldDef = {
           'Why stand on 14 against a 6 but hit it against a 7?',
           'It comes down to how often each upcard busts.',
         ],
-        onMistake: 'Weak upcards (4, 5, 6) bust about 40% of the time; 7 through A much less.',
+        onMistake: 'Weak upcards (4, 5, 6) bust about 40% to 42% of the time; 7 through A much less.',
         outro: ['When the dealer is likely to bust, let them. When not, improve your hand.'],
       },
       setup: {

@@ -14,6 +14,7 @@ const STATIC = [
   'about',
   'certificate',
   'privacy',
+  'placement',
 ];
 
 export function allRoutes(): string[] {

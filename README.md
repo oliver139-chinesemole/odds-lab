@@ -13,7 +13,7 @@ A free, static website that teaches how blackjack, Texas Hold'em, baccarat, roul
 
 ## How the numbers are verified
 
-Every probability on the site comes from the game engines, not from typed-in tables. Exact values come from enumeration or recursion; simulated values always show their sample size and 95% confidence interval. The build spec's reference values (all ten poker hand counts, baccarat to 4 decimals, dealer bust rates for S17 and H17, roulette and craps house edges, and more) are reproduced by **199 unit tests**, and **31 end-to-end tests** cover keyboard-only play at phone width, accessibility (axe-core), persistence and offline use. Details for every number: [METHODOLOGY.md](METHODOLOGY.md). How the site was built: [docs/BUILD_REPORT.md](docs/BUILD_REPORT.md).
+Every probability on the site comes from the game engines, not from typed-in tables. Exact values come from enumeration or recursion; simulated values always show their sample size and 95% confidence interval. The build spec's reference values (all ten poker hand counts, baccarat to 4 decimals, dealer bust rates for S17 and H17, roulette and craps house edges, and more) are reproduced by **302 unit tests** (including an audit of every number in the lesson text), and **34 end-to-end tests** cover keyboard-only play at phone width, accessibility (axe-core), persistence and offline use. Details for every number: [METHODOLOGY.md](METHODOLOGY.md). How the site was built: [docs/BUILD_REPORT.md](docs/BUILD_REPORT.md).
 
 The site name is a single constant: `SITE_NAME` in `src/config.ts`.
 
@@ -52,14 +52,14 @@ npm run typecheck
 
 The first Playwright run may need `npx playwright install chromium`.
 
-The end-to-end suite includes an accessibility audit (axe-core, WCAG 2.1 A/AA, both themes, 26 routes plus interactive states such as dialogs, drills and mid-hand tables) and a check that no page scrolls sideways on a 360px phone.
+The end-to-end suite includes an accessibility audit (axe-core, WCAG 2.1 A/AA, both themes, 27 routes plus interactive states such as dialogs, drills and mid-hand tables) and a check that no page scrolls sideways on a 360px phone.
 
 ## Quality results (last run)
 
 | Check                                                             | Result                                                                                             |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Unit tests (Vitest)                                               | 199 passing, including every §11 reference value                                                   |
-| End-to-end (Playwright)                                           | 31 passing; the five game-world bosses and Casino Night are played at 360px with the keyboard only |
+| Unit tests (Vitest)                                               | 302 passing, including every §11 reference value and every number in lesson text                   |
+| End-to-end (Playwright)                                           | 34 passing; the five game-world bosses and Casino Night are played at 360px with the keyboard only |
 | axe-core                                                          | No serious or critical violations                                                                  |
 | Lighthouse, game hubs (mobile, simulated throttling, first visit) | Performance 96–100, Accessibility 100                                                              |
 | Lighthouse, game hubs (returning visitor)                         | Performance 97–98, Accessibility 100                                                               |
@@ -88,3 +88,7 @@ tests/unit, tests/e2e
 Add an entry to the world's file in `src/features/campaign/levels/`. Levels are data (`LevelDef`); the shared `LevelRunner` plays lessons and scenarios (`setup.steps`), drills (`setup.spotFilter.pool`) and boss tables (the game's registered boss player). `tests/unit/campaign.test.ts` checks that every level can run from its data.
 
 See `METHODOLOGY.md` for how every number on the site is computed.
+
+### Playtests
+
+`docs/PLAYTEST.md` is the script for testing with beginners. Open any page with `?debug=1` to show a decision log of every graded choice in that tab (stored in `sessionStorage` only); `?debug=0` turns it off and erases it.

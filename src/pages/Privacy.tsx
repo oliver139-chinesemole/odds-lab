@@ -20,6 +20,15 @@ export default function Privacy() {
         <code>{STORAGE_KEY}</code>. It never leaves your device. Other browsers and devices don't see it, and
         neither do we.
       </p>
+      <p>
+        So the site works offline, your browser also keeps a copy of the site's own files (code, styles,
+        icons). That copy holds none of your data.
+      </p>
+      <p>
+        A hidden debug mode used for playtests (turned on by adding <code>?debug=1</code> to the address)
+        keeps a list of your graded decisions in this browser tab's <code>sessionStorage</code> until the tab
+        closes or <code>?debug=0</code> turns it off. It is off unless someone turns it on.
+      </p>
 
       <h2>Export or delete your data</h2>
       <ul>

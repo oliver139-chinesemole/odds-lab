@@ -362,7 +362,7 @@ export const POKER_WORLD: WorldDef = {
               answer: 34.97,
               tolerance: 0.2,
               unit: '%',
-              explain: '1 − 0.6497 = 34.97%.',
+              explain: '1 − 0.6503 = 34.97%.',
             },
           },
           {
@@ -636,6 +636,99 @@ export const POKER_WORLD: WorldDef = {
         bonus: [{ kind: 'choseCorrect' }],
       },
       unlock: { requires: ['pk-11'] },
+    },
+    {
+      // A side level (pk-13 still follows pk-12), so adding it never re-locks anyone's progress.
+      id: 'pk-ranges',
+      world: 'poker',
+      title: 'What a bet tells you',
+      type: 'lesson',
+      coach: {
+        intro: [
+          'At the table you see two equity numbers: against their ranges, and against random hands.',
+          'This level shows why they differ, and which one to trust.',
+        ],
+        onMistake:
+          'A bet narrows the hands a player can have. Use your equity against the hands that bet like this.',
+        outro: ['Before asking “what are my odds?”, ask “what does this bet mean?”'],
+      },
+      setup: {
+        game: 'poker',
+        scriptedHands: [
+          {
+            hands: [
+              { label: 'You', cards: 'Kh Qd' },
+              { label: 'Flop', cards: 'Ks 9d 8h' },
+            ],
+          },
+        ],
+        steps: [
+          {
+            kind: 'say',
+            hand: 0,
+            text: 'You call the big blind on the button with K♥ Q♦, and the big blind checks. The flop is K♠ 9♦ 8♥: top pair with a good kicker. Against one random hand you would win about 84% of the time.',
+          },
+          {
+            kind: 'say',
+            hand: 0,
+            text: 'Now the big blind bets 4 into the pot of 4. To call you need 4 ÷ 12 ≈ 33% equity. But players don’t bet with random hands, so the bet itself is information.',
+          },
+          {
+            kind: 'question',
+            hand: 0,
+            q: {
+              kind: 'choice',
+              prompt:
+                'The big blind is Rocky. After the flop he bets only with two pair or better, and he never bluffs. What does his bet tell you?',
+              options: [
+                'He has two pair or better, so top pair is behind',
+                'Nothing: he could have anything',
+              ],
+              answer: 0,
+              explain:
+                'Rocky’s betting hands here are K9, K8 and 98. With KK, 99 or 88 he would have raised before the flop. Against those hands K♥ Q♦ wins only about 24% of the time, not 84%.',
+            },
+          },
+          {
+            kind: 'question',
+            hand: 0,
+            q: {
+              kind: 'choice',
+              prompt: 'You need 33%. Which number should decide whether you call Rocky’s bet?',
+              options: [
+                'Equity against the hands that bet like this (about 24%): fold',
+                'Equity against random hands (about 84%): call',
+              ],
+              answer: 0,
+              explain:
+                'Pot odds compare the price with your chance against the hands you are actually facing. The table grades your calls this way, and shows the random-hand number only for comparison.',
+            },
+          },
+          {
+            kind: 'question',
+            hand: 0,
+            q: {
+              kind: 'choice',
+              prompt:
+                'Now the big blind is Max. He checked before the flop, and after the flop he bets with any pair and bluffs 35% of the time. Against his bet, your equity is…',
+              options: ['About the same as against random hands', 'Much lower', 'Much higher'],
+              answer: 0,
+              explain:
+                'About 84% either way. Max bets so often that his bet says little about his hand. The more often a player bets, the closer their betting hands are to random.',
+            },
+          },
+          {
+            kind: 'say',
+            text: 'At the table, the overlay and the hand review show both numbers, and your calls are graded against the ranges. Open “How the opponents play” under the table to see each opponent’s rules.',
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.66 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['pk-12'] },
     },
     {
       id: 'pk-13',

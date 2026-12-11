@@ -32,6 +32,7 @@ import { bustIfHit, insuranceEV } from '../probability';
 import { describeRules, type RuleConfig } from '../rules';
 import { cellFor, chooseAction, type StrategyTable } from '../strategy';
 import { useStrategy } from '../strategyClient';
+import { emitDecision } from '../../../store/sessionLog';
 
 export interface BJSummary {
   roundsCompleted: number;
@@ -159,7 +160,7 @@ function Table({
     (d: Omit<DecisionLog, 'timeMs'>) => {
       const full = { ...d, timeMs: performance.now() - startedAt.current };
       decisions.current.push(full);
-      onDecision?.(full);
+      emitDecision(onDecision, full);
       setStats((s) => ({
         ...s,
         decisions: s.decisions + 1,

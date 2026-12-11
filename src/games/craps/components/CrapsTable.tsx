@@ -23,6 +23,7 @@ import {
   type Roll,
 } from '../engine';
 import { Dice } from './CrapsDemos';
+import { emitDecision } from '../../../store/sessionLog';
 
 type BetId = 'pass' | 'dontpass' | 'odds' | 'place6' | 'place8' | 'field' | 'any7' | 'hard8' | 'yo' | 'big8';
 
@@ -157,7 +158,7 @@ export function CrapsTable({
       };
       decisions.current.push(log);
       newLogs.push(log);
-      onDecision?.(log);
+      emitDecision(onDecision, log);
       fb.push(
         ok
           ? {

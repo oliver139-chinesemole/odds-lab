@@ -402,7 +402,7 @@ Many casinos display the last results on a scoreboard. That information doesn't 
           tex: String.raw`P(\text{black} \mid \text{10 reds}) = \frac{P(\text{10 reds then black})}{P(\text{10 reds})} = \frac{(18/37)^{10}\cdot(18/37)}{(18/37)^{10}} = \frac{18}{37}`,
         },
         {
-          tex: String.raw`P(\text{10 reds in a row}) = (18/37)^{10} \approx 0.0739\%`,
+          tex: String.raw`P(\text{10 reds in a row}) = (18/37)^{10} \approx 0.0743\%`,
           note: 'Rare before it starts, but once 10 reds have happened, they are history.',
         },
       ],

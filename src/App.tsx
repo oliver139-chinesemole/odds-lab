@@ -20,6 +20,7 @@ const CampaignLevel = lazy(() => import('./pages/CampaignLevel'));
 const Explorer = lazy(() => import('./pages/Explorer'));
 const Certificate = lazy(() => import('./pages/Certificate'));
 const Privacy = lazy(() => import('./pages/Privacy'));
+const Placement = lazy(() => import('./pages/Placement'));
 
 const s = (el: ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
 
@@ -50,6 +51,7 @@ export const routes = [
           { path: '/responsible-gambling', element: s(<ResponsibleGambling />) },
           { path: '/about', element: s(<About />) },
           { path: '/privacy', element: s(<Privacy />) },
+          { path: '/placement', element: s(<Placement />) },
           { path: '*', element: s(<NotFound />) },
         ],
       },

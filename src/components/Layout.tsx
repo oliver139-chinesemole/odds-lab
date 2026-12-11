@@ -8,6 +8,7 @@ import { useReducedMotion } from '../store/hooks';
 import { AgeGate } from './AgeGate';
 import { SettingsDialog } from './SettingsDialog';
 import { UpdatePrompt } from './UpdatePrompt';
+import { DebugPanel, useDebugFlag } from './DebugPanel';
 
 const PRIMARY = [
   { to: '/campaign', label: 'Campaign' },
@@ -33,6 +34,7 @@ function LiveRegion() {
 export function Layout() {
   const theme = useApp((s) => s.settings.theme);
   const gated = useApp((s) => s.ageGate !== 'adult');
+  const debug = useDebugFlag();
   const reduced = useReducedMotion();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -160,6 +162,7 @@ export function Layout() {
         <LiveRegion />
         <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
         <UpdatePrompt />
+        {debug && <DebugPanel />}
       </div>
       <AgeGate />
     </>

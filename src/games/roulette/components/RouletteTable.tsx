@@ -12,6 +12,7 @@ import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
 import { BET_INFO, betEV, outsideNumbers, settle, type BetType, type PlacedBet } from '../engine';
 import { colorOf, DOUBLE_ZERO, pocketLabel, spinWheel, type WheelType } from '../wheel';
+import { emitDecision } from '../../../store/sessionLog';
 
 export interface RouletteSummary {
   spins: number;
@@ -164,7 +165,7 @@ export function RouletteTable({
     }
     for (const l of logs) {
       decisions.current.push(l);
-      onDecision?.(l);
+      emitDecision(onDecision, l);
     }
     expected.current += exp;
     const pocket = spinWheel(rng.current, wheel);

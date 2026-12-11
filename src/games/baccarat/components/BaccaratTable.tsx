@@ -14,6 +14,7 @@ import { useDealDelay } from '../../../store/hooks';
 import { playTone } from '../../../store/sound';
 import { BET_LABELS, dealRound, handTotal, settleBet, type BaccaratBet, type BaccaratRound } from '../engine';
 import { enumerateBaccarat } from '../probability';
+import { emitDecision } from '../../../store/sessionLog';
 
 export interface TableSummary {
   roundsCompleted: number;
@@ -178,7 +179,7 @@ export function BaccaratTable({
     const logs = graded.logs.map((l) => ({ ...l, timeMs }));
     for (const l of logs) {
       decisions.current.push(l);
-      onDecision?.(l);
+      emitDecision(onDecision, l);
     }
     expected.current += graded.expected;
     setStats((s) => ({

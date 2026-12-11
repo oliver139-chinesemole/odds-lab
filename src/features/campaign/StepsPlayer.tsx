@@ -9,6 +9,7 @@ import type { DecisionLog } from '../trainer/types';
 import { CoachBubble } from './Coach';
 import { DEAL_RENDERERS } from './players';
 import type { LevelDef, LevelStep } from './types';
+import { emitDecision } from '../../store/sessionLog';
 
 const CLOSE_CALL = 0.0025;
 
@@ -92,7 +93,7 @@ export function StepsPlayer({
             q={step.q}
             onAnswered={(correct, answer) => {
               setAnswered({ correct });
-              onDecision({
+              emitDecision(onDecision, {
                 spot: step.spot ?? `${level.id}-q${i}`,
                 choice: String(answer),
                 bestChoice: String(step.q.answer),
@@ -132,7 +133,7 @@ export function StepsPlayer({
                     const correct = choiceIsCorrect(step, k);
                     setAnswered({ correct, consequence: o.consequence });
                     const bestIdx = step.options.findIndex((_, j) => choiceIsCorrect(step, j));
-                    onDecision({
+                    emitDecision(onDecision, {
                       spot: step.spot,
                       choice: o.label,
                       bestChoice: step.options[bestIdx].label,

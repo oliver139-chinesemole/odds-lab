@@ -4,8 +4,8 @@ A record of how Odds Lab was built from the 13-section spec ("Odds Lab: Build Sp
 
 - **Repository:** https://github.com/oliver139-chinesemole/odds-lab
 - **Live site:** https://oliver139-chinesemole.github.io/odds-lab/ (GitHub Pages, deployed from `main` by GitHub Actions)
-- **Status:** the six build phases plus follow-up Phases 7–9 (deploy, hardening, sharing and offline use) are complete. Phase 10 is in progress.
-- **Tests:** 199 unit tests (Vitest) and 31 end-to-end tests (Playwright), all passing, plus a 6-test smoke suite against the live site
+- **Status:** the six build phases plus follow-up Phases 7–10 are complete, except the part of Phase 10 that needs real people: running the playtests and fixing what they find.
+- **Tests:** 302 unit tests (Vitest) and 34 end-to-end tests (Playwright), all passing, plus a 9-test smoke suite against the live site
 
 ---
 
@@ -42,7 +42,8 @@ Requires Node 20.19+ or 22.12+. (Local machine only: on the original development
 | `d106d61` | 7. Deploy                    | GitHub Pages sub-path build, CI and deploy workflows, live smoke tests, README screenshots               |
 | `ab397a7` | 8. Hardening                 | Short all-in rule, Basics boss phone test, error screen and 404 page, real 200s for deep links           |
 | `fb1e323` | 8. Follow-up                 | House-edge banner layout fix for returning-visitor LCP                                                   |
-| (next)    | 9. Sharing and offline       | Link previews, privacy page, Report-a-problem link, helpline update, installable offline app             |
+| `73dd0ba` | 9. Sharing and offline       | Link previews, privacy page, Report-a-problem link, helpline update, installable offline app             |
+| (next)    | 10. Teaching quality         | Poker ranges for grading, placement check, playtest script and debug log, lesson-number audit            |
 
 ---
 
@@ -198,6 +199,17 @@ Additions beyond the spec, all dev-only: `tsx` (runs the grid generator and Page
   - `tests/e2e/pwa.spec.ts` checks the manifest and icons, then goes offline at 360px and runs a blackjack drill, a campaign lesson and the poker grid.
   - `npm run verify:pwa-update` builds v1, installs it, deploys v2 on the same server and checks the notice appears and that Reload lands on v2.
 
+### Phase 10: Teaching quality
+
+- **Poker calls are graded against the ranges the bots really play.** Each bot style now has explicit ranges: the share of hands it opens, re-raises and calls a raise with, the weakest made hand it bets and raises with after the flop, and a bluff frequency. The bots follow those rules exactly, and the grader rebuilds each opponent's range from its actions this hand with the same rules. The table overlay and the hand review show equity against those ranges (used for the grade) next to equity against random hands, and say what the bettor's action means ("Sasha bets with top pair or better, and bluffs 15% of the time"). "How the opponents play" under the table lists every rule.
+  - A property test plays 150 bot-only hands and checks over 3,000 times that each bot's real hand is inside the range it is graded against.
+  - Example: K♥Q♦ on K♠9♦8♥ wins about 84% against a random hand but about 24% against Rocky's bet (Rocky never bluffs), so calling 4 into 4 is graded as a fold.
+  - New lesson level **What a bet tells you** (`pk-ranges`) teaches the difference. It sits after "Bot play styles" as a side level, so nobody's progress is re-locked.
+  - The "Call or fold?" drill already graded against a known hand (the opponent shows top pair), not random hands, so it didn't change.
+- **Placement check** (`/placement`, linked from Home for new visitors and from the Campaign page): ten questions, about two minutes. Every correct answer is computed from an engine. It suggests a starting level per world. Only if the learner chooses "Open the suggested levels" does it open the levels up to that start. It never gives stars, never opens a boss, and never locks anything.
+- **Playtest kit:** `docs/PLAYTEST.md` (tasks, what to watch, questions to ask, how to file issues), and a hidden `?debug=1` decision log. It shows every graded decision in the tab (page, spot, choice, best choice, EV lost, time, seed) with Copy and Download JSON. It's stored in `sessionStorage` only while switched on, and the privacy page says so.
+- **Content audit** (`tests/unit/content-audit.test.ts`): every percentage, decimal, "1 in N" and large count in lesson text, quizzes, derivations and campaign levels (193 numbers across 51 lessons and levels) is either recomputed from its engine and compared at the precision shown, worked out from other numbers in the same text, or marked as a given input with a reason. A new number with no audit entry fails the test. It found three wrong numbers, now fixed: (18/37)^10 is 0.0743%, not 0.0739%; the chance of missing a 9-out draw twice is 0.6503, not 0.6497; and dealer bust rates for 4–6 are "about 40% to 42%", not "about 40%".
+
 ---
 
 ## 5. Verification
@@ -273,6 +285,8 @@ Additions beyond the spec, all dev-only: `tsx` (runs the grid generator and Page
 10. **Blackjack scored 89 for returning visitors.** The house-edge banner's text arrived after the async strategy computation and became the largest paint (LCP 2.9 s). Fix: the label renders immediately and the number fills a reserved block. Score: 97.
 11. **The US helpline on the Responsible Gambling page was out of date** (1-800-GAMBLER is no longer NCPG's number). Updated from NCPG's own pages.
 12. **Weak-spot drills shared one page title across worlds.** Titles now include the world name; a unit test checks that every route's title is unique.
+13. **Three wrong numbers in lesson text**, found by the content audit (see Phase 10).
+14. **The rock bot bluffed too much to be a rock.** With a 2% bluff rate spread over every hand that missed, about half of Rocky's flop bets on a dry board were bluffs, because two pair or better is so rare. Rocky now never bluffs, which matches the tight-passive style the levels describe.
 
 ---
 
@@ -297,7 +311,8 @@ All of these are documented in `METHODOLOGY.md`.
 
 ## 8. Not done / open items
 
-- **Phase 10** (realistic poker ranges for grading, placement quiz, playtest guide and debug panel, lesson-number audit) is in progress.
+- **Playtests** with 3–5 beginners: the script and the debug log are ready; the sessions themselves, and fixing what they find, are Oliver's to run.
+- **Poker ranges are a teaching model.** Calls after the flop only rule out hands that would have raised; they don't narrow the range further.
 - **No custom domain**, by choice; the site lives at the github.io address.
 - **Vercel and Netlify** configuration is still in place (`vercel.json`, `public/_redirects`) but those hosts aren't used.
 
@@ -320,6 +335,9 @@ scripts/gen-poker-grid.ts  grid generator
 scripts/pages-*.ts         per-route HTML and link-preview tags for GitHub Pages
 scripts/verify-pwa-update.mjs  installed-app update check
 src/seo.ts                 page titles and descriptions
+src/features/placement/    the placement check's questions and scoring
+src/store/sessionLog.ts    the ?debug=1 decision log
+docs/PLAYTEST.md           playtest script
 tests/unit, tests/e2e      Vitest and Playwright suites
 tests/live                 smoke tests against the deployed site
 README.md, METHODOLOGY.md  how to run, and how every number is computed
