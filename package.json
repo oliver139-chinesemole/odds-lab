@@ -12,10 +12,11 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=chromium",
     "gen:poker-grid": "tsx scripts/gen-poker-grid.ts",
     "build:pages": "BASE_PATH=/odds-lab/ npm run build && cp dist/index.html dist/404.html && tsx scripts/pages-routes.ts",
-    "verify:pwa-update": "node scripts/verify-pwa-update.mjs"
+    "verify:pwa-update": "node scripts/verify-pwa-update.mjs",
+    "test:e2e:webkit": "playwright test --project=webkit"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",

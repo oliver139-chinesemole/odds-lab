@@ -9,7 +9,17 @@ export default defineConfig({
     command: 'npm run build && npm run preview -- --port 4173',
     port: 4173,
     reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
+    // A loaded laptop can take a while to build; a server you started yourself is reused locally.
+    timeout: 300_000,
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Safari's engine, for the flows most likely to differ (masks, blur, WAAPI walk, offline).
+    // Run with `npm run test:e2e:webkit`; the default run (and CI) stays on Chromium.
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'] },
+      testMatch: ['smoke.spec.ts', 'map-walk.spec.ts', 'pwa.spec.ts', 'a11y.spec.ts'],
+    },
+  ],
 });
