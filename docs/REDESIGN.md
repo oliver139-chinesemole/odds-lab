@@ -144,7 +144,7 @@ Oliver's feedback: the UI was "way too boring… too white/black, I don't want t
 4. **Honesty gets more visible, not less:** luck vs skill on results, house-edge banners, the bankroll simulator.
 5. **Reduced motion:** every animation class is named `anim-*`, and one CSS rule turns them all off when the setting (or the system preference) asks.
 6. **No flashing faster than 3 times per second.** The glow pulse runs on a 2.4 s cycle.
-7. **Theme tokens only** in components (raw hex only inside card and chip artwork). World colors come from `data-world`.
+7. **Theme tokens only** in components. Raw hex is allowed only inside game-piece artwork: cards, chips, dice, the craps puck, the dealer button, and roulette's real red/black pockets. World colors come from `data-world`.
 8. **All art is original inline SVG.** No casino brands, stock photos or copied characters.
 9. **Logic doesn't change.** Animations only display results the engine already computed.
 10. **Animate only `transform` and `opacity`** on HTML elements, or the whole `<svg>`. See problem 1 in section 7.
@@ -182,16 +182,17 @@ scripts/redesign-screenshots.mjs, before-after.mjs, screenshots.mjs
 
 ## 6. How it was checked
 
-| Check                                                    | Result                                                                                                              |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Unit tests                                               | 311 passing, including new tests for the rank, the rule-printed felt text, visor unlocks and roulette wheel order   |
-| End-to-end tests                                         | 36 passing                                                                                                          |
-| Accessibility (axe-core)                                 | No serious or critical violations on 28 routes, both themes, reduced motion on and off, plus the interactive states |
-| Text contrast                                            | Every pair ≥ 4.5:1 in both themes (lowest: gold text on cream 4.83, white on felt 4.71)                             |
-| Lighthouse, returning visitor (mobile, simulated 4× CPU) | Home 96, Blackjack map 99, hubs 93–96 (roulette 93, craps 94, the rest 96); accessibility 100 everywhere            |
-| Bundle budget (vs `caff343`)                             | Gzipped JavaScript +28.0 KB (budget +45), fonts +67.2 KB (budget +150)                                              |
-| Production build                                         | The style tile isn't included                                                                                       |
-| Live smoke suite                                         | 9 of 9 passing after deploy                                                                                         |
+| Check                                                    | Result                                                                                                                                                                             |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit tests                                               | 323 passing, including new tests for the rank, the rule-printed felt text, visor unlocks, roulette wheel order, Ace's walk and scenery coverage                                    |
+| End-to-end tests                                         | 38 passing, including Ace's walk with and without reduced motion                                                                                                                   |
+| Accessibility (axe-core)                                 | No serious or critical violations on 34 routes (including every world's map), both themes, reduced motion on and off, plus the interactive states                                  |
+| Text contrast                                            | Every pair ≥ 4.5:1 in both themes (lowest: gold text on cream 4.83, white on felt 4.71)                                                                                            |
+| Lighthouse, returning visitor (mobile, simulated 4× CPU) | Home 96, Blackjack map 99, hubs 93–96 (roulette 93, craps 94, the rest 96); maps after the scenery: Blackjack 99, Roulette 99, Craps 100, Basics 100; accessibility 100 everywhere |
+| Lighthouse, first visit (live, median of 3, 2026-12-11)  | Home 99, Blackjack map 99, Craps map 99; hubs: blackjack 99, poker 99, baccarat 99, roulette 97, craps 99; accessibility 100 everywhere                                            |
+| Bundle budget (vs `caff343`)                             | Gzipped JavaScript +28.0 KB (budget +45), fonts +67.2 KB (budget +150)                                                                                                             |
+| Production build                                         | The style tile isn't included                                                                                                                                                      |
+| Live smoke suite                                         | 9 of 9 passing after deploy                                                                                                                                                        |
 
 ## 7. Problems found and fixed
 
@@ -218,9 +219,10 @@ scripts/redesign-screenshots.mjs, before-after.mjs, screenshots.mjs
 
 ## 8. Open items
 
-- **Lighthouse for first visits** wasn't re-measured after the redesign; only returning visitors were. The README labels the first-visit numbers as pre-redesign.
-- **The playtests** (`docs/PLAYTEST.md`) are still Oliver's to run, and they're the best way to find out whether the new design actually makes people stay longer.
-- **Installed copies** of the app show "A new version is available" and update when the user taps Reload.
-- **Possible next steps**, if asked:
-  - richer scenery for the worlds other than Blackjack (they use generic scenery today)
-  - a "walk" animation for Ace between nodes, beyond the slide
+- **First-visit Lighthouse: done** (2026-12-11, live, median of 3).
+  - Home 99, the Blackjack and Craps maps 99.
+  - Hubs: blackjack, poker, baccarat and craps 99; roulette 97.
+  - Accessibility 100 on every page. Before the age-gate fix (problem 9), four hubs scored 83–88.
+- **Scenery and walk: done.** Every world has its own scenery, and Ace walks along the road with transform-only keyframes.
+- **Playtest kit: updated** for the new UI (`docs/PLAYTEST.md`). The sessions themselves are still Oliver's to run, and they're the best way to find out whether the new design makes people want to stay.
+- **Installed copies** of the app show "A new version is available" and update when the user taps Reload. `npm run verify:pwa-update` confirmed this after the last deploy.

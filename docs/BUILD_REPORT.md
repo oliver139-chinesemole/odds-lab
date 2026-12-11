@@ -5,7 +5,7 @@ A record of how Odds Lab was built from the 13-section spec ("Odds Lab: Build Sp
 - **Repository:** https://github.com/oliver139-chinesemole/odds-lab
 - **Live site:** https://oliver139-chinesemole.github.io/odds-lab/ (GitHub Pages, deployed from `main` by GitHub Actions)
 - **Status:** the six build phases plus follow-up Phases 7–10 and the UI redesign are complete, except the part of Phase 10 that needs real people: running the playtests and fixing what they find.
-- **Tests:** 311 unit tests (Vitest) and 36 end-to-end tests (Playwright), all passing, plus a 9-test smoke suite against the live site
+- **Tests:** 323 unit tests (Vitest) and 38 end-to-end tests (Playwright), all passing, plus a 9-test smoke suite against the live site
 
 ---
 
@@ -251,9 +251,16 @@ Oliver's feedback was that the site was "too white/black" and not somewhere you'
 **Checks**
 
 - **Contrast:** every text/background pair is at least 4.5:1 in both themes (lowest: gold text on cream 4.83, white on felt 4.71). The style tile computes these from the live CSS.
-- **Accessibility:** axe finds no serious or critical violations on 28 routes in both themes with reduced motion on and off, plus the interactive states.
+- **Accessibility:** axe finds no serious or critical violations on 34 routes (including every world's map) in both themes with reduced motion on and off, plus the interactive states.
 - **Lighthouse, returning visitor:** Home 96, the Blackjack map 99, and the game hubs 96, 96, 96, 93 and 94 (blackjack, poker, baccarat, roulette, craps); accessibility 100 everywhere.
 - **Bundle:** gzipped JavaScript went up 28.0 KB (budget 45) and fonts 67.2 KB (budget 150). Confetti is a separate 4.1 KB chunk loaded on use. No style-tile code ships.
+
+**Finishing the redesign (2026-12-11)**
+
+- Ace now walks along the road between levels, with transform-only keyframes on the same curve the road is drawn with.
+- All seven worlds have their own static map scenery.
+- The playtest kit fits the new UI and adds a free-play task and questions about wanting to stay.
+- First visits were re-measured. That exposed the age-gate problem (problem 6 below), and the fix brought every measured page to 97–99.
 
 **Problems found and fixed**
 
@@ -265,6 +272,7 @@ Oliver's feedback was that the site was "too white/black" and not somewhere you'
 3. **Light suit colors in the card picker fell below 4.5:1** on the brighter violet. The dark-theme variants were lightened.
 4. **The gold buttons' hover sheen escaped onto the page.** Most buttons carry `btn-primary` without `btn`, so they never got the clipping rule. The sheen is now part of the button's background, so nothing needs clipping.
 5. **An axe check failed now and then** because it measured a feedback card in the middle of its 320 ms fade-in. The check now waits for one-off animations to finish.
+6. **First visits to four game hubs scored 83–88.** The page behind the age gate (inert and covered) still rendered, so a hub's Learn tab fetched charts and KaTeX in the same render. Lighthouse counted those downloads against the age gate's first paint. The page now renders only after the visitor answers: first visits score 97–99.
 
 ---
 
@@ -370,7 +378,7 @@ All of these are documented in `METHODOLOGY.md`.
 - **Playtests** with 3–5 beginners: the script and the debug log are ready; the sessions themselves, and fixing what they find, are Oliver's to run.
 - **Poker ranges are a teaching model.** Calls after the flop only rule out hands that would have raised; they don't narrow the range further.
 - **No custom domain**, by choice; the site lives at the github.io address.
-- **Lighthouse for first visits** wasn't re-measured after the redesign (returning visitors were).
+- **Lighthouse for first visits** was re-measured on 2026-12-11 on the live site (median of 3): Home 99, Blackjack map 99, Craps map 99; hubs: blackjack 99, poker 99, baccarat 99, roulette 97, craps 99; accessibility 100 everywhere. Before the age-gate fix four hubs scored 83–88; see the redesign write-up, problem 9.
 - **Vercel and Netlify** configuration is still in place (`vercel.json`, `public/_redirects`) but those hosts aren't used.
 
 ---

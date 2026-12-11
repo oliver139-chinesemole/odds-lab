@@ -224,7 +224,10 @@ Longer write-ups: `docs/BUILD_REPORT.md` (what was built, bugs found, design dec
    - Findings go in as GitHub issues labeled `playtest` (the label exists), with severity in the title, e.g. `[playtest S1] …`.
    - When asked, fix the highest-severity, most common issues first. Treat confusing lesson text as a bug.
    - Don't change the star-grading rule because of a playtest without Oliver's explicit decision.
-2. **Lighthouse hasn't been re-run since Phase 8.** The last result was performance 97–98 and accessibility 100 on the five game hubs for returning visitors. Phase 9 added a service worker and Phase 10 made the poker overlay heavier (about 19 ms worst case on a laptop in a 6-way pot), so re-measure before claiming those scores still hold.
+2. **Lighthouse was re-measured on 2026-12-11** (`node scripts/lighthouse.mjs <url> <routes> [--returning]`, median of 3).
+   - First visit, on the live site: Home 99, Blackjack map 99, Craps map 99; hubs: blackjack 99, poker 99, baccarat 99, roulette 97, craps 99; accessibility 100 everywhere.
+   - Returning visitor: 93–100.
+   - Keep the page behind the age gate unrendered (see Layout.tsx). Rendering it is what pushed four hubs to 83–88 on first visits.
 3. **Known simplifications** (documented in METHODOLOGY.md):
    - Bot calls after the flop only rule out hands that would have raised; they don't narrow the range further.
    - The bot ranges are a teaching model, not solver output.

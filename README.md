@@ -32,7 +32,7 @@ The approved style tile (colors, type, Ace's moods and poses, map nodes, a table
 
 ## How the numbers are verified
 
-Every probability on the site comes from the game engines, not from typed-in tables. Exact values come from enumeration or recursion; simulated values always show their sample size and 95% confidence interval. The build spec's reference values (all ten poker hand counts, baccarat to 4 decimals, dealer bust rates for S17 and H17, roulette and craps house edges, and more) are reproduced by **311 unit tests** (including an audit of every number in the lesson text), and **36 end-to-end tests** cover keyboard-only play at phone width, accessibility (axe-core), persistence and offline use. Details for every number: [METHODOLOGY.md](METHODOLOGY.md). How the site was built: [docs/BUILD_REPORT.md](docs/BUILD_REPORT.md).
+Every probability on the site comes from the game engines, not from typed-in tables. Exact values come from enumeration or recursion; simulated values always show their sample size and 95% confidence interval. The build spec's reference values (all ten poker hand counts, baccarat to 4 decimals, dealer bust rates for S17 and H17, roulette and craps house edges, and more) are reproduced by **323 unit tests** (including an audit of every number in the lesson text), and **38 end-to-end tests** cover keyboard-only play at phone width, accessibility (axe-core), persistence and offline use. Details for every number: [METHODOLOGY.md](METHODOLOGY.md). How the site was built: [docs/BUILD_REPORT.md](docs/BUILD_REPORT.md).
 
 The site name is a single constant: `SITE_NAME` in `src/config.ts`.
 
@@ -71,17 +71,17 @@ npm run typecheck
 
 The first Playwright run may need `npx playwright install chromium`.
 
-The end-to-end suite includes an accessibility audit (axe-core, WCAG 2.1 A/AA, both themes with reduced motion on and off, 28 routes plus interactive states such as dialogs, drills and mid-hand tables) and a check that no page scrolls sideways on a 360px phone.
+The end-to-end suite includes an accessibility audit (axe-core, WCAG 2.1 A/AA, both themes with reduced motion on and off, 34 routes including every world's map, plus interactive states such as dialogs, drills and mid-hand tables) and a check that no page scrolls sideways on a 360px phone.
 
 ## Quality results (last run)
 
-| Check                                                             | Result                                                                                             |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Unit tests (Vitest)                                               | 311 passing, including every §11 reference value and every number in lesson text                   |
-| End-to-end (Playwright)                                           | 36 passing; the five game-world bosses and Casino Night are played at 360px with the keyboard only |
-| axe-core                                                          | No serious or critical violations, both themes, reduced motion on and off                          |
-| Lighthouse, returning visitor (Home, Blackjack map, 5 game hubs)  | Performance 93–99, Accessibility 100 (after the redesign)                                          |
-| Lighthouse, game hubs (mobile, simulated throttling, first visit) | Performance 96–100, Accessibility 100 (measured before the redesign)                               |
+| Check                                                                   | Result                                                                                             |
+| ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Unit tests (Vitest)                                                     | 323 passing, including every §11 reference value and every number in lesson text                   |
+| End-to-end (Playwright)                                                 | 38 passing; the five game-world bosses and Casino Night are played at 360px with the keyboard only |
+| axe-core                                                                | No serious or critical violations, both themes, reduced motion on and off                          |
+| Lighthouse, returning visitor (Home, Blackjack map, 5 game hubs)        | Performance 93–99, Accessibility 100 (after the redesign)                                          |
+| Lighthouse, first visit (Home, 2 maps, 5 hubs; median of 3, 2026-12-11) | Performance 97–99, Accessibility 100 (`node scripts/lighthouse.mjs <url> <routes>`)                |
 
 ## Regenerate precomputed data
 
