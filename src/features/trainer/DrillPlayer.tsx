@@ -89,13 +89,15 @@ function DrillRunner({
   context,
 }: DrillPlayerProps) {
   const rng = useMemo(() => mulberry32(seed), [seed]);
+  // The pool also sees the active filter (blackjack's hit-or-stand drill offers just those two).
+  const spotContext = useMemo(() => (filter ? { ...context, filter } : context), [context, filter]);
   const updateProgress = useApp((s) => s.updateProgress);
   const sound = useApp((s) => s.settings.sound);
   const weightsRef = useRef<Record<string, number>>(
     useApp.getState().progress.drills[pool.drillKey]?.weights ?? {},
   );
   const [spot, setSpot] = useState<DrillSpot>(() =>
-    nextSpot(pool, rng, weightsRef.current, { filter, ids, context }),
+    nextSpot(pool, rng, weightsRef.current, { filter, ids, context: spotContext }),
   );
   const [answer, setAnswer] = useState<{
     choice: string;
@@ -150,13 +152,13 @@ function DrillRunner({
       onFinish?.();
       return;
     }
-    setSpot(nextSpot(pool, rng, weightsRef.current, { filter, ids, avoid: spot.id, context }));
+    setSpot(nextSpot(pool, rng, weightsRef.current, { filter, ids, avoid: spot.id, context: spotContext }));
     setAnswer(null);
     setNumText('');
     setHintShown(false);
     started.current = performance.now();
     setNow(performance.now());
-  }, [rounds, count, onFinish, pool, rng, filter, ids, spot.id, context]);
+  }, [rounds, count, onFinish, pool, rng, filter, ids, spot.id, spotContext]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -247,7 +247,8 @@ export const BLACKJACK_WORLD: WorldDef = {
               prompt: 'Roughly how often does a dealer showing 10 bust?',
               options: ['About 21%', 'About 42%', 'About 50%', 'About 5%'],
               answer: 0,
-              explain: 'About 21% (infinite deck: 21.2%).',
+              explain:
+                'About 21% (infinite deck: 21.2%), counted before the dealer checks for blackjack. Once the dealer has checked and has none, which is when you play your hand, a 10 busts about 23%.',
             },
           },
         ],
@@ -482,7 +483,7 @@ export const BLACKJACK_WORLD: WorldDef = {
                 best: true,
               },
               {
-                label: 'Single deck! · S17 · Blackjack pays 6:5',
+                label: 'Single deck! · S17 · DAS · Blackjack pays 6:5',
                 consequence: 'The single deck sounds great, but 6:5 raises the edge to about 1.23%.',
                 evLoss: 0.0083,
               },

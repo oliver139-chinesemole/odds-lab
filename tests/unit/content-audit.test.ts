@@ -72,9 +72,12 @@ function strategy(r: Partial<RuleConfig>): StrategyTable {
 /** Cost of an action vs the best one at this table, in units: evs[a] − evs[b]. */
 const evGap = (cell: { evs: Record<string, number | undefined> }, best: string, other: string) =>
   (cell.evs[best] as number) - (cell.evs[other] as number);
-/** Dealer bust chance by upcard (1 = ace), as the site's dealer tables show it (no peek). */
-const bust = (up: number, decks: number | 'infinite' = DEFAULT_RULES.decks) =>
-  pct(dealerTable(decks, false)[up][DBUST]);
+/**
+ * Dealer bust chance by upcard (1 = ace). By default as the site's dealer tables show it (before the
+ * peek); with `peek`, once a 10 or ace has checked for blackjack and has none, i.e. while you play.
+ */
+const bust = (up: number, decks: number | 'infinite' = DEFAULT_RULES.decks, peek = false) =>
+  pct(dealerTable(decks, false, peek)[up][DBUST]);
 const rouletteEdge = (bet: BetType, wheel: WheelType) => pct(-f(betEV(bet, wheel)));
 function rouletteMoments(bet: BetType, wheel: WheelType) {
   const o = rouletteOutcomes(bet, wheel);
@@ -219,7 +222,7 @@ const AUDIT: Record<string, Record<string, Check | Check[]>> = {
   'bj-round': { '1.5': engine(() => DEFAULT_RULES.blackjackPays) },
   'bj-upcard': {
     '42': [engine(() => bust(6)), engine(() => bust(5))],
-    '21': engine(() => bust(10)),
+    '23': engine(() => bust(10, DEFAULT_RULES.decks, DEFAULT_RULES.dealerPeeks)), // after the peek
   },
   'bj-insurance': {
     '30.8': engine(() => pct(insuranceEV('infinite').pTen)),
@@ -329,8 +332,9 @@ const AUDIT: Record<string, Record<string, Check | Check[]>> = {
   'bj-04': {
     '40': engine(() => bust(4)),
     '42': [engine(() => bust(5)), engine(() => bust(6))],
-    '21': engine(() => bust(10)),
+    '21': engine(() => bust(10)), // before the peek, as the upcard chart shows
     '21.2': engine(() => bust(10, 'infinite')),
+    '23': engine(() => bust(10, DEFAULT_RULES.decks, DEFAULT_RULES.dealerPeeks)), // after the peek
     '50': given('distractor option'),
     '5': given('distractor option'),
   },
@@ -342,7 +346,7 @@ const AUDIT: Record<string, Record<string, Check | Check[]>> = {
   },
   'bj-10': {
     '0.41': engine(() => edge()),
-    '1.23': engine(() => edge({ decks: 1, blackjackPays: 1.2 })),
+    '1.23': engine(() => edge({ decks: 1, blackjackPays: 1.2, doubleAfterSplit: true })), // placard says DAS
     '0.65': engine(() => edge({ decks: 8, dealerHitsSoft17: true })),
     '1.2': arith(() => 6 / 5),
   },

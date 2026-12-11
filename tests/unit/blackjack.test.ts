@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { newShoe, parseCards, type ShoeState } from '../../src/core/cards';
 import { fracToNumber } from '../../src/core/combinatorics';
+import { formatPercent } from '../../src/core/format';
 import { mulberry32 } from '../../src/core/rng';
 import { meanValue, simulate } from '../../src/core/simulate';
+import { blackjackPool, FILTERS, parseSpotId, strategyReason } from '../../src/games/blackjack/drills';
 import {
   applyAction,
+  cardValue,
   dealRound,
   handValue,
   legalActions,
@@ -127,6 +130,65 @@ describe('basic strategy sanity checks (6 decks, S17, DAS, no surrender)', () =>
     expect(e.stand).toBeGreaterThan(-0.56);
     expect(e.stand).toBeLessThan(-0.52);
     expect(e.hit).toBeGreaterThan(e.stand);
+  });
+});
+
+describe('strategy drill', () => {
+  const spot = (id: string, seed: number, context: Record<string, unknown> = {}) =>
+    blackjackPool.fromId!(id, mulberry32(seed), context);
+  /** Your bust chance if you hit, from the shoe minus the cards on the table (engine, 6 decks). */
+  const yourBust = (s: ReturnType<typeof spot>, up: number) => {
+    const values = s.cards![1].cards.map(cardValue);
+    const total = values[0] + values[1];
+    return formatPercent(bustIfHit(total, false, DEFAULT_RULES.decks, [...values, up]), 0);
+  };
+
+  it('standing on 14 vs 2 is explained by your bust chance; hitting 12 vs 2 is not', () => {
+    for (let seed = 1; seed <= 6; seed++) {
+      const s14 = spot('h14v2', seed);
+      expect(s14.best).toBe('stand');
+      expect(s14.explain).toContain(`Hitting 14 would bust you about ${yourBust(s14, 2)} of the time`);
+      const s12 = spot('h12v2', seed);
+      expect(s12.best).toBe('hit');
+      expect(s12.explain).not.toMatch(/bust you/);
+      expect(s12.explain).not.toContain(yourBust(s12, 2));
+    }
+    // Without the cards (the strategy chart), the infinite-deck figure: 6 of 13 cards bust 14.
+    expect(strategyReason('h', 14, 3, 'stand', 0.37)).toContain(`about ${formatPercent(6 / 13, 0)}`);
+  });
+
+  it('a 10 upcard busts about 23% once it has checked for blackjack (the drill is mid-hand)', () => {
+    const afterPeek = formatPercent(dealerTable(DEFAULT_RULES.decks, false, true)[10][DBUST], 0);
+    const beforePeek = formatPercent(dealerTable(DEFAULT_RULES.decks, false, false)[10][DBUST], 0);
+    expect(afterPeek).not.toBe(beforePeek);
+    const s = spot('h16v10', 1).explain;
+    expect(s).toContain(`busts only about ${afterPeek} once they have checked for blackjack`);
+    // No peek (European no-hole-card): the unconditional figure, with no "checked" qualifier.
+    const enhc = spot('h16v10', 1, { rules: { dealerPeeks: false } }).explain;
+    expect(enhc).toContain(`busts only about ${beforePeek})`);
+  });
+
+  it('the hit-or-stand filter offers only Hit and Stand, graded by the better of the two', () => {
+    const ids = FILTERS['hard-hs'](DEFAULT_RULES);
+    expect(ids).toHaveLength(60);
+    const table = buildStrategy(DEFAULT_RULES);
+    for (const id of ids) {
+      const s = spot(id, 3, { filter: 'hard-hs' });
+      expect(
+        s.options!.map((o) => o.key),
+        id,
+      ).toEqual(['hit', 'stand']);
+      // At the default table no hard 12–17 is a double, so the graded answer is the chart's.
+      const { total, up } = parseSpotId(id);
+      expect(s.best, id).toBe(table.hard[total][up].ranked[0]);
+      expect(Object.keys(s.ev!).sort()).toEqual(['hit', 'stand']);
+    }
+    // The same spot in the full drill still offers Double.
+    expect(spot('h12v2', 3).options!.map((o) => o.key)).toContain('double');
+    // With late surrender, 16 vs 10 surrenders on the chart; this drill grades the better of hit/stand.
+    const sur = spot('h16v10', 3, { filter: 'hard-hs', rules: { lateSurrender: true } });
+    expect(sur.options!.map((o) => o.key)).toEqual(['hit', 'stand']);
+    expect(sur.best).toBe(sur.ev!.hit >= sur.ev!.stand ? 'hit' : 'stand');
   });
 });
 
