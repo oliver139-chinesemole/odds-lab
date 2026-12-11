@@ -339,6 +339,108 @@ export const ROULETTE_WORLD: WorldDef = {
       unlock: { requires: ['rl-05'] },
     },
     {
+      id: 'rl-07',
+      world: 'roulette',
+      tier: 'intermediate',
+      title: 'Same edge, different swings',
+      type: 'lesson',
+      coach: {
+        intro: ['Red and a single number cost the same on average. So why do they feel so different?'],
+        onMistake: 'Same edge, different spread: the swings decide how long luck can hide the edge.',
+        outro: ['Same price, different ride. Choose the ride; the price never changes.'],
+      },
+      setup: {
+        game: 'roulette',
+        steps: [
+          {
+            kind: 'say',
+            text: 'A thousand sessions of 100 spins: red against one number.',
+            demo: 'variance',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: '1 chip on red or 1 chip on 17, European wheel. Which loses more per spin on average?',
+              options: [
+                'Neither: both lose 1/37 of a chip',
+                'The single number: it rarely wins',
+                'Red: it pays only 1 to 1',
+              ],
+              answer: 0,
+              explain: 'Red: (18 − 19)/37. One number: (35 − 36)/37. Both are −1/37.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                'One spin’s SD is 1.00 chip on red and 5.84 on one number. Over 100 spins the SD grows by √100 = 10. What is the SD of 100 single-number spins, in chips?',
+              answer: 58.4,
+              tolerance: 0.5,
+              explain:
+                '10 × 5.84 = 58.4 chips, against 10.0 for red: the same expected loss, far wider swings.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Red, 100 one-chip spins. What is the chance you finish ahead?',
+              options: ['About 36%', 'About 49%, like one spin', 'About 50%'],
+              answer: 0,
+              explain: 'You need 51 reds or more. Exact binomial: 35.53% ahead, and 7.67% exactly even.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'One number, the same 100 spins. Compared with red, are you more or less likely to finish ahead?',
+              options: ['More likely', 'Less likely: it rarely hits', 'Just as likely: same edge'],
+              answer: 0,
+              explain:
+                'Three hits put you ahead (3 × 36 > 100), and that happens 50.94% of the time. Big swings hide the edge longer.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Either bet, 1,000 one-chip spins. Expected loss, in chips?',
+              answer: 27.03,
+              tolerance: 0.1,
+              explain: '1,000 × 1/37 ≈ 27.03 chips, whichever bet you choose.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'After 1,000 spins, red is ahead 18.76% of the time and one number 45.11%. Why does red fall behind sooner?',
+              options: [
+                'Its swings are small next to the edge, so the edge shows sooner',
+                'Red goes cold in long sessions',
+                'One number has a smaller edge',
+              ],
+              answer: 0,
+              explain:
+                'The expected loss grows with N, the swings only with √N. Red’s small swings stop hiding the edge sooner.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['rl-06'] },
+    },
+    {
       id: 'rl-08',
       world: 'roulette',
       tier: 'intermediate',
@@ -437,7 +539,101 @@ export const ROULETTE_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
         bonus: [{ kind: 'choseCorrect' }],
       },
-      unlock: { requires: ['rl-06'] },
+      unlock: { requires: ['rl-07'] },
+    },
+    {
+      id: 'rl-09',
+      world: 'roulette',
+      tier: 'intermediate',
+      title: 'Martingale’s real risk',
+      type: 'lesson',
+      coach: {
+        intro: ['Martingale wins most nights. Let’s price the night it doesn’t.'],
+        onMistake:
+          'A losing streak is rare in one series, not over a night, and the table maximum makes it final.',
+        outro: ['Small wins, a rare disaster, the same edge. Now you can put a number on the disaster.'],
+      },
+      setup: {
+        game: 'roulette',
+        steps: [
+          { kind: 'say', text: 'Run Martingale and look at the worst sessions.', demo: 'roulette-systems' },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                'Martingale on red, base bet 5, table maximum 500. How many losses in a row can you cover before the next double is over the maximum?',
+              answer: 7,
+              tolerance: 0,
+              explain: '5, 10, 20, 40, 80, 160, 320. The next bet, 640, is over 500.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'How many chips have those 7 losses cost you?',
+              answer: 635,
+              tolerance: 0,
+              explain: '5 + 10 + … + 320 = 635, all to win 5.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'European wheel. What is the chance red loses 7 spins in a row?',
+              options: ['About 1 in 106', 'About 1 in 128', 'About 1 in 500'],
+              answer: 0,
+              explain:
+                '(19/37)⁷ ≈ 0.94%, about 1 in 106. Not (1/2)⁷, 1 in 128: the zero makes losing likelier.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                'A series runs until a win or 7 losses. On average, how many chips does one series lose?',
+              answer: 1.03,
+              tolerance: 0.02,
+              explain:
+                'Win 5, or lose 635 with chance (19/37)⁷: 5 − 640 × (19/37)⁷ ≈ −1.03. A series wagers 37.97 chips on average, and 2.70% of that is 1.03.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'You play 100 series in a night. What is the chance of at least one 7-loss disaster?',
+              options: ['About 61%', 'About 94%', 'About 0.94%'],
+              answer: 0,
+              explain: '1 − (1 − 0.94%)¹⁰⁰ ≈ 61%. Not 100 × 0.94%: chances of “at least once” don’t add up.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'What does the table maximum do to Martingale?',
+              options: [
+                'Caps the doubling, so the rare loss is real and large',
+                'Protects you from large losses',
+                'Nothing: you can always double again',
+              ],
+              answer: 0,
+              explain:
+                'With a cap, the streak that beats you is rare but never impossible, and it costs everything won.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['rl-08'] },
     },
     {
       id: 'rl-10',
@@ -497,7 +693,7 @@ export const ROULETTE_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
         bonus: [{ kind: 'respectedLossLimit' }, { kind: 'mistakeCostAtMost', value: 0 }, { kind: 'noHints' }],
       },
-      unlock: { requires: ['rl-08'], minTierStars: 6 },
+      unlock: { requires: ['rl-09'], minTierStars: 8 },
       starText: [
         'Play all 40 spins (or walk away at your limit)',
         'Keep 90% of spins within your 4% bet-size plan',

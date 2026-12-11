@@ -5,6 +5,7 @@ import { mulberry32 } from '../../src/core/rng';
 import { getLevel } from '../../src/features/campaign/levels';
 import type { LevelDef, LevelStep } from '../../src/features/campaign/types';
 import { betEV, winFraction } from '../../src/games/roulette/engine';
+import { betMoments, martingaleSeries, sessionOutcome } from '../../src/games/roulette/sessions';
 import { colorOf, DOUBLE_ZERO, spinWheel, type WheelType } from '../../src/games/roulette/wheel';
 
 const level = (id: string) => getLevel(id)!;
@@ -24,6 +25,25 @@ const spins = (l: LevelDef) => {
 };
 
 describe('Roulette Intermediate', () => {
+  it('rl-07: spread, the chance of finishing ahead, and the expected loss', () => {
+    const sd = numeric('rl-07', 'SD of 100 single-number');
+    expect(sd.answer).toBe(Number((10 * betMoments('straight', 'european').sd).toFixed(1)));
+    const ahead = (t: 'red' | 'straight', n: number) => fracToNumber(sessionOutcome(t, 'european', n).ahead);
+    // "More likely": one number finishes ahead more often than red, at 100 and at 1,000 spins.
+    expect(ahead('straight', 100)).toBeGreaterThan(ahead('red', 100));
+    expect(ahead('straight', 1000)).toBeGreaterThan(ahead('red', 1000));
+    const loss = numeric('rl-07', '1,000 one-chip spins');
+    expect(Math.abs(loss.answer - 1000 * edge('european'))).toBeLessThan(0.01);
+  });
+
+  it('rl-09: Martingale, base 5 and maximum 500', () => {
+    const s = martingaleSeries(5, 500, 'european');
+    expect(numeric('rl-09', 'How many losses in a row').answer).toBe(s.bets.length);
+    expect(numeric('rl-09', 'cost you').answer).toBe(s.bustLoss);
+    const series = numeric('rl-09', 'one series lose');
+    expect(Math.abs(series.answer + fracToNumber(s.ev))).toBeLessThan(0.005);
+  });
+
   it('rl-08: covering 30 numbers', () => {
     const chance = numeric('rl-08', 'chance one of them hits');
     expect(chance.answer).toBeCloseTo(100 * 30 * fracToNumber(winFraction('straight', 'european')), 2);
