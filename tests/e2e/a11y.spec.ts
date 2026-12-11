@@ -34,6 +34,8 @@ const ROUTES = [
   '/responsible-gambling',
   '/about',
   '/privacy',
+  '/certificate',
+  '/certificate/advanced',
   '/placement',
   '/practice',
 ];
