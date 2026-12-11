@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { cardCode, parseCards } from '../../src/core/cards';
 import { mulberry32 } from '../../src/core/rng';
 import { basicsEdgePool, basicsEVPool } from '../../src/content/basicsDrills';
-import { gradeSession } from '../../src/features/campaign/grading';
+import { gradeSession, oneStarText, PASS_ACCURACY } from '../../src/features/campaign/grading';
+import { answerText } from '../../src/features/campaign/StepsPlayer';
+import { nodePositions } from '../../src/features/campaign/map/layout';
+import { resultsLook } from '../../src/components/club/Results';
 import { allLevels, getLevel, isUnlocked, WORLDS, earnedBadges } from '../../src/features/campaign/levels';
 import { scriptedBaccaratRounds } from '../../src/features/campaign/scripted';
 import type { SessionLog } from '../../src/features/campaign/types';
@@ -18,7 +21,7 @@ import { DEFAULT_RULES } from '../../src/games/blackjack/rules';
 import type { DecisionLog } from '../../src/features/trainer/types';
 import { enumerateBaccarat } from '../../src/games/baccarat/probability';
 import { gradeBaccaratBets } from '../../src/games/baccarat/components/BaccaratTable';
-import { EMPTY_PROGRESS } from '../../src/store/appStore';
+import { EMPTY_PROGRESS, type ProgressState, type Stars } from '../../src/store/appStore';
 
 const KNOWN_DEMOS = Object.keys(DEMOS);
 const GAMES_WITH_BOSS = Object.keys(BOSS_PLAYERS);
@@ -115,6 +118,111 @@ describe('grading: stars come from decisions, not chips', () => {
       gradeSession(drill, { levelId: drill.id, decisions, hintsUsed: 0, roundsCompleted: 20, timerSec: 10 })
         .stars,
     ).toBe(2);
+  });
+});
+
+describe('grading: ★ needs at least 50% of decisions right (approved 2026-12-11)', () => {
+  /** n decisions, the first `right` of them correct. */
+  const mixed = (n: number, right: number): DecisionLog[] =>
+    good(n).map((d, i) => (i < right ? d : { ...d, choice: 'tie', correct: false, evLoss: 0.1 }));
+  const lesson = getLevel('basics-01')!; // complete: [] (finish the level)
+  const run = (decisions: DecisionLog[], extra: Partial<SessionLog> = {}) =>
+    gradeSession(lesson, { levelId: lesson.id, decisions, hintsUsed: 0, roundsCompleted: 3, ...extra });
+  /** What LevelRunner stores: the best stars ever earned on the level. */
+  const store = (p: ProgressState, levelId: string, stars: Stars): ProgressState => {
+    const old = p.campaign.levels[levelId];
+    const entry = {
+      stars: Math.max(old?.stars ?? 0, stars) as Stars,
+      bestAccuracy: 1,
+      completions: 1,
+      lastPlayed: 0,
+    };
+    return { ...p, campaign: { ...p.campaign, levels: { ...p.campaign.levels, [levelId]: entry } } };
+  };
+
+  it('the floor is 50%', () => expect(PASS_ACCURACY).toBe(0.5));
+  it('all wrong: 0 stars, and the next level stays locked', () => {
+    const g = run(mixed(3, 0));
+    expect(g.stars).toBe(0);
+    expect(g.checks.complete).toBe(false);
+    const p = store(EMPTY_PROGRESS, lesson.id, g.stars);
+    expect(isUnlocked(getLevel('basics-02')!, p)).toBe(false);
+  });
+  it('below 50% (1 of 3, 4 of 10): 0 stars, even with a big chip win', () => {
+    expect(run(mixed(3, 1)).stars).toBe(0);
+    expect(run(mixed(10, 4), { chips: { start: 100, end: 900, expected: -2 } }).stars).toBe(0);
+  });
+  it('exactly 50% earns ★ and unlocks the next level', () => {
+    const g = run(mixed(4, 2));
+    expect(g.accuracy).toBe(0.5);
+    expect(g.stars).toBe(1);
+    expect(isUnlocked(getLevel('basics-02')!, store(EMPTY_PROGRESS, lesson.id, g.stars))).toBe(true);
+  });
+  it('the floor also applies to drills and boss tables', () => {
+    const drill = getLevel('bac-02')!;
+    const d = (right: number) =>
+      gradeSession(drill, {
+        levelId: drill.id,
+        decisions: mixed(10, right),
+        hintsUsed: 0,
+        roundsCompleted: 10,
+      }).stars;
+    expect(d(4)).toBe(0);
+    expect(d(5)).toBe(1);
+    const boss = getLevel('bac-06')!;
+    const log: SessionLog = {
+      levelId: boss.id,
+      decisions: mixed(50, 20),
+      hintsUsed: 0,
+      roundsCompleted: 50,
+      roundsPlanned: 50,
+    };
+    expect(gradeSession(boss, log).stars).toBe(0);
+  });
+  it('a level with no graded decisions counts as 100% accurate, so it is never blocked', () => {
+    const g = run([]);
+    expect(g.accuracy).toBe(1);
+    expect(g.checks.complete).toBe(true);
+    expect(g.stars).toBeGreaterThanOrEqual(1);
+  });
+  it('a failed replay never lowers stars already earned', () => {
+    const p = store(store(EMPTY_PROGRESS, lesson.id, 3), lesson.id, run(mixed(3, 0)).stars);
+    expect(p.campaign.levels[lesson.id].stars).toBe(3);
+  });
+  it('the ★ requirement text names the floor, with or without custom star text', () => {
+    expect(oneStarText(lesson)).toBe('Finish the level with at least 50% of decisions right');
+    expect(oneStarText(getLevel('cn-01')!)).toMatch(
+      /^Play at least 2 table sessions.* 50% of decisions right$/,
+    );
+  });
+  it('missed lesson answers are logged in words, not option indices', () => {
+    const choice = { kind: 'choice' as const, prompt: '?', options: ['25%', '50%'], answer: 1, explain: '' };
+    expect(answerText(choice, 0)).toBe('25%');
+    const num = { kind: 'numeric' as const, prompt: '?', answer: 16.67, tolerance: 0.1, explain: '' };
+    expect(answerText({ ...num, unit: '%' }, 16.67)).toBe('16.67%');
+    expect(answerText({ ...num, unit: '$' }, -5)).toBe('−$5');
+    expect(answerText({ ...num, unit: 'units' }, 0.5)).toBe('0.5 units');
+    expect(answerText(num, Number.NaN)).toBe('not a number');
+  });
+  it("Ace's results look follows decision accuracy only", () => {
+    expect(resultsLook(0, false)).toEqual({ mood: 'encouraging', pose: 'idle' });
+    expect(resultsLook(0.5, true)).toEqual({ mood: 'encouraging', pose: 'idle' });
+    expect(resultsLook(0.7, true)).toEqual({ mood: 'proud', pose: 'thumbsUp' });
+    expect(resultsLook(1, true)).toEqual({ mood: 'celebrating', pose: 'cheer' });
+    // A run that didn't pass (e.g. left early) never gets the celebration.
+    expect(resultsLook(1, false).mood).not.toBe('celebrating');
+  });
+});
+
+describe('world map layout', () => {
+  it('leaves room under a boss for its platform, star row and a three-line label', () => {
+    // 170px of label stack at 0.82 px per map unit (a 360px phone) is ~207 units.
+    for (const n of [1, 5, 6, 15, 16]) {
+      const { points, height } = nodePositions(n, true);
+      expect(height - points.at(-1)!.y).toBeGreaterThanOrEqual(210);
+      // Only the height changed: node positions match a map without a boss at the end, bar the boss gap.
+      expect(points.slice(0, -1)).toEqual(nodePositions(n, false).points.slice(0, -1));
+    }
   });
 });
 

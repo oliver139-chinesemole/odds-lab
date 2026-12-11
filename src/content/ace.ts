@@ -13,6 +13,8 @@ export const ACE_LINES = {
     2: 'Solid decisions. One more push for the third star?',
     3: 'Three stars! That’s how the math wants it played.',
   } as Record<1 | 2 | 3, string>,
+  /** A run under the 50% floor (no stars). Replaces the level's outro, which may say "complete!". */
+  notPassed: 'Not passed yet. Look over the calls below, then give it another go.',
   notFound: 'Hmm… this table doesn’t exist!',
   busy: 'Shuffling the numbers…',
   // Content pages (redesign §2.2, §3.6)

@@ -72,7 +72,7 @@ The final level offers six tables. Each table's edge with best play is computed 
 ## Campaign stars
 
 Stars are computed from the decision log only (`src/features/campaign/grading.ts`), never from chips:
-★ = the level's completion objective; ★★ = ★ plus the accuracy objective; ★★★ = ★★ plus the bonus objective. Using a hint caps a run at ★★. The results screen shows the chip result next to decision quality, and labels the difference between actual and expected chips as luck.
+★ = the level's completion objective **and** at least 50% of graded decisions right; ★★ = ★ plus the accuracy objective; ★★★ = ★★ plus the bonus objective. Below 50% a run earns no stars, so it can't unlock the next level (stars already earned are kept: progress stores the best run). A level with no graded decisions counts as 100% accurate. Using a hint caps a run at ★★. The results screen shows the chip result next to decision quality (levels without chips show decision quality only), labels the difference between actual and expected chips as luck, and after a run without stars lists the missed decisions: what was chosen and the best choice.
 
 ## Bankroll simulator
 

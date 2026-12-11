@@ -20,7 +20,7 @@ These come from Oliver's specs and decisions. Don't break them without asking hi
 
 1. No real-money features, deposits, ads, affiliate links or links to gambling operators.
 2. No accounts, backend or analytics. Progress lives only in the browser (`localStorage` key `oddslab:v1`).
-3. Don't change the star-grading rule: **stars come from the decision log only**, never from chips won or lost (`src/features/campaign/grading.ts`).
+3. Don't change the star-grading rule: **stars come from the decision log only**, never from chips won or lost (`src/features/campaign/grading.ts`). Since 2026-12-11 (approved by Oliver) ★ also needs at least 50% of graded decisions right (`PASS_ACCURACY`); below that a run earns 0 stars and unlocks nothing. Levels with no graded decisions count as 100%.
 4. No custom domain unless Oliver asks for one.
 5. Keep the age gate, the footer notice and the Responsible Gambling page.
 6. Don't invent facts. Never invent phone numbers for other countries. The US helpline (1-800-MY-RESET, checked against ncpgambling.org in December 2026) is the only number on the site.

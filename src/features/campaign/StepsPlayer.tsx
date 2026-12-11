@@ -5,6 +5,7 @@ import { Loading } from '../../components/ui';
 import { DEMOS } from '../lessons/demos';
 import { renderInline } from '../lessons/Markdown';
 import { QuestionCard } from '../lessons/Quiz';
+import type { QuizQuestion } from '../lessons/types';
 import type { DecisionLog } from '../trainer/types';
 import { CoachBubble } from './Coach';
 import { DEAL_RENDERERS } from './players';
@@ -23,6 +24,15 @@ export function choiceIsCorrect(step: Extract<LevelStep, { kind: 'choice' }>, in
   if (step.options.some((o) => o.best)) return !!opt.best;
   const min = Math.min(...step.options.map((o) => o.evLoss));
   return opt.evLoss <= min + CLOSE_CALL;
+}
+
+/** An answer in words for the decision log: the option's label, or the number with its unit. */
+export function answerText(q: QuizQuestion, answer: number): string {
+  if (q.kind === 'choice') return q.options[answer] ?? String(answer);
+  if (!Number.isFinite(answer)) return 'not a number';
+  if (q.unit === '%') return `${answer}%`;
+  if (q.unit === '$') return answer < 0 ? `−$${-answer}` : `$${answer}`;
+  return q.unit ? `${answer} ${q.unit}` : String(answer);
 }
 
 function ScriptedHand({ level, index }: { level: LevelDef; index?: number }) {
@@ -137,8 +147,8 @@ export function StepsPlayer({
               react(correct);
               emitDecision(onDecision, {
                 spot: step.spot ?? `${level.id}-q${i}`,
-                choice: String(answer),
-                bestChoice: String(step.q.answer),
+                choice: answerText(step.q, answer),
+                bestChoice: answerText(step.q, step.q.answer),
                 evLoss: correct ? 0 : (step.evLoss ?? 0),
                 timeMs: performance.now() - started.current,
                 correct,
