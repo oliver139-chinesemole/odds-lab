@@ -3,7 +3,7 @@
  * chips, and Ace standing on the current level. Underneath it is still an ordered list of links
  * with the same accessible names; the road and scenery are decorative.
  */
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Ace } from '../../../components/mascot/Ace';
 import { ChipNode, type NodeState } from '../../../components/club/GamePieces';
@@ -12,12 +12,7 @@ import type { ProgressState } from '../../../store/appStore';
 import { isUnlocked, lockReason } from '../levels';
 import type { WorldDef } from '../types';
 import { MAP_W, nodePositions, roadPath } from './layout';
-
-type Scenery = ComponentType<{ height: number }>;
-const SCENERY: Partial<Record<WorldId, Scenery>> = {
-  blackjack: lazy(() => import('./scenery/blackjack')),
-};
-const GenericScenery = lazy(() => import('./scenery/generic'));
+import { GenericScenery, SCENERY } from './scenery';
 
 /** Where Ace stood the last time each world's map was shown (memory only, for this visit). */
 const lastSeen = new Map<string, number>();
