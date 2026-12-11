@@ -149,7 +149,10 @@ export function Layout() {
           tabIndex={-1}
           className="mx-auto min-h-screen w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none"
         >
-          <Outlet />
+          {/* While the age gate is up the page behind it is inert and covered, so it isn't rendered:
+              a first visit then doesn't fetch a page's heavy chunks (charts, KaTeX) before the gate
+              itself paints. The page renders as soon as the visitor answers. */}
+          {!gated && <Outlet />}
         </main>
 
         <footer

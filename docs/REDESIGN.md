@@ -99,6 +99,17 @@ Oliver's feedback: the UI was "way too boring… too white/black, I don't want t
   - Stars sit on stickers under each level, locked levels are grayed out with a padlock, and the current level has a gold ribbon.
   - The boss sits on a platform showing the stars it needs.
   - The map auto-scrolls to your level. Underneath it is still an ordered list of real links.
+  - **After a clear, Ace walks along the road** to the next level with small hops (about 350 ms per level, never more than 1.6 s), and the road lights up behind him. The walk uses Web Animations API keyframes that move only `transform`, sampled from the same curve the road is drawn with (`walk.ts`, `roadSegments()` in `layout.ts`). There's no walk under reduced motion.
+  - **Every world has its own scenery:**
+    - Basics: chalkboards with chalk drawings
+    - Baccarat: lacquered tables, a shoe and the dealer's paddle; no bead road
+    - Blackjack: felt islands and a card shoe
+    - Hold'em: felt with community cards and a dealer button
+    - Roulette: a still wheel and part of the number layout
+    - Craps: dice pairs, the rail, the stick and the puck
+    - Casino Night: a neon chandelier and lamp; no slot machines
+
+    All of it is static and lazy-loaded at about 1 KB gzipped per world.
 - **Level runner:**
   - intros are Ace's dialogue, with "Start level" always visible
   - drill feedback slides up in mint or coral, with a session-only streak ("🔥 5 in a row")
@@ -156,7 +167,8 @@ src/components/club/           Shell (player badge), Home pieces, GamePieces (ma
                                cards, chips, felt table), TablePieces (felt print, wheel, dice), Feedback
                                (feedback card, streak, dialogue), Results, Icons
 src/components/pages/          CountUp, Trophies
-src/features/campaign/map/     WorldMap, layout geometry, per-world scenery (lazy-loaded)
+src/features/campaign/map/     WorldMap, layout geometry (roadSegments, awayFromRoad), walk.ts (Ace's walk),
+                               scenery/ (one lazy file per world, registered in scenery/index.ts)
 src/components/Layout.tsx      header, Menu panel, phone tab bar, footer
 src/pages/Practice.tsx         the Practice page
 src/pages/dev/Styleguide.tsx   DEV ONLY style tile and mocks (/styleguide, not in the production build)
@@ -198,6 +210,11 @@ scripts/redesign-screenshots.mjs, before-after.mjs, screenshots.mjs
 5. **An axe check failed now and then** because it measured a feedback card mid fade-in. The check now waits for one-off animations to finish.
 6. **The map scenery stopped at hard edges on desktop.** It now draws three map-widths wide and fades out at the sides.
 7. **The first mock had too-dark tiles and invisible empty stars on white stickers.** Tiles gained a dark wash under the text, and stars on stickers use the sticker's ink.
+8. **Ace's move on the map animated `left` and `top`** (layout and paint every frame, against rule 10), and he slid in a straight line across the scenery. He now walks along the road with transform-only keyframes.
+9. **First visits to four game hubs scored 83–88.**
+   - Cause: the age gate's paragraph is the largest paint on a first visit. The page behind it (inert and covered) was rendering too, so its Learn tab started downloading charts and KaTeX (about 200 KB) in the same render. Lighthouse counted those downloads against the first paint.
+   - The age-gate blur and the web-font swap were both tested and ruled out.
+   - Fix: while the gate is up, the page behind it isn't rendered. It renders as soon as the visitor answers.
 
 ## 8. Open items
 
