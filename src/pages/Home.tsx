@@ -4,44 +4,7 @@ import { GAMES } from '../config';
 import { useApp } from '../store/appStore';
 import { useReducedMotion } from '../store/hooks';
 import { STATIC_META, usePageMeta } from '../seo';
-
-const PATH = [
-  {
-    to: '/basics',
-    title: 'Probability basics',
-    lesson: 'basics',
-    world: 'basics',
-    note: 'Chance, expected value, house edge',
-  },
-  {
-    to: '/baccarat',
-    title: 'Baccarat',
-    lesson: 'baccarat',
-    world: 'baccarat',
-    note: 'No decisions, only bet choice',
-  },
-  {
-    to: '/roulette',
-    title: 'Roulette',
-    lesson: 'roulette',
-    world: 'roulette',
-    note: 'Independent spins, betting systems',
-  },
-  {
-    to: '/blackjack',
-    title: 'Blackjack',
-    lesson: 'blackjack',
-    world: 'blackjack',
-    note: 'Decisions that change the edge',
-  },
-  {
-    to: '/poker',
-    title: "Texas Hold'em",
-    lesson: 'poker',
-    world: 'poker',
-    note: 'Outs, pot odds and equity',
-  },
-];
+import { LEARNING_PATH as PATH } from './homePath';
 
 export default function Home() {
   usePageMeta(STATIC_META['']);
@@ -66,7 +29,7 @@ export default function Home() {
           Recommended learning path
         </h2>
         <p className="text-sm text-muted">Every step is open. This is just the order we suggest.</p>
-        <ol className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:px-0">
+        <ol className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-6">
           {PATH.map((s, i) => {
             const done = lessonsDoneIn(s.lesson) > 0;
             return (
