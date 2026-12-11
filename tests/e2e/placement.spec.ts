@@ -38,7 +38,7 @@ test('placement check: suggests a start per world and opens levels only when ask
 
   // Nothing is opened until the learner chooses to.
   await page.goto('/campaign/blackjack/bj-05');
-  await expect(page).toHaveURL(/\/campaign\/blackjack$/);
+  await expect(page.getByTestId('level-locked')).toBeVisible();
   await page.goBack();
   await page.goto('/placement');
   await page.getByRole('button', { name: 'Start the check' }).click();
