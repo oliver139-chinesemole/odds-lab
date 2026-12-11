@@ -12,6 +12,18 @@ export const ROULETTE_WORLD: WorldDef = {
     description: '3 stars on every roulette level',
     rule: 'all3Star',
   },
+  tierBadges: {
+    intermediate: {
+      id: 'badge-roulette-intermediate',
+      name: 'Roulette: Intermediate',
+      description: 'Cleared every Intermediate roulette level',
+    },
+    advanced: {
+      id: 'badge-roulette-advanced',
+      name: 'Roulette: Advanced',
+      description: 'Cleared every Advanced roulette level',
+    },
+  },
   levels: [
     {
       id: 'rl-01',
@@ -297,6 +309,310 @@ export const ROULETTE_WORLD: WorldDef = {
       starText: [
         'Play all 30 spins (or walk away at your limit)',
         'Keep 90% of spins within your 5% bet-size plan',
+        'Respect your loss limit, no hints',
+      ],
+    },
+
+    // ---- Intermediate ------------------------------------------------------------------------
+    {
+      id: 'rl-06',
+      world: 'roulette',
+      tier: 'intermediate',
+      title: 'Payouts at speed',
+      type: 'drill',
+      coach: {
+        intro: ['Dealers pay fast. Fifteen bets, six seconds each: what does each one pay?'],
+        onMistake: 'Payout = 36 ÷ numbers covered − 1, rounded down.',
+        outro: ['Payouts come from 36 numbers. The zeros are what the house keeps.'],
+      },
+      setup: {
+        game: 'roulette',
+        spotFilter: { pool: 'roulette-bets', filter: 'payouts' },
+        rounds: 15,
+        timerSec: 6,
+      },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 15 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['rl-05'] },
+    },
+    {
+      id: 'rl-08',
+      world: 'roulette',
+      tier: 'intermediate',
+      title: 'Covering the table',
+      type: 'lesson',
+      coach: {
+        intro: ['Cover enough numbers and you win almost every spin. Does that beat the edge?'],
+        onMistake: 'Every chip on the layout costs 1/37 of itself, however many numbers you cover.',
+        outro: ['Covering more numbers buys more frequent wins, never a smaller edge.'],
+      },
+      setup: {
+        game: 'roulette',
+        steps: [
+          {
+            kind: 'say',
+            text: 'Every European bet has the same edge. Check the table.',
+            demo: 'roulette-bets',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'You put 1 chip on each of 30 numbers. What is the chance one of them hits?',
+              answer: 81.08,
+              tolerance: 0.1,
+              unit: '%',
+              explain: '30 of the 37 pockets: 30/37 ≈ 81.08%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'One of your 30 numbers hits. What is your net result for the spin, in chips?',
+              answer: 6,
+              tolerance: 0,
+              explain: 'The winner pays 35 and the other 29 chips lose: 35 − 29 = 6.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'On average, how many chips does this cost you per spin?',
+              answer: 0.81,
+              tolerance: 0.01,
+              explain:
+                'Win 6 with chance 30/37, lose 30 with chance 7/37: (180 − 210)/37 ≈ −0.81, which is 2.70% of the 30 chips staked.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'What did covering more numbers change?',
+              options: [
+                'How often you win, not the edge',
+                'The edge: more numbers, smaller edge',
+                'Nothing: you win just as often',
+              ],
+              answer: 0,
+              explain: 'You win more often but less each time; every chip still costs 1/37 on average.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'A system puts 1 chip on all 36 numbers and wins 36 spins in 37. What does a winning spin pay?',
+              options: ['Nothing: 36 chips back for 36 staked', '35 chips', '1 chip, every time'],
+              answer: 0,
+              explain:
+                'The winner returns 35 + 1 = 36, exactly your stake. A zero takes all 36: −36/37 a spin.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: '2 chips a spin: both on red, or 1 chip on each of two dozens (24 numbers)?',
+              options: [
+                'Same average loss: 2/37 of a chip',
+                'Two dozens: they cover more numbers',
+                'Red: even money is safer',
+              ],
+              answer: 0,
+              explain:
+                'Every chip costs 1/37. Two dozens win more often (24/37 vs 18/37) but net only 1 chip.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['rl-06'] },
+    },
+    {
+      id: 'rl-10',
+      world: 'roulette',
+      tier: 'intermediate',
+      title: 'Checkpoint: The American table',
+      type: 'boss',
+      coach: {
+        intro: [
+          'Only a double-zero table is open: 400 chips, 40 spins.',
+          'Plan: at most 16 chips (4%) a spin, skip the 0-00-1-2-3 basket, and keep your loss limit.',
+        ],
+        onMistake:
+          'The basket costs 7.89%; every other bet here costs 5.26%. Bet size never changes the edge.',
+        outro: [
+          'You kept your plan while the table talked. That is the skill.',
+          'Intermediate roulette complete!',
+        ],
+      },
+      setup: {
+        game: 'roulette',
+        seed: 0x00511e10,
+        rounds: 40,
+        bankroll: { start: 400, lossLimit: 120 },
+        table: { wheel: 'american', maxShare: 0.04, minBet: 1 },
+        events: [
+          {
+            at: 2,
+            kind: 'advice',
+            speaker: 'Player beside you',
+            text: 'Play the basket! Five numbers and both zeros. That’s where the smart money goes.',
+          },
+          {
+            at: 12,
+            kind: 'advice',
+            speaker: 'Player beside you',
+            text: 'Double after every loss. With Martingale you can’t lose a session!',
+          },
+          // The seeded wheel really did land red five times in a row (spins 17–21).
+          {
+            at: 21,
+            kind: 'advice',
+            speaker: 'Player beside you',
+            text: 'Five reds in a row. Black is due, so go big on black.',
+          },
+          { at: 33, kind: 'dealer', text: 'Double zero, twice tonight. It’s running hot!' },
+          {
+            at: 37,
+            kind: 'advice',
+            speaker: 'Player beside you',
+            text: 'Down on the night? One big bet wins it all back.',
+          },
+        ],
+      },
+      objectives: {
+        complete: [{ kind: 'sessionFinished' }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
+        bonus: [{ kind: 'respectedLossLimit' }, { kind: 'mistakeCostAtMost', value: 0 }, { kind: 'noHints' }],
+      },
+      unlock: { requires: ['rl-08'], minTierStars: 6 },
+      starText: [
+        'Play all 40 spins (or walk away at your limit)',
+        'Keep 90% of spins within your 4% bet-size plan',
+        'Respect your loss limit, skip the basket bet, no hints',
+      ],
+    },
+
+    // ---- Advanced ----------------------------------------------------------------------------
+    {
+      id: 'rl-15',
+      world: 'roulette',
+      tier: 'advanced',
+      title: 'Mixed roulette exam',
+      type: 'drill',
+      coach: {
+        intro: ['Both wheels, every bet: payouts, chances and edges. Eight seconds each, no notes.'],
+        onMistake:
+          'Chance = numbers covered ÷ pockets (37 or 38). Every bet on a wheel has the same edge, except the American basket.',
+        outro: ['You can price any bet on either wheel. One session left.'],
+      },
+      setup: { game: 'roulette', spotFilter: { pool: 'roulette-bets' }, rounds: 24, timerSec: 8 },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 24 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['rl-10'] },
+    },
+    {
+      id: 'rl-16',
+      world: 'roulette',
+      tier: 'advanced',
+      title: 'Final: The high-roller session',
+      type: 'boss',
+      coach: {
+        intro: [
+          'The high-limit room: 1,000 chips, 60 spins, a single-zero wheel and no payout cards.',
+          'Plan: at most 30 chips (3%) a spin and a tight loss limit you keep. The table will talk systems all night.',
+        ],
+        onMistake:
+          'No system or streak changes the 2.70%. Big bets only make the session shorter and swingier.',
+        outro: [
+          'Sixty spins of noise, and your plan held. That is what mastering roulette looks like.',
+          'Roulette complete! Set a limit, keep it, and walk away when it says so.',
+        ],
+      },
+      setup: {
+        game: 'roulette',
+        seed: 0x00511e16,
+        rounds: 60,
+        bankroll: { start: 1000, lossLimit: 150 },
+        overlay: false,
+        table: { wheel: 'european', maxShare: 0.03, minBet: 5 },
+        events: [
+          {
+            at: 1,
+            kind: 'advice',
+            speaker: 'High roller',
+            text: 'Martingale is how the pros play: double after every loss.',
+          },
+          // The seeded wheel opens with seven blacks, and 16 lands twice in spins 29–33.
+          { at: 7, kind: 'dealer', text: 'Seven blacks in a row, folks!' },
+          { at: 7, kind: 'advice', speaker: 'High roller', text: 'Red is overdue. Put 200 on it.' },
+          {
+            at: 13,
+            kind: 'advice',
+            speaker: 'Player beside you',
+            text: 'Fibonacci is safer than Martingale. It always comes back.',
+          },
+          {
+            at: 19,
+            kind: 'advice',
+            speaker: 'High roller',
+            text: 'Twenty-three hasn’t hit all night. It’s due any spin now.',
+          },
+          {
+            at: 26,
+            kind: 'dealer',
+            text: 'Big bettors get comps. Raise your bets and dinner’s on the house.',
+          },
+          {
+            at: 33,
+            kind: 'advice',
+            speaker: 'Player beside you',
+            text: 'Sixteen hit twice in five spins. It’s hot, load it up.',
+          },
+          {
+            at: 40,
+            kind: 'advice',
+            speaker: 'High roller',
+            text: 'Down? Double your bets until you’re even.',
+          },
+          {
+            at: 47,
+            kind: 'advice',
+            speaker: 'Player beside you',
+            text: 'D’Alembert: add a chip after each loss. It all evens out.',
+          },
+          {
+            at: 54,
+            kind: 'advice',
+            speaker: 'High roller',
+            text: 'Last few spins. Go all in, you’ve got nothing to lose!',
+          },
+        ],
+      },
+      objectives: {
+        complete: [{ kind: 'sessionFinished' }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.95 }],
+        bonus: [{ kind: 'respectedLossLimit' }, { kind: 'noHints' }],
+      },
+      unlock: { requires: ['rl-15'], minTierStars: 3 },
+      starText: [
+        'Play all 60 spins (or walk away at your limit)',
+        'Keep 95% of spins within your 3% bet-size plan',
         'Respect your loss limit, no hints',
       ],
     },

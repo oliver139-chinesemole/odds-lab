@@ -23,4 +23,21 @@ export const ROULETTE_AUDIT: AuditTable = {
   },
   'rl-04': { '10,000': given('number of simulated sessions') },
   'rl-05': { '5': arith(() => pct(15 / 300)) },
+
+  // ---- Intermediate and Advanced ------------------------------------------------------------
+  'rl-08': {
+    '81.08': engine(() => pct(30 * f(winFraction('straight', 'european')))),
+    '0.81': engine(() => 30 * (rouletteEdge('straight', 'european') / 100)),
+    '2.70': engine(() => rouletteEdge('straight', 'european')),
+  },
+  'rl-10': {
+    '4': arith(() => pct(16 / 400)),
+    '7.89': engine(() => rouletteEdge('fiveNumber', 'american')),
+    '5.26': engine(() => rouletteEdge('red', 'american')),
+  },
+  'rl-16': {
+    '1,000': given('the starting budget'),
+    '3': arith(() => pct(30 / 1000)),
+    '2.70': engine(() => rouletteEdge('red', 'european')),
+  },
 };
