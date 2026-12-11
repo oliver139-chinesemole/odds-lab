@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { GAMES, SITE_NAME } from '../config';
 import { useApp } from '../store/appStore';
+import { STATIC_META, usePageMeta } from '../seo';
 
 const PATH = [
   {
@@ -16,6 +17,7 @@ const PATH = [
 ];
 
 export default function Home() {
+  usePageMeta(STATIC_META['']);
   const progress = useApp((s) => s.progress);
   const started = Object.keys(progress.campaign.levels).length > 0;
   const lessonsDoneIn = (prefix: string) =>

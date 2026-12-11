@@ -13,7 +13,7 @@ A free, static website that teaches how blackjack, Texas Hold'em, baccarat, roul
 
 ## How the numbers are verified
 
-Every probability on the site comes from the game engines, not from typed-in tables. Exact values come from enumeration or recursion; simulated values always show their sample size and 95% confidence interval. The build spec's reference values (all ten poker hand counts, baccarat to 4 decimals, dealer bust rates for S17 and H17, roulette and craps house edges, and more) are reproduced by **188 unit tests**, and **26 end-to-end tests** cover keyboard-only play at phone width, accessibility (axe-core) and persistence. Details for every number: [METHODOLOGY.md](METHODOLOGY.md). How the site was built: [docs/BUILD_REPORT.md](docs/BUILD_REPORT.md).
+Every probability on the site comes from the game engines, not from typed-in tables. Exact values come from enumeration or recursion; simulated values always show their sample size and 95% confidence interval. The build spec's reference values (all ten poker hand counts, baccarat to 4 decimals, dealer bust rates for S17 and H17, roulette and craps house edges, and more) are reproduced by **199 unit tests**, and **31 end-to-end tests** cover keyboard-only play at phone width, accessibility (axe-core), persistence and offline use. Details for every number: [METHODOLOGY.md](METHODOLOGY.md). How the site was built: [docs/BUILD_REPORT.md](docs/BUILD_REPORT.md).
 
 The site name is a single constant: `SITE_NAME` in `src/config.ts`.
 
@@ -28,11 +28,13 @@ npm run build      # typecheck + production build into dist/
 npm run preview    # serve the production build
 ```
 
-**GitHub Pages (the live site):** every push to `main` runs `.github/workflows/deploy.yml`: lint, typecheck and unit tests first, then `npm run build:pages` (builds with `BASE_PATH=/odds-lab/` and copies `index.html` to `404.html` so deep links work) and publishes `dist/`. A failing test blocks the deploy. To check the live site afterwards:
+**GitHub Pages (the live site):** every push to `main` runs `.github/workflows/deploy.yml`: lint, typecheck and unit tests first, then `npm run build:pages` (builds with `BASE_PATH=/odds-lab/`, writes an `index.html` with its own link-preview tags into every route's folder, and adds a `404.html` fallback) and publishes `dist/`. A failing test blocks the deploy. To check the live site afterwards:
 
 ```bash
 E2E_BASE_URL=https://oliver139-chinesemole.github.io/odds-lab/ npx playwright test -c playwright.live.config.ts
 ```
+
+**Offline and updates:** the site installs as an app (web manifest + service worker) and works offline after the first visit. When a new version is deployed, installed copies show a "new version" notice and reload when the user taps Reload. `npm run verify:pwa-update` checks this end to end (build v1, install, deploy v2, reload).
 
 The app also deploys to any other static host from `dist/` (built with the default base `/`). SPA fallbacks are included for Netlify (`public/_redirects`) and Vercel (`vercel.json`):
 
@@ -50,16 +52,17 @@ npm run typecheck
 
 The first Playwright run may need `npx playwright install chromium`.
 
-The end-to-end suite includes an accessibility audit (axe-core, WCAG 2.1 A/AA, both themes, 25 routes plus interactive states such as dialogs, drills and mid-hand tables) and a check that no page scrolls sideways on a 360px phone.
+The end-to-end suite includes an accessibility audit (axe-core, WCAG 2.1 A/AA, both themes, 26 routes plus interactive states such as dialogs, drills and mid-hand tables) and a check that no page scrolls sideways on a 360px phone.
 
 ## Quality results (last run)
 
 | Check                                                             | Result                                                                                             |
 | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Unit tests (Vitest)                                               | 188 passing, including every §11 reference value                                                   |
-| End-to-end (Playwright)                                           | 26 passing; the five game-world bosses and Casino Night are played at 360px with the keyboard only |
+| Unit tests (Vitest)                                               | 199 passing, including every §11 reference value                                                   |
+| End-to-end (Playwright)                                           | 31 passing; the five game-world bosses and Casino Night are played at 360px with the keyboard only |
 | axe-core                                                          | No serious or critical violations                                                                  |
 | Lighthouse, game hubs (mobile, simulated throttling, first visit) | Performance 96–100, Accessibility 100                                                              |
+| Lighthouse, game hubs (returning visitor)                         | Performance 97–98, Accessibility 100                                                               |
 
 ## Regenerate precomputed data
 

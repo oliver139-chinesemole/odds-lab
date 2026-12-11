@@ -5,11 +5,22 @@ import { getLevel, getWorld, isUnlocked } from '../features/campaign/levels';
 import { LevelRunner } from '../features/campaign/LevelRunner';
 import type { LevelDef } from '../features/campaign/types';
 import { useApp } from '../store/appStore';
+import { levelMeta, STATIC_META, usePageMeta, worldMeta } from '../seo';
 
 export default function CampaignLevel() {
   const { world: worldId, levelId } = useParams();
   const world = getWorld(worldId ?? '');
   const progress = useApp((s) => s.progress);
+  const lvl = levelId ? getLevel(levelId) : undefined;
+  usePageMeta(
+    world && lvl
+      ? levelMeta(world.title, lvl.title)
+      : world && levelId === 'weak-spot'
+        ? levelMeta(world.title, `${world.title} weak-spot drill`)
+        : world
+          ? worldMeta(world.title, world.subtitle)
+          : STATIC_META.campaign,
+  );
   if (!world) return <Navigate to="/campaign" replace />;
 
   if (levelId === 'weak-spot' && world.weakSpot) return <WeakSpot worldId={world.id} />;

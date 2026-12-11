@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { SITE_NAME } from '../config';
+import { STATIC_META, usePageMeta } from '../seo';
 
 export default function ResponsibleGambling() {
+  usePageMeta(STATIC_META['responsible-gambling']);
   return (
     <article className="prose-lab mx-auto max-w-3xl">
       <h1 className="text-3xl font-extrabold">Responsible gambling</h1>
@@ -50,23 +52,41 @@ export default function ResponsibleGambling() {
       <h2>Get help</h2>
       <div className="card not-prose">
         <p className="text-lg font-bold">United States</p>
+        {/* Checked against ncpgambling.org in December 2026: NCPG's National Problem Gambling Helpline is
+            1-800-MY-RESET (call, text or chat, 24/7); 1-800-522-4700 remains active. */}
         <p className="mt-1">
-          National Problem Gambling Helpline:{' '}
-          <a href="tel:18004262537" className="font-semibold text-best underline">
-            1-800-GAMBLER
+          National Problem Gambling Helpline: call or text{' '}
+          <a href="tel:+18006973738" className="font-semibold text-best underline">
+            1-800-MY-RESET
           </a>{' '}
-          (1-800-426-2537), confidential and available 24/7.
+          (1-800-697-3738), or{' '}
+          <a
+            href="https://www.ncpgambling.org/help-treatment/chat/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-best underline"
+          >
+            chat online
+          </a>
+          . Confidential, 24 hours a day, 7 days a week. The older number{' '}
+          <a href="tel:+18005224700" className="text-best underline">
+            1-800-522-4700
+          </a>{' '}
+          also still works.
         </p>
         <p className="mt-1">
           National Council on Problem Gambling:{' '}
           <a
-            href="https://www.ncpgambling.org"
+            href="https://www.ncpgambling.org/help-treatment/"
             target="_blank"
             rel="noopener noreferrer"
             className="text-best underline"
           >
             ncpgambling.org
           </a>
+        </p>
+        <p className="mt-1 text-sm text-muted">
+          The helpline is not an emergency service. If you or someone else is in crisis, call 911 or 988.
         </p>
         <p className="mt-4 text-lg font-bold">Outside the US</p>
         <p className="mt-1">

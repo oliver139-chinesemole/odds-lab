@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { GLOSSARY } from '../content/glossary';
+import { STATIC_META, usePageMeta } from '../seo';
 
 export default function Glossary() {
+  usePageMeta(STATIC_META.glossary);
   const [q, setQ] = useState('');
   const { hash } = useLocation();
   const items = useMemo(() => {

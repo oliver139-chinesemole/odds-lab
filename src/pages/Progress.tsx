@@ -10,12 +10,14 @@ import { LESSON_SETS } from '../features/lessons/registry';
 import { DRILL_POOLS } from '../features/trainer/pools';
 import { weakSpots } from '../features/trainer/adaptive';
 import { exportState, parseImport, useApp } from '../store/appStore';
+import { STATIC_META, usePageMeta } from '../seo';
 
 function poolForKey(drillKey: string) {
   return Object.values(DRILL_POOLS).find((p) => p.drillKey === drillKey);
 }
 
 export default function Progress() {
+  usePageMeta(STATIC_META.progress);
   const state = useApp();
   const { progress } = state;
   const drillKeys = Object.keys(progress.drills).filter((k) => progress.drills[k].history.length > 0);

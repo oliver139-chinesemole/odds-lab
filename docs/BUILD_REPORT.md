@@ -3,9 +3,9 @@
 A record of how Odds Lab was built from the 13-section spec ("Odds Lab: Build Spec for a Casino-Game Probability Trainer") on 2026-12-10. It covers what exists, how it was checked, what broke along the way, and what's still open.
 
 - **Repository:** https://github.com/oliver139-chinesemole/odds-lab
-- **Status:** all six spec phases complete and committed. **Not deployed.**
-- **Size:** 169 tracked files, about 24,600 lines of TypeScript/TSX (including tests)
-- **Tests:** 188 unit tests (Vitest) and 26 end-to-end tests (Playwright), all passing
+- **Live site:** https://oliver139-chinesemole.github.io/odds-lab/ (GitHub Pages, deployed from `main` by GitHub Actions)
+- **Status:** the six build phases plus follow-up Phases 7–9 (deploy, hardening, sharing and offline use) are complete. Phase 10 is in progress.
+- **Tests:** 199 unit tests (Vitest) and 31 end-to-end tests (Playwright), all passing, plus a 6-test smoke suite against the live site
 
 ---
 
@@ -13,16 +13,18 @@ A record of how Odds Lab was built from the 13-section spec ("Odds Lab: Build Sp
 
 Requires Node 20.19+ or 22.12+. (Local machine only: on the original development laptop Node came from nvm and wasn't on the default PATH, so commands were prefixed with `export PATH="$HOME/.nvm/versions/node/v22.23.2/bin:$PATH"`.)
 
-| Command                              | What it does                                          |
-| ------------------------------------ | ----------------------------------------------------- |
-| `npm install`                        | Install dependencies                                  |
-| `npm run dev`                        | Dev server at http://localhost:5173                   |
-| `npm run build`                      | Typecheck and build into `dist/`                      |
-| `npm run preview`                    | Serve the production build                            |
-| `npm test`                           | Unit tests                                            |
-| `npm run test:e2e`                   | End-to-end tests (builds and serves the app first)    |
-| `npm run lint` / `npm run typecheck` | ESLint / TypeScript                                   |
-| `npm run gen:poker-grid`             | Regenerate the precomputed 169-hand poker equity grid |
+| Command                              | What it does                                               |
+| ------------------------------------ | ---------------------------------------------------------- |
+| `npm install`                        | Install dependencies                                       |
+| `npm run dev`                        | Dev server at http://localhost:5173                        |
+| `npm run build`                      | Typecheck and build into `dist/`                           |
+| `npm run preview`                    | Serve the production build                                 |
+| `npm test`                           | Unit tests                                                 |
+| `npm run test:e2e`                   | End-to-end tests (builds and serves the app first)         |
+| `npm run lint` / `npm run typecheck` | ESLint / TypeScript                                        |
+| `npm run gen:poker-grid`             | Regenerate the precomputed 169-hand poker equity grid      |
+| `npm run build:pages`                | Build for GitHub Pages (`/odds-lab/` base, per-route HTML) |
+| `npm run verify:pwa-update`          | Check that a new deploy reaches an installed copy          |
 
 ---
 
@@ -30,13 +32,17 @@ Requires Node 20.19+ or 22.12+. (Local machine only: on the original development
 
 | Commit    | Phase                        | Summary                                                                                                  |
 | --------- | ---------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `fab5248` | 1. Foundation                | Core engine, layout, routing, settings, age gate, footer, responsible-gambling and about pages, glossary |
-| `0ab4d58` | 2. Basics + Baccarat         | Probability Basics module, full baccarat module, bankroll simulator, campaign framework, Worlds 0–1      |
-| `6198565` | 3. Blackjack                 | Rules engine, computed basic strategy, odds tools, training, play table, World 2 (15 levels)             |
-| `c19ff24` | 4. Poker                     | Hand evaluator, odds tools, 169-hand grid, drills, bot table, World 3 (15 levels)                        |
-| `e63fc1f` | 5. Roulette, craps, explorer | Both games, betting-system debunker, Explorer, Progress, Worlds 4–6, Casino Night, certificate           |
-| `3d5de17` | 6. Polish                    | Accessibility fixes, performance fixes, copy review, formatting                                          |
-| `e0d262e` | Follow-up                    | Replayable hand/session seeds shown at the poker, roulette and craps tables                              |
+| `0d18d93` | 1. Foundation                | Core engine, layout, routing, settings, age gate, footer, responsible-gambling and about pages, glossary |
+| `43e1bbe` | 2. Basics + Baccarat         | Probability Basics module, full baccarat module, bankroll simulator, campaign framework, Worlds 0–1      |
+| `9837dc2` | 3. Blackjack                 | Rules engine, computed basic strategy, odds tools, training, play table, World 2 (15 levels)             |
+| `454ea3e` | 4. Poker                     | Hand evaluator, odds tools, 169-hand grid, drills, bot table, World 3 (15 levels)                        |
+| `83e247b` | 5. Roulette, craps, explorer | Both games, betting-system debunker, Explorer, Progress, Worlds 4–6, Casino Night, certificate           |
+| `fa9a911` | 6. Polish                    | Accessibility fixes, performance fixes, copy review, formatting                                          |
+| `ea1d2de` | Follow-up                    | Replayable hand/session seeds shown at the poker, roulette and craps tables                              |
+| `d106d61` | 7. Deploy                    | GitHub Pages sub-path build, CI and deploy workflows, live smoke tests, README screenshots               |
+| `ab397a7` | 8. Hardening                 | Short all-in rule, Basics boss phone test, error screen and 404 page, real 200s for deep links           |
+| `fb1e323` | 8. Follow-up                 | House-edge banner layout fix for returning-visitor LCP                                                   |
+| (next)    | 9. Sharing and offline       | Link previews, privacy page, Report-a-problem link, helpline update, installable offline app             |
 
 ---
 
@@ -46,7 +52,7 @@ As the spec required: Vite + React 18 + TypeScript (strict), React Router v6, Ta
 
 Runtime dependencies are limited to `react`, `react-dom`, `react-router-dom`, `recharts`, `katex`, `react-katex` and `zustand`. No database, authentication, UI component library or state-machine library.
 
-Additions beyond the spec, all dev-only: `tsx` (runs the grid generator script), `@axe-core/playwright` (accessibility audit) and `jsdom`. TypeScript is pinned to 5.9 because `typescript-eslint` doesn't support TypeScript 7 yet.
+Additions beyond the spec, all dev-only: `tsx` (runs the grid generator and Pages scripts), `@axe-core/playwright` (accessibility audit), `jsdom`, and `vite-plugin-pwa` + `workbox-window` (service worker for offline use, Phase 9). TypeScript is pinned to 5.9 because `typescript-eslint` doesn't support TypeScript 7 yet.
 
 ---
 
@@ -66,7 +72,7 @@ Additions beyond the spec, all dev-only: `tsx` (runs the grid generator script),
 - **Determinism:** an ESLint rule bans `Math.random`, so all randomness goes through the seeded RNG.
 - **Layout:** sticky header and navigation, a settings dialog (odds format, theme, animation speed, reduced motion, sound, four-color deck, default blackjack rules), a screen-reader live region, and the footer notice on every page.
 - **Age gate:** two equally weighted choices, with the answer stored only on the device.
-- **Pages:** `/responsible-gambling` (warning signs, 1-800-GAMBLER, ncpgambling.org, and a note to contact local helplines outside the US) and `/about`.
+- **Pages:** `/responsible-gambling` (warning signs, the US National Problem Gambling Helpline, ncpgambling.org, and a note to contact local helplines outside the US) and `/about`. The spec named 1-800-GAMBLER; in Phase 9 the page was updated to NCPG's current number, 1-800-MY-RESET (see §9.4 of the next-steps plan).
 - **Shared components:** SVG `PlayingCard` (original artwork), `Chip`, `ProbabilityBar`, `MathPanel` (KaTeX), glossary tooltips.
 - **CI:** GitHub Actions running lint, typecheck and unit tests.
 
@@ -163,10 +169,34 @@ Additions beyond the spec, all dev-only: `tsx` (runs the grid generator script),
 
 ### Phase 6: Polish
 
-- **Accessibility:** an axe-core audit across 25 routes in both themes plus interactive states (dialogs, drills, mid-hand tables, lesson levels). All serious issues found were fixed (details in §6).
+- **Accessibility:** an axe-core audit across 25 routes (26 after the Privacy page was added) in both themes plus interactive states (dialogs, drills, mid-hand tables, lesson levels). All serious issues found were fixed (details in §6).
 - **Performance:** Lighthouse on the five game hubs now scores 96–100 for performance and 100 for accessibility (details in §6).
 - **Copy review:** searched for "win big", "guaranteed" and "beat the casino". The only matches were inside debunking text; they were reworded anyway.
 - **Formatting:** Prettier applied across the codebase.
+
+### Phase 7: Deploy to GitHub Pages
+
+- Public repo `oliver139-chinesemole/odds-lab`. Commits use the GitHub noreply address.
+- `ci.yml` runs lint, typecheck, unit tests and the Playwright suite on every push. `deploy.yml` runs the unit tests first, then builds with `BASE_PATH=/odds-lab/` and publishes; a failing test blocks the deploy.
+- Deep links work: the build writes a copy of `index.html` into each route's folder (103 routes), so `/odds-lab/blackjack/strategy/` answers HTTP 200, and `404.html` covers anything else.
+- `tests/live/live.spec.ts` (6 tests) runs against the deployed site: age gate, deep link and reload, an Explorer share link, the poker grid, a 1M-hand worker simulation, and progress surviving a reload. It also fails on any asset 4xx.
+
+### Phase 8: Hardening
+
+- **Short all-in raises** no longer reopen betting for players who already acted (TDA Rule 43), with unit tests.
+- **Basics boss** is played at 360px with the keyboard only in an e2e test; step changes now move focus to the new step.
+- **Lighthouse for returning visitors** (seeded profile, age gate already passed, simulated mobile throttling): performance 97–98 and accessibility 100 on all five game hubs.
+- **Errors:** an error boundary at the root and on every route shows "Something went wrong" with Reload and a prefilled "Report this" link. Unknown paths show an in-app 404 page with the footer.
+
+### Phase 9: Sharing, privacy and offline use
+
+- **Link previews:** every route has its own title and description, both in the browser tab (set at runtime) and in the static HTML that link-preview crawlers read (written per route by `scripts/pages-routes.ts`). Open Graph and Twitter tags point at a 1200×630 `og-image.png`.
+- **Privacy page** (`/privacy`): no accounts, tracking or analytics; what's stored locally and how to export or erase it; what GitHub Pages logs.
+- **Report a problem** in the footer and on the error screen opens a prefilled GitHub issue (page, replay seed if any, browser, error). An issue template is in `.github/ISSUE_TEMPLATE/bug.md`.
+- **Help resources re-checked in December 2026** against ncpgambling.org: the National Problem Gambling Helpline is now 1-800-MY-RESET (call, text or chat); the older 1-800-522-4700 still works. A note says the helpline isn't an emergency service (911 or 988).
+- **Installable and offline:** a web manifest and icons, and a service worker (`vite-plugin-pwa`) that precaches the app (about 2 MB) so Train mode, the campaign and the odds tools work offline. When a new version is deployed, installed copies show "A new version of Odds Lab is available" and reload only when the user taps Reload. The About page shows the build's commit hash.
+  - `tests/e2e/pwa.spec.ts` checks the manifest and icons, then goes offline at 360px and runs a blackjack drill, a campaign lesson and the poker grid.
+  - `npm run verify:pwa-update` builds v1, installs it, deploys v2 on the same server and checks the notice appears and that Reload lands on v2.
 
 ---
 
@@ -239,6 +269,10 @@ Additions beyond the spec, all dev-only: `tsx` (runs the grid generator script),
 6. **A simulation test failed on one seed.** It was a 2.2σ draw, which a 95% interval produces about 1 time in 20, not a bias. I checked five seeds at 4M hands (all |z| < 1.1) before changing the seed, and documented why.
 7. **The poker boss made stars depend on luck:** busting early made the level impossible to finish. Campaign tables now rebuy you automatically.
 8. **A hard-coded probability:** the blackjack house-edge banner showed 0.4%. It now shows the computed edge for your rules.
+9. **Deep links answered HTTP 404 on GitHub Pages.** The page still loaded through `404.html`, but Lighthouse and link-preview crawlers treat a 404 as an error. Fix: a real `index.html` copy per route.
+10. **Blackjack scored 89 for returning visitors.** The house-edge banner's text arrived after the async strategy computation and became the largest paint (LCP 2.9 s). Fix: the label renders immediately and the number fills a reserved block. Score: 97.
+11. **The US helpline on the Responsible Gambling page was out of date** (1-800-GAMBLER is no longer NCPG's number). Updated from NCPG's own pages.
+12. **Weak-spot drills shared one page title across worlds.** Titles now include the world name; a unit test checks that every route's title is unique.
 
 ---
 
@@ -263,10 +297,9 @@ All of these are documented in `METHODOLOGY.md`.
 
 ## 8. Not done / open items
 
-- **Deployment.** Vercel and Netlify configuration is in place (`vercel.json`, `public/_redirects`), and the README has the settings. Not deployed: that needs your go-ahead and an account.
-- **No GitHub remote.** The CI workflow exists in `.github/workflows/ci.yml` but has never run.
-- **Lighthouse covered only first visits,** where the age-gate screen is the main content. Returning visitors weren't measured with simulated throttling.
-- **This report file is not committed.**
+- **Phase 10** (realistic poker ranges for grading, placement quiz, playtest guide and debug panel, lesson-number audit) is in progress.
+- **No custom domain**, by choice; the site lives at the github.io address.
+- **Vercel and Netlify** configuration is still in place (`vercel.json`, `public/_redirects`) but those hosts aren't used.
 
 ---
 
@@ -284,7 +317,11 @@ src/workers/               shared compute worker and its task registry
 src/pages/                 route pages (home, campaign, explorer, bankroll, progress, certificate…)
 src/store/                 the single persisted store, storage wrapper, announcer, sound
 scripts/gen-poker-grid.ts  grid generator
+scripts/pages-*.ts         per-route HTML and link-preview tags for GitHub Pages
+scripts/verify-pwa-update.mjs  installed-app update check
+src/seo.ts                 page titles and descriptions
 tests/unit, tests/e2e      Vitest and Playwright suites
+tests/live                 smoke tests against the deployed site
 README.md, METHODOLOGY.md  how to run, and how every number is computed
 ```
 

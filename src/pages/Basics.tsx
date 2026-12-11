@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { BASICS_LESSONS } from '../content/basics';
 import { LessonPage } from '../features/lessons/LessonPage';
+import { STATIC_META, usePageMeta } from '../seo';
 
 export default function Basics() {
+  usePageMeta(STATIC_META.basics);
   return (
     <div>
       <h1 className="text-3xl font-extrabold">Probability basics</h1>

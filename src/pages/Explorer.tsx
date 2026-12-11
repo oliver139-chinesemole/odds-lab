@@ -10,6 +10,7 @@ import { PotOddsDemo } from '../games/poker/components/PokerDemos';
 import { intToCode } from '../games/poker/ranges';
 import { BetsTableDemo } from '../games/roulette/components/RouletteDemos';
 import { BetsDemo as CrapsBets } from '../games/craps/components/CrapsDemos';
+import { STATIC_META, usePageMeta } from '../seo';
 
 const TOOLS = [
   { id: 'outs', label: 'Poker outs' },
@@ -75,6 +76,7 @@ function BustCalc({ params, set }: { params: URLSearchParams; set: (p: Record<st
 }
 
 export default function Explorer() {
+  usePageMeta(STATIC_META.explorer);
   const [params, setParams] = useSearchParams();
   const tool = (TOOLS.some((t) => t.id === params.get('tool')) ? params.get('tool') : 'outs') as ToolId;
   const [copied, setCopied] = useState(false);

@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { SITE_NAME } from '../config';
+import { STATIC_META, usePageMeta } from '../seo';
 
 export default function About() {
+  usePageMeta(STATIC_META.about);
   return (
     <article className="prose-lab mx-auto max-w-3xl">
       <h1 className="text-3xl font-extrabold">About {SITE_NAME}</h1>
@@ -59,6 +61,10 @@ export default function About() {
       <p>
         If gambling is causing problems for you or someone you know, see our{' '}
         <Link to="/responsible-gambling">responsible gambling page</Link> for warning signs and help lines.
+      </p>
+      <p className="text-xs text-muted">
+        Build <span className="num">{__BUILD_ID__}</span>. Installed on your phone? It updates itself and asks
+        before reloading.
       </p>
     </article>
   );

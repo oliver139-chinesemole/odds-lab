@@ -3,6 +3,7 @@ import { weakSpots } from '../features/trainer/adaptive';
 import { getWorld, isUnlocked, lockReason, worldStars } from '../features/campaign/levels';
 import { StarRow } from '../features/campaign/LevelRunner';
 import { useApp } from '../store/appStore';
+import { STATIC_META, usePageMeta, worldMeta } from '../seo';
 
 const TYPE_ICON = { lesson: '📖', drill: '🎯', scenario: '🎭', boss: '👑' } as const;
 
@@ -10,6 +11,7 @@ export default function CampaignWorld() {
   const { world: worldId } = useParams();
   const world = getWorld(worldId ?? '');
   const progress = useApp((s) => s.progress);
+  usePageMeta(world ? worldMeta(world.title, world.subtitle) : STATIC_META.campaign);
   if (!world) return <Navigate to="/campaign" replace />;
   const stars = worldStars(progress, world);
   const weak = world.weakSpot ? weakSpots(progress.drills[world.weakSpot.drillKey]) : [];

@@ -2,8 +2,10 @@ import { Link } from 'react-router-dom';
 import { CoachBubble } from '../features/campaign/Coach';
 import { badgeById, nextLevel, worldStars, WORLDS } from '../features/campaign/levels';
 import { useApp } from '../store/appStore';
+import { STATIC_META, usePageMeta } from '../seo';
 
 export default function Campaign() {
+  usePageMeta(STATIC_META.campaign);
   const progress = useApp((s) => s.progress);
   const next = nextLevel(progress);
   const badges = progress.campaign.badges;

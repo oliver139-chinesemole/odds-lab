@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { FOOTER_NOTICE, GAMES, SITE_NAME } from '../config';
 import { useAnnouncer } from '../store/announce';
+import { reportIssueUrl } from '../store/diagnostics';
 import { useApp } from '../store/appStore';
 import { useReducedMotion } from '../store/hooks';
 import { AgeGate } from './AgeGate';
 import { SettingsDialog } from './SettingsDialog';
+import { UpdatePrompt } from './UpdatePrompt';
 
 const PRIMARY = [
   { to: '/campaign', label: 'Campaign' },
@@ -138,12 +140,26 @@ export function Layout() {
               <Link to="/glossary" className="underline hover:text-best">
                 Glossary
               </Link>
+              <Link to="/privacy" className="underline hover:text-best">
+                Privacy
+              </Link>
+              <a
+                href={reportIssueUrl()}
+                // Re-read the page and current seed at click time so the report matches what's on screen.
+                onClick={(e) => (e.currentTarget.href = reportIssueUrl())}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-best"
+              >
+                Report a problem
+              </a>
             </p>
           </div>
         </footer>
 
         <LiveRegion />
         <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+        <UpdatePrompt />
       </div>
       <AgeGate />
     </>

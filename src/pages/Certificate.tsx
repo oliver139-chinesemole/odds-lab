@@ -6,8 +6,10 @@ import { AceAvatar } from '../features/campaign/Coach';
 import { badgeById, worldStars, WORLDS } from '../features/campaign/levels';
 import { LESSON_SETS } from '../features/lessons/registry';
 import { useApp } from '../store/appStore';
+import { STATIC_META, usePageMeta } from '../seo';
 
 export default function Certificate() {
+  usePageMeta(STATIC_META.certificate);
   const progress = useApp((s) => s.progress);
   const [name, setName] = useState('');
   const earned = (progress.campaign.levels['cn-01']?.stars ?? 0) > 0;

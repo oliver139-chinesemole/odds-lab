@@ -5,6 +5,7 @@ import { formatPercent } from '../core/format';
 import { GAME_MODULES } from '../games/modules';
 import { useApp } from '../store/appStore';
 import { Loading } from '../components/ui';
+import { gameMeta, usePageMeta } from '../seo';
 
 function useHouseEdge(game: GameId): number | null {
   const rules = useApp((s) => s.settings.bjRules);
@@ -30,6 +31,9 @@ export default function GameHub({ game }: { game: GameId }) {
   const { tab } = useParams();
   const info = GAMES.find((g) => g.id === game)!;
   const edge = useHouseEdge(game);
+  usePageMeta(
+    gameMeta(game, (GAME_TABS as readonly string[]).includes(tab ?? '') ? (tab as GameTab) : 'learn'),
+  );
   if (tab && !(GAME_TABS as readonly string[]).includes(tab)) return <Navigate to={`/${game}`} replace />;
   const active = (tab ?? 'learn') as GameTab;
   const mod = GAME_MODULES[game];

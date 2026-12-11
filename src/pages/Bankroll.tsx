@@ -17,8 +17,10 @@ import { formatChips, formatPercent, formatSigned } from '../core/format';
 import { randomSeed } from '../core/rng';
 import { BANKROLL_OPTIONS } from '../features/bankroll-sim/games';
 import { useTask } from '../workers/runTask';
+import { STATIC_META, usePageMeta } from '../seo';
 
 export default function Bankroll() {
+  usePageMeta(STATIC_META.bankroll);
   const [params] = useSearchParams();
   const initial =
     BANKROLL_OPTIONS.find((o) => o.id === params.get('bet')) ??

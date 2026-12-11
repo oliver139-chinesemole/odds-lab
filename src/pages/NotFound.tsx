@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom';
+import { NOT_FOUND_META, usePageMeta } from '../seo';
 
 export default function NotFound() {
+  usePageMeta(NOT_FOUND_META);
   return (
     <div className="mx-auto max-w-xl py-16 text-center">
       <h1 className="text-3xl font-extrabold">Page not found</h1>
