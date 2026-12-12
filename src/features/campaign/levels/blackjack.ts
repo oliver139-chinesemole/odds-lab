@@ -1297,6 +1297,34 @@ export const BLACKJACK_WORLD: WorldDef = {
       unlock: { requires: ['bj-20'] },
     },
     {
+      id: 'bj-22',
+      world: 'blackjack',
+      title: 'Surrender, both rule sets',
+      type: 'drill',
+      tier: 'intermediate',
+      coach: {
+        intro: [
+          'Late surrender again, but now the placard changes from hand to hand: S17 or H17.',
+          'Read the table name before you answer.',
+        ],
+        onMistake:
+          'Both: surrender 15 vs 10 and 16 vs 9, 10, A. H17 adds 15 vs A, 17 vs A and 8,8 vs A. 14 never surrenders.',
+        outro: ['Same hands, different rule, different play. That is why you read the placard.'],
+      },
+      setup: {
+        game: 'blackjack',
+        spotFilter: { pool: 'bj-surrender-both' },
+        rounds: 16,
+        timerSec: 6,
+      },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 16 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.85 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['bj-21'] },
+    },
+    {
       id: 'bj-23',
       world: 'blackjack',
       title: 'Checkpoint: The H17 shoe',
@@ -1359,7 +1387,7 @@ export const BLACKJACK_WORLD: WorldDef = {
           { kind: 'mistakeCostAtMost', value: 1 },
         ],
       },
-      unlock: { requires: ['bj-21'], minTierStars: 14 },
+      unlock: { requires: ['bj-22'], minTierStars: 14 },
       starText: [
         'Play all 40 rounds (or walk away at your limit)',
         'At least 90% correct decisions',

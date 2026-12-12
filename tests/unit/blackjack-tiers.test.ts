@@ -88,3 +88,24 @@ describe('bj-21: the rules price list', () => {
     );
   });
 });
+
+describe('bj-22 and bj-23: surrender at S17 and H17', () => {
+  /** Cells of the mixed drill where surrender is the best play. */
+  const surrenders = (h17: boolean) => {
+    const t = table({ lateSurrender: true, dealerHitsSoft17: h17 });
+    const out: string[] = [];
+    for (const total of [14, 15, 16, 17])
+      for (const up of [8, 9, 10, 1])
+        if (t.hard[total][up].ranked[0] === 'surrender') out.push(`${total}v${up}`);
+    for (const up of [9, 10, 1]) if (t.pair[8][up].ranked[0] === 'surrender') out.push(`8,8v${up}`);
+    return out.sort();
+  };
+  it('the coaching lines name exactly the engine’s surrender cells', () => {
+    expect(surrenders(false)).toEqual(['15v10', '16v1', '16v10', '16v9']);
+    expect(surrenders(true)).toEqual(['15v1', '15v10', '16v1', '16v10', '16v9', '17v1', '8,8v1']);
+    expect(getLevel('bj-22')!.coach.onMistake).toBe(
+      'Both: surrender 15 vs 10 and 16 vs 9, 10, A. H17 adds 15 vs A, 17 vs A and 8,8 vs A. 14 never surrenders.',
+    );
+    expect(getLevel('bj-23')!.coach.onMistake).toContain('15 vs A, 17 vs A and 8,8 vs A');
+  });
+});
