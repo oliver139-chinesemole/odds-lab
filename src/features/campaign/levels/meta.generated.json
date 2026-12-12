@@ -895,11 +895,27 @@
     "id": "craps",
     "title": "Craps",
     "subtitle": "Dice odds, the pass line and the free odds bet",
+    "weakSpot": {
+      "pool": "craps-bets",
+      "drillKey": "craps-bets"
+    },
     "badge": {
       "id": "badge-craps",
       "name": "Odds Taker",
       "description": "3 stars on every craps level",
       "rule": "all3Star"
+    },
+    "tierBadges": {
+      "intermediate": {
+        "id": "badge-craps-intermediate",
+        "name": "Craps: Intermediate",
+        "description": "Cleared every Intermediate craps level"
+      },
+      "advanced": {
+        "id": "badge-craps-advanced",
+        "name": "Craps: Advanced",
+        "description": "Cleared every Advanced craps level"
+      }
     },
     "levels": [
       {
@@ -965,6 +981,176 @@
             "cr-05"
           ],
           "minWorldStars": 8
+        }
+      },
+      {
+        "id": "cr-07",
+        "world": "craps",
+        "title": "Dice and bets",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "cr-06"
+          ]
+        }
+      },
+      {
+        "id": "cr-08",
+        "world": "craps",
+        "title": "Don’t pass and the barred 12",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "cr-07"
+          ]
+        }
+      },
+      {
+        "id": "cr-09",
+        "world": "craps",
+        "title": "3-4-5× odds",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "cr-08"
+          ]
+        }
+      },
+      {
+        "id": "cr-10",
+        "world": "craps",
+        "title": "The field and Big 6/8",
+        "type": "scenario",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "cr-09"
+          ]
+        }
+      },
+      {
+        "id": "cr-11",
+        "world": "craps",
+        "title": "Hardways in full",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "cr-10"
+          ]
+        }
+      },
+      {
+        "id": "cr-12",
+        "world": "craps",
+        "title": "How long does a bet last?",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "cr-11"
+          ]
+        }
+      },
+      {
+        "id": "cr-13",
+        "world": "craps",
+        "title": "Checkpoint: Pass, odds, place 6/8",
+        "type": "boss",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "cr-12"
+          ],
+          "minTierStars": 12
+        }
+      },
+      {
+        "id": "cr-14",
+        "world": "craps",
+        "title": "Come and don’t come",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "cr-13"
+          ]
+        }
+      },
+      {
+        "id": "cr-15",
+        "world": "craps",
+        "title": "Laying odds",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "cr-14"
+          ]
+        }
+      },
+      {
+        "id": "cr-16",
+        "world": "craps",
+        "title": "Place 5/9, 4/10, and buy bets",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "cr-15"
+          ]
+        }
+      },
+      {
+        "id": "cr-17",
+        "world": "craps",
+        "title": "The Iron Cross",
+        "type": "scenario",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "cr-16"
+          ]
+        }
+      },
+      {
+        "id": "cr-18",
+        "world": "craps",
+        "title": "The craps price list",
+        "type": "drill",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "cr-17"
+          ]
+        }
+      },
+      {
+        "id": "cr-19",
+        "world": "craps",
+        "title": "Hot-table talk",
+        "type": "scenario",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "cr-18"
+          ]
+        }
+      },
+      {
+        "id": "cr-20",
+        "world": "craps",
+        "title": "Final: The hot table",
+        "type": "boss",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "cr-19"
+          ],
+          "minTierStars": 12
         }
       }
     ]
