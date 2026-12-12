@@ -5,7 +5,9 @@ import {
   DEFAULT_CASINO_NIGHT,
   FLOOR,
   gradeTableChoice,
+  type TableId,
 } from '../../src/features/campaign/casinoFloor';
+import { buildStrategy } from '../../src/games/blackjack/strategy';
 import { getLevel } from '../../src/features/campaign/levels';
 import { enumerateBaccarat } from '../../src/games/baccarat/probability';
 import { passEV } from '../../src/games/craps/engine';
@@ -65,5 +67,37 @@ describe('gradeTableChoice', () => {
     const g = gradeTableChoice(edges, 'roulette-us', 0.012);
     expect(g).toMatchObject({ ok: false, best: 'bj-good' });
     expect(g.evLoss).toBeCloseTo((0.0526 - 0.004) * 10, 12);
+  });
+});
+
+describe('cn-02 and cn-03: the high-limit floors teach what they say', () => {
+  /** Every table's best-play edge, computed (blackjack from the strategy model). */
+  const edgeOf = (id: TableId) => {
+    const t = FLOOR[id];
+    return t.rules ? -buildStrategy(t.rules).overallEV : (t.edge() as number);
+  };
+  const good = (levelId: string) => {
+    const opts = casinoNightOptions(getLevel(levelId)!.setup.table);
+    const edges = Object.fromEntries(opts.tables.map((id) => [id, edgeOf(id)])) as Record<TableId, number>;
+    return opts.tables.filter((id) => gradeTableChoice(edges, id, opts.goodMargin).ok).sort();
+  };
+
+  it('High Limit: the single-deck 6:5 sign is a mistake; good blackjack and Banker are fine', () => {
+    expect(good('cn-02')).toEqual(['baccarat', 'bj-good']);
+  });
+
+  it('The Grand Final: only the three good blackjack games count', () => {
+    expect(good('cn-03')).toEqual(['bj-double-h17', 'bj-good', 'bj-surrender']);
+  });
+
+  it('each later evening raises the stakes and adds a session; the requirements chain', () => {
+    const [one, two, three] = ['cn-01', 'cn-02', 'cn-03'].map((id) => getLevel(id)!);
+    const o = [one, two, three].map((l) => casinoNightOptions(l.setup.table));
+    expect(o.map((x) => x.stakes)).toEqual([1, 5, 10]);
+    expect(o.map((x) => x.sessions)).toEqual([3, 4, 5]);
+    expect(two.unlock.requires).toEqual(expect.arrayContaining(['cn-01', 'bj-23', 'cr-13']));
+    expect(three.unlock.requires).toEqual(expect.arrayContaining(['cn-02', 'bj-30', 'cr-20']));
+    for (const l of [two, three])
+      expect(l.setup.rounds!).toBeLessThanOrEqual(casinoNightOptions(l.setup.table).sessions);
   });
 });

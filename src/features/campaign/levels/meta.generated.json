@@ -1719,6 +1719,18 @@
       "description": "Finish Casino Night",
       "rule": "all3Star"
     },
+    "tierBadges": {
+      "intermediate": {
+        "id": "badge-casino-night-intermediate",
+        "name": "Casino Night: High Limit",
+        "description": "Clear the high-limit evening"
+      },
+      "advanced": {
+        "id": "badge-casino-night-advanced",
+        "name": "Odds Lab Advanced Graduate",
+        "description": "Clear the Grand Final"
+      }
+    },
     "levels": [
       {
         "id": "cn-01",
@@ -1732,6 +1744,42 @@
             "pk-15",
             "rl-05",
             "cr-06"
+          ]
+        }
+      },
+      {
+        "id": "cn-02",
+        "world": "casino-night",
+        "title": "Casino Night: High Limit",
+        "type": "boss",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "cn-01",
+            "basics-12",
+            "bac-11",
+            "bj-23",
+            "pk-23",
+            "rl-10",
+            "cr-13"
+          ]
+        }
+      },
+      {
+        "id": "cn-03",
+        "world": "casino-night",
+        "title": "The Grand Final",
+        "type": "boss",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "cn-02",
+            "basics-18",
+            "bac-16",
+            "bj-30",
+            "pk-31",
+            "rl-16",
+            "cr-20"
           ]
         }
       }

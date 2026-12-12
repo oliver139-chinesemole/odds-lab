@@ -10,7 +10,16 @@ import { loadStrategy } from '../../games/blackjack/strategyClient';
 import { passEV } from '../../games/craps/engine';
 import type { LevelDef } from './types';
 
-export type TableId = 'bj-good' | 'bj-bad' | 'baccarat' | 'roulette-eu' | 'roulette-us' | 'craps';
+export type TableId =
+  | 'bj-good'
+  | 'bj-bad'
+  | 'bj-single-65'
+  | 'bj-double-h17'
+  | 'bj-surrender'
+  | 'baccarat'
+  | 'roulette-eu'
+  | 'roulette-us'
+  | 'craps';
 
 export interface FloorTable {
   id: TableId;
@@ -28,6 +37,20 @@ export interface FloorTable {
 
 const BJ_GOOD: RuleConfig = { ...DEFAULT_RULES };
 const BJ_BAD: RuleConfig = { ...DEFAULT_RULES, blackjackPays: 1.2, dealerHitsSoft17: true };
+/** The later evenings' extra tables: a single-deck trap that pays 6:5, and two good games. */
+const BJ_SINGLE_65: RuleConfig = { ...DEFAULT_RULES, decks: 1, blackjackPays: 1.2 };
+const BJ_DOUBLE_H17: RuleConfig = { ...DEFAULT_RULES, decks: 2, dealerHitsSoft17: true };
+const BJ_SURRENDER: RuleConfig = { ...DEFAULT_RULES, lateSurrender: true };
+const blackjackTable = (id: TableId, name: string, rules: RuleConfig): FloorTable => ({
+  id,
+  game: 'blackjack',
+  name,
+  placard: describeRules(rules),
+  edge: async () => -(await loadStrategy(rules)).overallEV,
+  rounds: 10,
+  minBet: 10,
+  rules,
+});
 
 export const FLOOR: Record<TableId, FloorTable> = {
   'bj-good': {
@@ -50,6 +73,9 @@ export const FLOOR: Record<TableId, FloorTable> = {
     minBet: 10,
     rules: BJ_BAD,
   },
+  'bj-single-65': blackjackTable('bj-single-65', 'Blackjack, single deck!', BJ_SINGLE_65),
+  'bj-double-h17': blackjackTable('bj-double-h17', 'Blackjack, double deck', BJ_DOUBLE_H17),
+  'bj-surrender': blackjackTable('bj-surrender', 'Blackjack, table 2', BJ_SURRENDER),
   baccarat: {
     id: 'baccarat',
     game: 'baccarat',
