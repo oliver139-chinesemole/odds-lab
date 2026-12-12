@@ -49,6 +49,7 @@ describe('Roulette Intermediate', () => {
     const s = martingaleSeries(5, 500, 'european');
     expect(numeric('rl-09', 'How many losses in a row').answer).toBe(s.bets.length);
     expect(numeric('rl-09', 'cost you').answer).toBe(s.bustLoss);
+    expect(JSON.stringify(level('rl-09').setup.steps)).toContain(`wipes out ${s.bustLoss / 5} wins of 5`);
     const series = numeric('rl-09', 'one series lose');
     expect(Math.abs(series.answer + fracToNumber(s.ev))).toBeLessThan(0.005);
   });
@@ -105,7 +106,7 @@ describe('Roulette Advanced', () => {
     const prompt = questions('rl-13').find((s) => s.q.prompt.includes('counts run from'))!.q;
     const [lo, hi] = [Math.min(...fair), Math.max(...fair)];
     expect(prompt.prompt).toContain(`counts run from ${lo} to ${hi}`);
-    expect(prompt.kind === 'choice' && prompt.options[1]).toContain(`${hi - lo} more times`);
+    expect(prompt.kind === 'choice' && prompt.options.join(' ')).toContain(`${hi - lo} more times`);
     expect(numeric('rl-13', 'What does it add').answer).toBe((120 - 100) ** 2 / 100);
     // "More than 4 times in 5": 5,000 spins clears 80%, 3,700 does not.
     const rate = (spins: number) =>

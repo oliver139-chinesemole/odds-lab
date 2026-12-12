@@ -197,8 +197,8 @@ export const ROULETTE_WORLD: WorldDef = {
             q: {
               kind: 'choice',
               prompt: 'Before the streak began, how likely were 8 reds in a row on a European wheel?',
-              options: ['About 1 in 319', 'About 1 in 256', 'About 1 in 37'],
-              answer: 0,
+              options: ['About 1 in 256', 'About 1 in 319', 'About 1 in 37'],
+              answer: 1,
               explain:
                 '(18/37)⁸, about 1 in 319; (1/2)⁸ = 1 in 256 forgets the zero. Rare, but once the 8 reds are in, spin 9 is a fresh 18/37.',
             },
@@ -209,11 +209,11 @@ export const ROULETTE_WORLD: WorldDef = {
               kind: 'choice',
               prompt: 'Next two spins: which is more likely, red then red, or red then black?',
               options: [
-                'Equally likely: (18/37)² each',
                 'Red then black: colors alternate',
                 'Red then red: streaks run',
+                'Equally likely: (18/37)² each',
               ],
-              answer: 0,
+              answer: 2,
               explain: 'Each spin is independent, so both sequences have the same chance.',
             },
           },
@@ -223,11 +223,11 @@ export const ROULETTE_WORLD: WorldDef = {
               kind: 'choice',
               prompt: 'The table’s screen shows the last 12 results. What is it good for?',
               options: [
-                'Nothing for predicting: each spin is independent',
                 'Spotting the hot color',
+                'Nothing for predicting: each spin is independent',
                 'Finding the numbers that are due',
               ],
-              answer: 0,
+              answer: 1,
               explain: 'It shows what happened, not what will: every number is still 1/37 on the next spin.',
             },
           },
@@ -403,11 +403,11 @@ export const ROULETTE_WORLD: WorldDef = {
               kind: 'choice',
               prompt: '1 chip on red or 1 chip on 17, European wheel. Which loses more per spin on average?',
               options: [
-                'Neither: both lose 1/37 of a chip',
                 'The single number: it rarely wins',
                 'Red: it pays only 1 to 1',
+                'Neither: both lose 1/37 of a chip',
               ],
-              answer: 0,
+              answer: 2,
               explain: 'Red: (18 − 19)/37. One number: (35 − 36)/37. Both are −1/37.',
             },
           },
@@ -428,8 +428,8 @@ export const ROULETTE_WORLD: WorldDef = {
             q: {
               kind: 'choice',
               prompt: 'Red, 100 one-chip spins. What is the chance you finish ahead?',
-              options: ['About 36%', 'About 49%, like one spin', 'About 50%'],
-              answer: 0,
+              options: ['About 49%, like one spin', 'About 36%', 'About 50%'],
+              answer: 1,
               explain: 'You need 51 reds or more. Exact binomial: 35.53% ahead, and 7.67% exactly even.',
             },
           },
@@ -462,11 +462,11 @@ export const ROULETTE_WORLD: WorldDef = {
               prompt:
                 'After 1,000 spins, red is ahead 18.76% of the time and one number 45.11%. Why does red fall behind sooner?',
               options: [
-                'Its swings are small next to the edge, so the edge shows sooner',
                 'Red goes cold in long sessions',
                 'One number has a smaller edge',
+                'Its swings are small next to the edge, so the edge shows sooner',
               ],
-              answer: 0,
+              answer: 2,
               explain:
                 'The expected loss grows with N, the swings only with √N. Red’s small swings stop hiding the edge sooner.',
             },
@@ -537,11 +537,11 @@ export const ROULETTE_WORLD: WorldDef = {
               kind: 'choice',
               prompt: 'What did covering more numbers change?',
               options: [
-                'How often you win, not the edge',
                 'The edge: more numbers, smaller edge',
+                'How often you win, not the edge',
                 'Nothing: you win just as often',
               ],
-              answer: 0,
+              answer: 1,
               explain: 'You win more often but less each time; every chip still costs 1/37 on average.',
             },
           },
@@ -551,8 +551,8 @@ export const ROULETTE_WORLD: WorldDef = {
               kind: 'choice',
               prompt:
                 'A system puts 1 chip on all 36 numbers and wins 36 spins in 37. What does a winning spin pay?',
-              options: ['Nothing: 36 chips back for 36 staked', '35 chips', '1 chip, every time'],
-              answer: 0,
+              options: ['35 chips', '1 chip, every time', 'Nothing: 36 chips back for 36 staked'],
+              answer: 2,
               explain:
                 'The winner returns 35 + 1 = 36, exactly your stake. A zero takes all 36: −36/37 a spin.',
             },
@@ -563,11 +563,11 @@ export const ROULETTE_WORLD: WorldDef = {
               kind: 'choice',
               prompt: '2 chips a spin: both on red, or 1 chip on each of two dozens (24 numbers)?',
               options: [
-                'Same average loss: 2/37 of a chip',
                 'Two dozens: they cover more numbers',
+                'Same average loss: 2/37 of a chip',
                 'Red: even money is safer',
               ],
-              answer: 0,
+              answer: 1,
               explain:
                 'Every chip costs 1/37. Two dozens win more often (24/37 vs 18/37) but net only 1 chip.',
             },
@@ -623,8 +623,8 @@ export const ROULETTE_WORLD: WorldDef = {
             q: {
               kind: 'choice',
               prompt: 'European wheel. What is the chance red loses 7 spins in a row?',
-              options: ['About 1 in 106', 'About 1 in 128', 'About 1 in 500'],
-              answer: 0,
+              options: ['About 1 in 128', 'About 1 in 106', 'About 1 in 500'],
+              answer: 1,
               explain:
                 '(19/37)⁷ ≈ 0.94%, about 1 in 106. Not (1/2)⁷, 1 in 128: the zero makes losing likelier.',
             },
@@ -646,8 +646,8 @@ export const ROULETTE_WORLD: WorldDef = {
             q: {
               kind: 'choice',
               prompt: 'You play 100 series in a night. What is the chance of at least one 7-loss disaster?',
-              options: ['About 61%', 'About 94%', 'About 0.94%'],
-              answer: 0,
+              options: ['About 94%', 'About 0.94%', 'About 61%'],
+              answer: 2,
               explain: '1 − (1 − 0.94%)¹⁰⁰ ≈ 61%. Not 100 × 0.94%: chances of “at least once” don’t add up.',
             },
           },
@@ -663,7 +663,7 @@ export const ROULETTE_WORLD: WorldDef = {
               ],
               answer: 0,
               explain:
-                'With a cap, the streak that beats you is rare but never impossible, and it costs everything won.',
+                'With a cap, the streak that beats you is rare but never impossible, and one bust wipes out 127 wins of 5.',
             },
           },
         ],
@@ -765,18 +765,18 @@ export const ROULETTE_WORLD: WorldDef = {
           {
             kind: 'choice',
             spot: 'partage-number',
-            prompt: 'A la partage table, 10 chips. Red, or the number 17?',
+            prompt: 'A la partage table, 10 chips. The number 17, or red?',
             options: [
+              {
+                label: '17',
+                consequence: 'Single numbers get nothing back on a zero: 2.70%, twice red’s 1.35%.',
+                evLoss: 0.0135,
+              },
               {
                 label: 'Red',
                 consequence: 'Right: la partage halves red’s edge to 1.35%. Seventeen still costs 2.70%.',
                 evLoss: 0,
                 best: true,
-              },
-              {
-                label: '17',
-                consequence: 'Single numbers get nothing back on a zero: 2.70%, twice red’s 1.35%.',
-                evLoss: 0.0135,
               },
             ],
           },
@@ -844,18 +844,18 @@ export const ROULETTE_WORLD: WorldDef = {
             kind: 'choice',
             spot: 'surrender',
             prompt:
-              'Red only. An American table gives half back on 0 and 00; a European table gives nothing back. A third table is American with no half-back rule. Where?',
+              'You bet red. Which table: European with nothing back on a zero, American with half back on 0 and 00, or American with nothing back?',
             options: [
+              {
+                label: 'European, nothing back',
+                consequence: '2.70% against 2.63%: close, but the half-back rule wins.',
+                evLoss: 0.0007,
+              },
               {
                 label: 'American, half back',
                 consequence: 'Right, just: half of 5.26% is 2.63%, a hair under the European 2.70%.',
                 evLoss: 0,
                 best: true,
-              },
-              {
-                label: 'European, nothing back',
-                consequence: '2.70% against 2.63%: close, but the half-back rule wins.',
-                evLoss: 0.0007,
               },
               {
                 label: 'American, nothing back',
@@ -913,8 +913,8 @@ export const ROULETTE_WORLD: WorldDef = {
             q: {
               kind: 'choice',
               prompt: 'Timid play: 1 chip a spin until you have 200 or nothing. Your chance?',
-              options: ['About 0.45%', 'About 48.65%, like one spin', 'About 50%: small bets are safe'],
-              answer: 0,
+              options: ['About 48.65%, like one spin', 'About 50%: small bets are safe', 'About 0.45%'],
+              answer: 2,
               explain: 'Gambler’s ruin with p = 18/37: (1 − r¹⁰⁰)/(1 − r²⁰⁰) with r = 19/18, about 0.45%.',
             },
           },
@@ -923,8 +923,8 @@ export const ROULETTE_WORLD: WorldDef = {
             q: {
               kind: 'choice',
               prompt: 'Middle ground: 10 chips a spin. Where does that land?',
-              options: ['About 36.80%', 'About 0.45%, like 1 chip', 'Better than 48.65%'],
-              answer: 0,
+              options: ['About 0.45%, like 1 chip', 'About 36.80%', 'Better than 48.65%'],
+              answer: 1,
               explain:
                 'That is 10 units chasing 20: 36.80%. The bigger the bets, the better the chance of doubling.',
             },
@@ -950,8 +950,8 @@ export const ROULETTE_WORLD: WorldDef = {
               kind: 'choice',
               prompt:
                 'Start with 30 and aim for 100. Bold play bets 30, then what it needs or has. Chance of reaching 100?',
-              options: ['About 28.31%', 'About 30%: your share of the target', 'About 1.83%'],
-              answer: 0,
+              options: ['About 30%: your share of the target', 'About 1.83%', 'About 28.31%'],
+              answer: 2,
               explain:
                 'Solved exactly over every bankroll bold play can reach: 28.31%. Timid play gets 1.83%. Only a fair game gives 30%.',
             },
@@ -961,8 +961,8 @@ export const ROULETTE_WORLD: WorldDef = {
             q: {
               kind: 'choice',
               prompt: 'In a fair game (no zero), which plan doubles your money most often?',
-              options: ['None: every plan gives start ÷ target', 'Bold play', 'Timid play'],
-              answer: 0,
+              options: ['Bold play', 'None: every plan gives start ÷ target', 'Timid play'],
+              answer: 1,
               explain:
                 'With no edge, any plan doubles you half the time. Bold play helps only because the game is unfair.',
             },
@@ -1014,13 +1014,13 @@ export const ROULETTE_WORLD: WorldDef = {
             q: {
               kind: 'choice',
               prompt:
-                'A fair wheel, 3,700 seeded spins: counts run from 80 to 122, and χ² = 32.88. Fair wheels pass 51.00 only 5% of the time. Verdict?',
+                'A fair wheel, 3,700 seeded spins: counts run from 80 to 122, and χ² = 32.88. A fair wheel goes above 51.00 only 5% of the time. Verdict?',
               options: [
-                'No evidence of bias',
                 'Biased: one pocket came up 42 more times than another',
+                'No evidence of bias',
                 'Biased: χ² should be 0',
               ],
-              answer: 0,
+              answer: 1,
               explain:
                 'With 36 degrees of freedom a fair wheel averages χ² = 36. At 32.88 (p = 0.62) the spread is just luck.',
             },
@@ -1030,8 +1030,8 @@ export const ROULETTE_WORLD: WorldDef = {
             q: {
               kind: 'choice',
               prompt: 'You test 20 fair wheels at the 5% level. About how many fail?',
-              options: ['About 1', 'None: they are fair', 'About 10'],
-              answer: 0,
+              options: ['None: they are fair', 'About 10', 'About 1'],
+              answer: 2,
               explain:
                 '5% is the false-alarm rate. In 2,000 seeded tests of a fair wheel, 5.10% failed (± 0.96%).',
             },
@@ -1056,9 +1056,9 @@ export const ROULETTE_WORLD: WorldDef = {
             kind: 'question',
             q: {
               kind: 'choice',
-              prompt: 'That biased wheel again. How often does the test catch it within 1,000 spins?',
-              options: ['About 1 time in 5', 'Almost always', 'Never'],
-              answer: 0,
+              prompt: 'That biased wheel again. How often does the test catch it after 1,000 spins?',
+              options: ['Almost always', 'About 1 time in 5', 'Never'],
+              answer: 1,
               explain: '2,000 seeded runs: 18.50% (± 1.70%). Even a big bias hides in 1,000 spins.',
             },
           },
@@ -1066,9 +1066,9 @@ export const ROULETTE_WORLD: WorldDef = {
             kind: 'question',
             q: {
               kind: 'choice',
-              prompt: 'Roughly how many spins before the test catches it more than 4 times in 5?',
-              options: ['About 5,000', 'About 500', 'About 50,000'],
-              answer: 0,
+              prompt: 'About how many spins does the test need to catch it more than 4 times in 5?',
+              options: ['About 500', 'About 50,000', 'About 5,000'],
+              answer: 2,
               explain:
                 '2,000 seeded runs at each length: 69.30% at 3,700 spins, 85.70% at 5,000, 97.45% at 7,400.',
             },
@@ -1098,7 +1098,7 @@ export const ROULETTE_WORLD: WorldDef = {
         steps: [
           {
             kind: 'say',
-            text: 'Voisins du zéro: 9 chips on the 17 numbers around zero (a 0-2-3 trio and a corner at 2 chips, five splits at 1). Tiers: 6 splits on the 12 numbers opposite.',
+            text: 'Voisins du zéro: 9 chips on the 17 numbers around zero (the 0-2-3 trio and a corner at 2 chips each, five splits at 1). Tiers: 6 splits on the 12 numbers opposite.',
           },
           {
             kind: 'question',
@@ -1116,11 +1116,11 @@ export const ROULETTE_WORLD: WorldDef = {
               kind: 'choice',
               prompt: 'The croupier says voisins “protects the zero”, so its edge is lower. True?',
               options: [
-                'No: still 2.70% of the 9 chips',
                 'Yes: covering 0 lowers the edge',
+                'No: still 2.70% of the 9 chips',
                 'Yes: the trio pays extra',
               ],
-              answer: 0,
+              answer: 1,
               explain: 'Every piece is an ordinary bet at 1/37: 9 × 1/37 ≈ 0.24 chips a spin.',
             },
           },
@@ -1140,8 +1140,8 @@ export const ROULETTE_WORLD: WorldDef = {
             q: {
               kind: 'choice',
               prompt: 'How often does voisins win something?',
-              options: ['17/37 ≈ 45.95%', '9/37 ≈ 24.32%', 'Half the time: it covers half the wheel'],
-              answer: 0,
+              options: ['9/37 ≈ 24.32%', 'Half the time: it covers half the wheel', '17/37 ≈ 45.95%'],
+              answer: 2,
               explain:
                 '17 numbers out of 37 pockets. More coverage means more frequent wins, at the same edge.',
             },
@@ -1153,11 +1153,11 @@ export const ROULETTE_WORLD: WorldDef = {
               prompt:
                 'Jeu zéro (4 chips on the 7 numbers nearest zero) or 4 chips on the first dozen. Which costs less?',
               options: [
-                'Same: 4/37 of a chip a spin',
                 'Jeu zéro: it covers the zero',
+                'Same: 4/37 of a chip a spin',
                 'The dozen: it pays 2 to 1',
               ],
-              answer: 0,
+              answer: 1,
               explain: 'Every chip on a single-zero layout costs 1/37, whatever it covers.',
             },
           },
@@ -1167,15 +1167,15 @@ export const ROULETTE_WORLD: WorldDef = {
             prompt: 'A la partage table. Your 9 chips: voisins, or all 9 on red?',
             options: [
               {
+                label: 'Voisins',
+                consequence: 'Its pieces lose in full on a zero: 2.70% against red’s 1.35%.',
+                evLoss: 0.0135,
+              },
+              {
                 label: 'Red',
                 consequence: 'Right: la partage cuts red to 1.35%. Call bets get nothing back on a zero.',
                 evLoss: 0,
                 best: true,
-              },
-              {
-                label: 'Voisins',
-                consequence: 'Its pieces lose in full on a zero: 2.70% against red’s 1.35%.',
-                evLoss: 0.0135,
               },
             ],
           },
