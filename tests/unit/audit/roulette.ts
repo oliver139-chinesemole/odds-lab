@@ -59,6 +59,11 @@ export const ROULETTE_AUDIT: AuditTable = {
     '7.89': engine(() => rouletteEdge('fiveNumber', 'american')),
     '52.63': engine(() => 200 * 5 * (rouletteEdge('red', 'american') / 100)),
   },
+  'rl-03': {
+    '1 in 319': engine(() => 1 / f(winFraction('red', 'european')) ** 8),
+    '1 in 256': arith(() => 2 ** 8),
+    '1 in 37': given('a wrong answer option'),
+  },
   'rl-04': { '10,000': given('number of simulated sessions') },
   'rl-05': { '5': arith(() => pct(15 / 300)) },
 

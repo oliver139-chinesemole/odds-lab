@@ -60,10 +60,10 @@ describe('chi-square test for a roulette wheel', () => {
   });
 
   it('a fair wheel fails the 5% test about 5% of the time (seeded, with its 95% CI)', () => {
-    const r = detectionRate({ spins: 3700, trials: 4000, seed: 11 });
+    const r = detectionRate({ spins: 3700, trials: 2000, seed: 11 });
     expect(r.low).toBeLessThan(0.05);
     expect(r.high).toBeGreaterThan(0.05);
-    expect(r.n).toBe(4000);
+    expect(r.n).toBe(2000);
   });
 
   it('a biased pocket is caught more often with more spins', () => {

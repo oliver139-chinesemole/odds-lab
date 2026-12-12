@@ -191,6 +191,46 @@ export const ROULETTE_WORLD: WorldDef = {
               explain: 'History doesn’t change future spins.',
             },
           },
+          // Top-up (review C5): three more graded steps, added after the original two.
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Before the streak began, how likely were 8 reds in a row on a European wheel?',
+              options: ['About 1 in 319', 'About 1 in 256', 'About 1 in 37'],
+              answer: 0,
+              explain:
+                '(18/37)⁸, about 1 in 319; (1/2)⁸ = 1 in 256 forgets the zero. Rare, but once the 8 reds are in, spin 9 is a fresh 18/37.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Next two spins: which is more likely, red then red, or red then black?',
+              options: [
+                'Equally likely: (18/37)² each',
+                'Red then black: colors alternate',
+                'Red then red: streaks run',
+              ],
+              answer: 0,
+              explain: 'Each spin is independent, so both sequences have the same chance.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'The table’s screen shows the last 12 results. What is it good for?',
+              options: [
+                'Nothing for predicting: each spin is independent',
+                'Spotting the hot color',
+                'Finding the numbers that are due',
+              ],
+              answer: 0,
+              explain: 'It shows what happened, not what will: every number is still 1/37 on the next spin.',
+            },
+          },
         ],
       },
       objectives: {
