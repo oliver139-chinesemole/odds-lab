@@ -5,6 +5,15 @@ import { randInt, shuffle, type Rng } from '../../core/rng';
 import type { DrillPool } from '../../features/trainer/types';
 import { equity } from './equity';
 import { categoryOf, CATEGORY_NAMES, describeScore, evaluate, FLUSH, ONE_PAIR, STRAIGHT } from './evaluator';
+import {
+  getMatchup,
+  MATCHUP_KINDS,
+  MATCHUPS,
+  matchupCards,
+  matchupEquity,
+  matchupId,
+  PREFLOP_BOARDS,
+} from './matchups';
 import { callEV, outsFor, requiredEquity, ruleOf2, ruleOf4 } from './probability';
 import { intToCode } from './ranges';
 
@@ -192,4 +201,44 @@ export const equityPool: DrillPool = {
   },
 };
 
-export const POKER_POOLS = [showdownPool, outsPool, callFoldPool, equityPool];
+/**
+ * Who's ahead preflop: a classic matchup from the exact table, with suits relabeled and the two
+ * hands in either order (neither changes the equity). Spot ids are matchup ids, so spaced
+ * repetition and the weak-spot drill bring back the matchups a player misses.
+ */
+export const matchupPool: DrillPool = {
+  id: 'poker-matchups',
+  title: 'Who’s ahead preflop?',
+  drillKey: 'poker-matchups',
+  ids: (filter) => MATCHUPS.filter((m) => !filter || m.kind === filter).map(matchupId),
+  label: (id) => {
+    const m = getMatchup(id);
+    return m ? `${id.replace('-', ' vs ')} (${MATCHUP_KINDS[m.kind].name})` : id;
+  },
+  fromId: (id, rng) => {
+    const m = getMatchup(id);
+    if (!m) throw new Error(`Unknown matchup: ${id}`);
+    const suits = shuffle([0, 1, 2, 3], rng);
+    const relabel = (c: number) => (c & ~3) | suits[c & 3];
+    const [a, b] = matchupCards(m).map((h) => h.map(relabel));
+    const swap = rng() < 0.5;
+    const lose = PREFLOP_BOARDS - m.win - m.tie;
+    const win = (swap ? lose : m.win) / PREFLOP_BOARDS;
+    const tie = m.tie / PREFLOP_BOARDS;
+    const eq = swap ? 1 - matchupEquity(m) : matchupEquity(m);
+    const answer = Math.round(eq * 1000) / 10;
+    return {
+      id,
+      prompt: 'Before the flop, what is **Hand A’s equity** against Hand B? Within 5 points counts.',
+      cards: [
+        { label: 'Hand A', cards: toCards(swap ? b : a) },
+        { label: 'Hand B', cards: toCards(swap ? a : b) },
+      ],
+      numeric: { answer, tolerance: 5, unit: '%' },
+      best: String(answer),
+      explain: `Hand A's equity is ${answer}%. Over all 1,712,304 boards it wins ${formatPercent(win)} and ties ${formatPercent(tie)}; a tie is worth half the pot. ${MATCHUP_KINDS[m.kind].note}`,
+    };
+  },
+};
+
+export const POKER_POOLS = [showdownPool, outsPool, callFoldPool, equityPool, matchupPool];
