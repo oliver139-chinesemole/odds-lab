@@ -469,6 +469,18 @@
       "description": "3 stars on every blackjack drill",
       "rule": "drills3Star"
     },
+    "tierBadges": {
+      "intermediate": {
+        "id": "badge-blackjack-intermediate",
+        "name": "Blackjack: Intermediate",
+        "description": "Every Intermediate blackjack level cleared: speed, H17 and the rules price list"
+      },
+      "advanced": {
+        "id": "badge-blackjack-advanced",
+        "name": "Blackjack: Advanced",
+        "description": "Every Advanced blackjack level cleared: the count, the true count and index plays"
+      }
+    },
     "levels": [
       {
         "id": "bj-01",
@@ -633,6 +645,188 @@
           ],
           "minWorldStars": 20
         }
+      },
+      {
+        "id": "bj-16",
+        "world": "blackjack",
+        "title": "Every hard total",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bj-15"
+          ]
+        }
+      },
+      {
+        "id": "bj-17",
+        "world": "blackjack",
+        "title": "Soft hands at speed",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bj-16"
+          ]
+        }
+      },
+      {
+        "id": "bj-18",
+        "world": "blackjack",
+        "title": "Pairs at speed",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bj-17"
+          ]
+        }
+      },
+      {
+        "id": "bj-19",
+        "world": "blackjack",
+        "title": "H17 vs S17: what changes",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bj-18"
+          ]
+        }
+      },
+      {
+        "id": "bj-20",
+        "world": "blackjack",
+        "title": "Playing an H17 shoe",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bj-19"
+          ]
+        }
+      },
+      {
+        "id": "bj-21",
+        "world": "blackjack",
+        "title": "The rules price list",
+        "type": "scenario",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bj-20"
+          ]
+        }
+      },
+      {
+        "id": "bj-22",
+        "world": "blackjack",
+        "title": "Surrender, both rule sets",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bj-21"
+          ]
+        }
+      },
+      {
+        "id": "bj-23",
+        "world": "blackjack",
+        "title": "Checkpoint: The H17 shoe",
+        "type": "boss",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bj-22"
+          ],
+          "minTierStars": 14
+        }
+      },
+      {
+        "id": "bj-24",
+        "world": "blackjack",
+        "title": "Why the remaining cards matter",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bj-23"
+          ]
+        }
+      },
+      {
+        "id": "bj-25",
+        "world": "blackjack",
+        "title": "The Hi-Lo running count",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bj-24"
+          ]
+        }
+      },
+      {
+        "id": "bj-26",
+        "world": "blackjack",
+        "title": "Keep the running count",
+        "type": "drill",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bj-25"
+          ]
+        }
+      },
+      {
+        "id": "bj-27",
+        "world": "blackjack",
+        "title": "True count",
+        "type": "drill",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bj-26"
+          ]
+        }
+      },
+      {
+        "id": "bj-28",
+        "world": "blackjack",
+        "title": "When insurance becomes a good bet",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bj-27"
+          ]
+        }
+      },
+      {
+        "id": "bj-29",
+        "world": "blackjack",
+        "title": "A few count-based deviations",
+        "type": "drill",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bj-28"
+          ]
+        }
+      },
+      {
+        "id": "bj-30",
+        "world": "blackjack",
+        "title": "Final: Count the shoe",
+        "type": "boss",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bj-29"
+          ],
+          "minTierStars": 12
+        }
       }
     ]
   },
@@ -640,11 +834,27 @@
     "id": "poker",
     "title": "Texas Hold'em",
     "subtitle": "Outs, pot odds and equity against real-looking opponents",
+    "weakSpot": {
+      "pool": "poker-matchups",
+      "drillKey": "poker-matchups"
+    },
     "badge": {
       "id": "badge-poker",
       "name": "Pot Odds Pro",
       "description": "3 stars on every Hold’em drill",
       "rule": "drills3Star"
+    },
+    "tierBadges": {
+      "intermediate": {
+        "id": "badge-poker-intermediate",
+        "name": "Texas Hold'em: Intermediate",
+        "description": "Every Intermediate Hold’em level cleared"
+      },
+      "advanced": {
+        "id": "badge-poker-advanced",
+        "name": "Texas Hold'em: Advanced",
+        "description": "Every Advanced Hold’em level cleared"
+      }
     },
     "levels": [
       {
@@ -821,6 +1031,200 @@
           ],
           "minWorldStars": 20
         }
+      },
+      {
+        "id": "pk-16",
+        "world": "poker",
+        "title": "Outs at speed",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "pk-15"
+          ]
+        }
+      },
+      {
+        "id": "pk-17",
+        "world": "poker",
+        "title": "Classic preflop matchups",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "pk-16"
+          ]
+        }
+      },
+      {
+        "id": "pk-18",
+        "world": "poker",
+        "title": "Who’s ahead preflop?",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "pk-17"
+          ]
+        }
+      },
+      {
+        "id": "pk-19",
+        "world": "poker",
+        "title": "Implied odds",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "pk-18"
+          ]
+        }
+      },
+      {
+        "id": "pk-20",
+        "world": "poker",
+        "title": "Dominated draws",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "pk-19"
+          ]
+        }
+      },
+      {
+        "id": "pk-21",
+        "world": "poker",
+        "title": "Board texture",
+        "type": "scenario",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "pk-20"
+          ]
+        }
+      },
+      {
+        "id": "pk-22",
+        "world": "poker",
+        "title": "Call or fold, turn and river",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "pk-21"
+          ]
+        }
+      },
+      {
+        "id": "pk-23",
+        "world": "poker",
+        "title": "Checkpoint: Heads-up with Sasha",
+        "type": "boss",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "pk-22"
+          ],
+          "minTierStars": 14
+        }
+      },
+      {
+        "id": "pk-24",
+        "world": "poker",
+        "title": "Minimum defense frequency",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "pk-23"
+          ]
+        }
+      },
+      {
+        "id": "pk-25",
+        "world": "poker",
+        "title": "Bluff-to-value ratios",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "pk-24"
+          ]
+        }
+      },
+      {
+        "id": "pk-26",
+        "world": "poker",
+        "title": "Multiway pots",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "pk-25"
+          ]
+        }
+      },
+      {
+        "id": "pk-27",
+        "world": "poker",
+        "title": "Equity against a range",
+        "type": "drill",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "pk-26"
+          ]
+        }
+      },
+      {
+        "id": "pk-28",
+        "world": "poker",
+        "title": "Stack-to-pot ratio",
+        "type": "scenario",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "pk-27"
+          ]
+        }
+      },
+      {
+        "id": "pk-29",
+        "world": "poker",
+        "title": "Exploit each bot",
+        "type": "scenario",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "pk-28"
+          ]
+        }
+      },
+      {
+        "id": "pk-30",
+        "world": "poker",
+        "title": "Short-stack push or fold",
+        "type": "scenario",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "pk-29"
+          ]
+        }
+      },
+      {
+        "id": "pk-31",
+        "world": "poker",
+        "title": "Final: The 6-max marathon",
+        "type": "boss",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "pk-30"
+          ],
+          "minTierStars": 14
+        }
       }
     ]
   },
@@ -828,11 +1232,27 @@
     "id": "roulette",
     "title": "Roulette",
     "subtitle": "Independent spins and why betting systems fail",
+    "weakSpot": {
+      "pool": "roulette-bets",
+      "drillKey": "roulette-bets"
+    },
     "badge": {
       "id": "badge-roulette",
       "name": "System Skeptic",
       "description": "3 stars on every roulette level",
       "rule": "all3Star"
+    },
+    "tierBadges": {
+      "intermediate": {
+        "id": "badge-roulette-intermediate",
+        "name": "Roulette: Intermediate",
+        "description": "Cleared every Intermediate roulette level"
+      },
+      "advanced": {
+        "id": "badge-roulette-advanced",
+        "name": "Roulette: Advanced",
+        "description": "Cleared every Advanced roulette level"
+      }
     },
     "levels": [
       {
@@ -887,6 +1307,140 @@
             "rl-04"
           ],
           "minWorldStars": 6
+        }
+      },
+      {
+        "id": "rl-06",
+        "world": "roulette",
+        "title": "Payouts at speed",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "rl-05"
+          ]
+        }
+      },
+      {
+        "id": "rl-07",
+        "world": "roulette",
+        "title": "Same edge, different swings",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "rl-06"
+          ]
+        }
+      },
+      {
+        "id": "rl-08",
+        "world": "roulette",
+        "title": "Covering the table",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "rl-07"
+          ]
+        }
+      },
+      {
+        "id": "rl-09",
+        "world": "roulette",
+        "title": "Martingale’s real risk",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "rl-08"
+          ]
+        }
+      },
+      {
+        "id": "rl-10",
+        "world": "roulette",
+        "title": "Checkpoint: The American table",
+        "type": "boss",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "rl-09"
+          ],
+          "minTierStars": 8
+        }
+      },
+      {
+        "id": "rl-11",
+        "world": "roulette",
+        "title": "La partage and en prison",
+        "type": "scenario",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "rl-10"
+          ]
+        }
+      },
+      {
+        "id": "rl-12",
+        "world": "roulette",
+        "title": "Bold play vs timid play",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "rl-11"
+          ]
+        }
+      },
+      {
+        "id": "rl-13",
+        "world": "roulette",
+        "title": "Is this wheel biased?",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "rl-12"
+          ]
+        }
+      },
+      {
+        "id": "rl-14",
+        "world": "roulette",
+        "title": "Call bets (voisins, tiers)",
+        "type": "scenario",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "rl-13"
+          ]
+        }
+      },
+      {
+        "id": "rl-15",
+        "world": "roulette",
+        "title": "Mixed roulette exam",
+        "type": "drill",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "rl-14"
+          ]
+        }
+      },
+      {
+        "id": "rl-16",
+        "world": "roulette",
+        "title": "Final: The high-roller session",
+        "type": "boss",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "rl-15"
+          ],
+          "minTierStars": 10
         }
       }
     ]
