@@ -2,6 +2,7 @@
 import { equity } from '../../../src/games/poker/equity';
 import { categoryOf, evaluate, FLUSH, STRAIGHT, STRAIGHT_FLUSH } from '../../../src/games/poker/evaluator';
 import { madeTier } from '../../../src/games/poker/bots';
+import { getMatchup, matchupEquity, PREFLOP_BOARDS } from '../../../src/games/poker/matchups';
 import { OPENING_RANGES, parseRange, rangeCombos } from '../../../src/games/poker/ranges';
 import type { ActionType, HandState } from '../../../src/games/poker/table';
 import {
@@ -61,6 +62,9 @@ const vsRange = (hero: string, range: string, board: string) =>
       }).equity,
     ),
   );
+
+/** Hand A's exact preflop equity (%) in a stored matchup. */
+const matchupPct = (id: string) => pct(matchupEquity(getMatchup(id)!));
 
 /** Equity (%) of a class against k random hands, from the 169-hand grid. */
 const vsRandom = (label: string, k: number) => pct(grid.equity[CLASS_INDEX[label]][k - 1]);
@@ -230,6 +234,25 @@ export const POKER_AUDIT: AuditTable = {
   },
 
   // ---- Intermediate ----
+  'pk-17': {
+    // Exact preflop equities from the matchup table (every row re-enumerated in poker-matchups.test.ts).
+    '1,712,304': engine(() => nCrNumber(48, 5)),
+    '60': given('distractor option'),
+    '57': engine(() => matchupPct('QQ-AKo')),
+    '85': given('distractor option'),
+    '65': given('distractor option'),
+    '53': engine(() => matchupPct('22-AKo')),
+    '80': engine(() => matchupPct('JJ-77')),
+    '26': engine(() => 100 - matchupPct('AKo-AQo')),
+    '45': given('distractor option'),
+    '50': given('distractor option'),
+    '4.6': engine(() => pct(getMatchup('AKo-AQo')!.tie / PREFLOP_BOARDS)),
+    '70': engine(() => matchupPct('TT-A5o')),
+    '55': given('distractor option'),
+    '58': engine(() => matchupPct('AKo-87s')),
+    '75': given('distractor option'),
+    '42': engine(() => 100 - matchupPct('AKo-87s')),
+  },
   'pk-19': {
     // 9♥8♥ on A♥K♣4♥2♠: 9 hearts among 46 unseen; pot 60, bet 30.
     '19.6': engine(() => pct(hitOnNext(9, 46))),

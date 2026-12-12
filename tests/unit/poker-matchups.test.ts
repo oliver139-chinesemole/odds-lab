@@ -6,6 +6,8 @@ import { equity } from '../../src/games/poker/equity';
 import { toInt } from '../../src/games/poker/evaluator';
 import { classOf } from '../../src/games/poker/ranges';
 import { matchupPool, POKER_POOLS } from '../../src/games/poker/drills';
+import { POKER_WORLD } from '../../src/features/campaign/levels/poker';
+import { nextSpot } from '../../src/features/trainer/adaptive';
 import {
   getMatchup,
   MATCHUPS,
@@ -93,5 +95,12 @@ describe('poker-matchups drill pool', () => {
 
   it('labels name both hands and the shape', () => {
     expect(matchupPool.label!('QQ-AKo')).toMatch(/QQ vs AKo/);
+  });
+
+  it('is the Hold’em world’s weak-spot source: missed ids come back as the same matchups (review A12)', () => {
+    expect(POKER_WORLD.weakSpot).toEqual({ pool: matchupPool.id, drillKey: matchupPool.drillKey });
+    const rng = mulberry32(3);
+    const spot = nextSpot(matchupPool, rng, { 'AKo-AQo': 8 }, { ids: ['AKo-AQo', 'JJ-77'] });
+    expect(['AKo-AQo', 'JJ-77']).toContain(spot.id);
   });
 });

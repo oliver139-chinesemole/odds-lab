@@ -5,6 +5,7 @@ export const POKER_WORLD: WorldDef = {
   id: 'poker',
   title: "Texas Hold'em",
   subtitle: 'Outs, pot odds and equity against real-looking opponents',
+  weakSpot: { pool: 'poker-matchups', drillKey: 'poker-matchups' },
   badge: {
     id: 'badge-poker',
     name: 'Pot Odds Pro',
@@ -914,6 +915,173 @@ export const POKER_WORLD: WorldDef = {
       unlock: { requires: ['pk-15'] },
     },
     {
+      id: 'pk-17',
+      world: 'poker',
+      title: 'Classic preflop matchups',
+      type: 'lesson',
+      tier: 'intermediate',
+      coach: {
+        intro: [
+          'A handful of preflop shapes come up again and again.',
+          'Learn roughly how each one splits the pot.',
+        ],
+        onMistake:
+          'Pair vs two overcards: a coin flip with the pair ahead. Pair vs a smaller pair: a big favorite. A dominated hand: a big underdog.',
+        outro: ['These shapes are your preflop map: most all-ins look like one of them.'],
+      },
+      setup: {
+        game: 'poker',
+        scriptedHands: [
+          {
+            hands: [
+              { label: 'Hand A', cards: 'Qs Qh' },
+              { label: 'Hand B', cards: 'Ac Kd' },
+            ],
+          },
+          {
+            hands: [
+              { label: 'Hand A', cards: '2s 2h' },
+              { label: 'Hand B', cards: 'Ac Kd' },
+            ],
+          },
+          {
+            hands: [
+              { label: 'Hand A', cards: 'Jh Js' },
+              { label: 'Hand B', cards: '7d 7c' },
+            ],
+          },
+          {
+            hands: [
+              { label: 'Hand A', cards: 'Ah Kd' },
+              { label: 'Hand B', cards: 'As Qc' },
+            ],
+          },
+          {
+            hands: [
+              { label: 'Hand A', cards: 'Ts Td' },
+              { label: 'Hand B', cards: 'Ah 5c' },
+            ],
+          },
+          {
+            hands: [
+              { label: 'Hand A', cards: 'Ah Kd' },
+              { label: 'Hand B', cards: '8s 7s' },
+            ],
+          },
+        ],
+        steps: [
+          {
+            kind: 'say',
+            text: 'Two hands, all five board cards to come. Every number here is exact: all 1,712,304 boards, with a tie worth half the pot.',
+          },
+          {
+            kind: 'question',
+            hand: 0,
+            q: {
+              kind: 'choice',
+              prompt: 'Q♠Q♥ against A♣K♦: who is ahead?',
+              options: ['A♣K♦, about 60%: two overcards', 'Q♠Q♥, about 57%', 'Q♠Q♥, about 85%'],
+              answer: 1,
+              explain:
+                'The pair is already made; AK has to catch up. Queens have about 57%: a slight favorite in the famous coin flip.',
+            },
+          },
+          {
+            kind: 'question',
+            hand: 1,
+            q: {
+              kind: 'choice',
+              prompt: 'Even 2♠2♥ against A♣K♦?',
+              options: [
+                'A♣K♦ is a clear favorite, about 65%',
+                'Exactly even',
+                '2♠2♥ is still a slight favorite, about 53%',
+              ],
+              answer: 2,
+              explain: 'Any pair is a small favorite over two overcards. With deuces it’s close: about 53%.',
+            },
+          },
+          {
+            kind: 'question',
+            hand: 2,
+            q: {
+              kind: 'numeric',
+              prompt: 'J♥J♠ against 7♦7♣: what is the jacks’ equity? Within 5 points counts.',
+              answer: 80.2,
+              tolerance: 5,
+              unit: '%',
+              explain: 'About 80%. The smaller pair mostly needs one of its two set cards.',
+            },
+          },
+          {
+            kind: 'question',
+            hand: 3,
+            q: {
+              kind: 'choice',
+              prompt: 'A♠Q♣ against A♥K♦: what is AQ’s equity?',
+              options: ['About 26%', 'About 45%', 'About 50%: both have an ace'],
+              answer: 0,
+              explain:
+                'AQ is dominated: when an ace comes, both pair and the king plays as the kicker. AQ needs a queen. About 4.6% of boards tie.',
+            },
+          },
+          {
+            kind: 'question',
+            hand: 4,
+            q: {
+              kind: 'choice',
+              prompt: '10♠10♦ against A♥5♣: one overcard. The tens have about…',
+              options: ['50%', '70%', '85%'],
+              answer: 1,
+              explain:
+                'Only the three other aces pair above the tens (straights and flushes aside), so the tens have about 70%.',
+            },
+          },
+          {
+            kind: 'question',
+            hand: 5,
+            q: {
+              kind: 'choice',
+              prompt: 'A♥K♦ against 8♠7♠: two high cards against two suited connectors.',
+              options: ['8♠7♠, about 55%: suited connectors are live', 'A♥K♦, about 58%', 'A♥K♦, about 75%'],
+              answer: 1,
+              explain:
+                'Pairing either high card beats a pair of the low cards, so AK leads. But 8♠7♠ keeps about 42% with its straights and flushes.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['pk-16'] },
+    },
+    {
+      id: 'pk-18',
+      world: 'poker',
+      title: 'Who’s ahead preflop?',
+      type: 'drill',
+      tier: 'intermediate',
+      coach: {
+        intro: [
+          'Two hands face up before the flop. Estimate hand A’s equity within 5 points.',
+          'Ten matchups: name the shape first, then the number.',
+        ],
+        onMistake:
+          'Name the shape: pair vs overcards, pair vs smaller pair, dominated, or high cards vs low.',
+        outro: ['You can now price most preflop all-ins at a glance.'],
+      },
+      setup: { game: 'poker', spotFilter: { pool: 'poker-matchups' }, rounds: 10 },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 10 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'accuracyAtLeast', value: 1 }],
+      },
+      unlock: { requires: ['pk-17'] },
+    },
+    {
       id: 'pk-19',
       world: 'poker',
       title: 'Implied odds',
@@ -1037,7 +1205,7 @@ export const POKER_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
         bonus: [{ kind: 'choseCorrect' }],
       },
-      unlock: { requires: ['pk-16'] },
+      unlock: { requires: ['pk-18'] },
     },
     {
       id: 'pk-20',
@@ -1408,7 +1576,7 @@ export const POKER_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.75 }],
         bonus: [{ kind: 'noHints' }, { kind: 'mistakeCostAtMost', value: 10 }],
       },
-      unlock: { requires: ['pk-21'], minTierStars: 8 },
+      unlock: { requires: ['pk-21'], minTierStars: 12 },
       starText: [
         'Play all 40 hands',
         'At least 75% of graded decisions correct',
