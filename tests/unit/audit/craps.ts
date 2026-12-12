@@ -8,6 +8,7 @@ import {
   dontPassEV,
   engine,
   f,
+  given,
   hardwayEV,
   oddsEV,
   oneRollEV,
@@ -19,14 +20,21 @@ import {
 } from './check';
 import { frac } from '../../../src/core/combinatorics';
 import {
+  buyEV,
+  dontComeEV,
   edgePerRoll,
   fieldEV,
+  ironCross,
+  layOddsEV,
+  lineOnPointEV,
   lineWithOddsEdge,
   ODDS_345,
   passDecisionRolls,
   POINTS,
   pPointBefore7,
   rollsToSettle,
+  shooterHandRolls,
+  shooterLastsMoreThan,
 } from '../../../src/games/craps/engine';
 import { betEdge, CLASSIC_BETS, isSound } from '../../../src/games/craps/table';
 
@@ -123,5 +131,53 @@ export const CRAPS_AUDIT: AuditTable = {
   'cr-13': {
     // The cheapest unsound bet at the classic boss table (the field).
     '5.56': engine(() => Math.min(...CLASSIC_BETS.filter((b) => !isSound(b)).map((b) => 100 * betEdge(b)))),
+  },
+  // ---- Advanced ----------------------------------------------------------------------------
+  'cr-14': {
+    '1.41': engine(passEdge),
+    '1.36': engine(() => crapsEdge(dontComeEV())),
+    '33.33': engine(() => pct(f(lineOnPointEV(4, 'dont')))),
+  },
+  'cr-15': {
+    '1.36': engine(dpEdge),
+    '0.27': engine(() => withOdds('dontpass', every(6))),
+  },
+  'cr-16': {
+    '4': engine(() => crapsEdge(placeEV(5))),
+    '6.67': engine(() => crapsEdge(placeEV(4))),
+    '5': given('the commission rule modeled: 5% of the bet'),
+    '1.67': engine(() => crapsEdge(buyEV(4, 'onWin'))),
+    '4.76': engine(() => crapsEdge(buyEV(4, 'upFront'))),
+    '2.27': engine(() => crapsEdge(buyEV(6, 'onWin'))),
+    '1.52': engine(() => crapsEdge(placeEV(6))),
+  },
+  'cr-17': {
+    '83.33': engine(() => pct(f(ironCross().pWin))),
+    '0.39': engine(() => f(ironCross().evPerRoll)),
+    '5.56': engine(fieldEdge),
+    '0.28': engine(() => 5 * f(fieldEV(2))),
+    '0.03': engine(() => 6 * f(edgePerRoll(placeEV(6), rollsToSettle(6)))),
+    '0.85': engine(() => withOdds('pass', every(1))),
+    '1.77': engine(() => pct(f(ironCross().evPerRoll) / ironCross().staked)),
+  },
+  'cr-18': {
+    '0': [engine(() => crapsEdge(oddsEV(4))), engine(() => crapsEdge(layOddsEV(4)))],
+    '1.4': [engine(passEdge), engine(dpEdge)],
+    '1.67': engine(() => crapsEdge(buyEV(4, 'onWin'))),
+  },
+  'cr-19': {
+    '49.29': engine(() => pct(f(passWinFraction()))),
+    '16.15': engine(() => pct((1 - f(pSum(7))) ** 10)),
+    '8.5': engine(() => f(shooterHandRolls())),
+    '8.53': engine(() => f(shooterHandRolls())),
+    '6.28': engine(() => pct(f(shooterLastsMoreThan(20)))),
+    '1 in 16': engine(() => 1 / f(shooterLastsMoreThan(20))),
+    '1.52': engine(() => crapsEdge(placeEV(6))),
+    '9.09': engine(() => crapsEdge(hardwayEV(8))),
+    '1.36': engine(dpEdge),
+  },
+  'cr-20': {
+    '4': engine(() => crapsEdge(placeEV(5))),
+    '6.67': engine(() => crapsEdge(placeEV(4))),
   },
 };

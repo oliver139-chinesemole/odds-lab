@@ -18,6 +18,11 @@ export const CRAPS_WORLD: WorldDef = {
       name: 'Craps: Intermediate',
       description: 'Cleared every Intermediate craps level',
     },
+    advanced: {
+      id: 'badge-craps-advanced',
+      name: 'Craps: Advanced',
+      description: 'Cleared every Advanced craps level',
+    },
   },
   levels: [
     {
@@ -927,6 +932,609 @@ export const CRAPS_WORLD: WorldDef = {
         'Play all 40 rolls (or walk away at your limit)',
         'At least 90% sound bets',
         'Respect your loss limit, mistake cost ≤ 0.5 units',
+      ],
+    },
+    // ---- Advanced ------------------------------------------------------------------------------
+    {
+      id: 'cr-14',
+      world: 'craps',
+      title: 'Come and don’t come',
+      type: 'lesson',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'A come bet is a new pass-line bet made while a point is on.',
+          'The next roll is its come-out.',
+        ],
+        onMistake:
+          'Come: 7 or 11 wins and 2, 3, 12 lose on its first roll; any other number becomes its point.',
+        outro: ['Come bets add action at the pass line’s 1.41%; don’t come at 1.36%.'],
+      },
+      setup: {
+        game: 'craps',
+        steps: [
+          { kind: 'say', text: 'The point is 6. You put 10 in the come box.' },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'The next roll is 7. Your come bet…',
+              options: ['Wins, while the pass line loses', 'Loses with the pass line', 'Ties'],
+              answer: 0,
+              explain: 'It’s the come bet’s come-out, and a 7 wins on a come-out.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Instead the next roll is 5. Your come bet…',
+              options: ['Moves to the 5: it wins on a 5, loses on a 7', 'Wins', 'Loses'],
+              answer: 0,
+              explain: 'The 5 is now this bet’s point.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'On the 5, chance it wins (a 5 before a 7)?',
+              answer: 40,
+              tolerance: 0.2,
+              unit: '%',
+              explain: '4 ways against 6: 4/10.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'House edge of a come bet?',
+              answer: 1.41,
+              tolerance: 0.02,
+              unit: '%',
+              explain: 'Same rules as the pass line, so the same 7/495.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Don’t come instead, and the next roll is 12. Your bet…',
+              options: ['Ties, and stays up', 'Wins', 'Loses'],
+              answer: 0,
+              explain: 'Like don’t pass: 2 and 3 win, the 12 is barred.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'take-down',
+            prompt: 'Your don’t come bet just moved to the 4. The casino lets you take it down. Do you?',
+            options: [
+              {
+                label: 'Leave it up',
+                consequence: 'Right: 6 ways to win and 3 to lose make it worth +33.33% to you now.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Take it down',
+                consequence:
+                  'You’d give up a bet that’s 33.33% in your favor. The come-out risk is already behind you.',
+                evLoss: 0.3333,
+              },
+            ],
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['cr-13'] },
+    },
+    {
+      id: 'cr-15',
+      world: 'craps',
+      title: 'Laying odds',
+      type: 'lesson',
+      tier: 'advanced',
+      coach: {
+        intro: ['Don’t bettors can add odds too. They lay them: risk more to win less, at true odds.'],
+        onMistake: 'Lay 2 to win 1 on 4/10, 3 to win 2 on 5/9, 6 to win 5 on 6/8.',
+        outro: ['Don’t pass plus lay odds: the cheapest way to bet against the shooter.'],
+      },
+      setup: {
+        game: 'craps',
+        steps: [
+          {
+            kind: 'say',
+            text: 'Point 4, and you’re on don’t pass. The 7 is twice as likely as the 4, so you lay 2 to win 1.',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'You lay 20 against the 4 and a 7 rolls. You win…',
+              answer: 10,
+              tolerance: 0,
+              explain: '2 to win 1: 20 wins 10.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Point 9: you lay 30 and a 7 rolls. You win…',
+              answer: 20,
+              tolerance: 0,
+              explain: '3 to win 2: 30 wins 20.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Point 6: you lay 30 and a 7 rolls. You win…',
+              answer: 25,
+              tolerance: 0,
+              explain: '6 to win 5: 30 wins 25.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'House edge on lay odds?',
+              options: ['None', 'The same as don’t pass', 'About double don’t pass'],
+              answer: 0,
+              explain: 'On the 4: 6/9 × 1/2 − 3/9 = 0. True odds, just reversed.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'This table lets you lay up to 6× your don’t pass bet. Your expected loss per decision…',
+              options: ['Stays at 1.36% of the flat bet', 'Grows six times', 'Disappears'],
+              answer: 0,
+              explain: 'Lay odds are fair, so the edge on all you bet falls to 0.27% with the full 6×.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'lay-or-raise',
+            prompt: 'You want 70 riding against the shooter. Which costs less?',
+            options: [
+              {
+                label: '10 on don’t pass, then lay 60',
+                consequence: 'Right: only the 10 carries the 1.36% edge.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: '70 on don’t pass',
+                consequence: 'All 70 carries the 1.36% edge: seven times the expected loss.',
+                evLoss: 0.0818,
+              },
+            ],
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['cr-14'] },
+    },
+    {
+      id: 'cr-16',
+      world: 'craps',
+      title: 'Place 5/9, 4/10, and buy bets',
+      type: 'lesson',
+      tier: 'advanced',
+      coach: {
+        intro: ['Place bets pay less than true odds. Buy bets pay true odds for a commission.'],
+        onMistake: 'Place 5/9: 4%. Place 4/10: 6.67%. Buy 4/10 with the 5% taken only from a win: 1.67%.',
+        outro: ['Buy the 4 and 10; place the 6 and 8.'],
+      },
+      setup: {
+        game: 'craps',
+        steps: [
+          {
+            kind: 'say',
+            text: 'A buy bet pays true odds (2:1 on a 4 or 10) less a commission of 5% of the bet. Some tables take it only from a win, some up front.',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Place 5 pays 7:5, and a 5 comes before a 7 four times in ten. House edge?',
+              answer: 4,
+              tolerance: 0.05,
+              unit: '%',
+              explain: '4/10 × 7/5 − 6/10 = −1/25 = −4%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Place 4 pays 9:5 on a 3-in-9 shot. House edge?',
+              answer: 6.67,
+              tolerance: 0.05,
+              unit: '%',
+              explain: '3/9 × 9/5 − 6/9 = −1/15 ≈ −6.67%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Buy the 4 for 20, commission only on a win: a win pays 40 less 1. House edge?',
+              answer: 1.67,
+              tolerance: 0.05,
+              unit: '%',
+              explain: '1/3 × 39 − 2/3 × 20 = −1/3 per 20 bet: 1.67%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Commission up front instead: 20 bet + 1 every time. House edge per chip put down?',
+              answer: 4.76,
+              tolerance: 0.05,
+              unit: '%',
+              explain: 'The bet itself is fair, so you lose the 1 in every 21: 4.76%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Buying the 6 costs 2.27% (commission on a win); placing it costs 1.52%. Which?',
+              options: ['Place the 6', 'Buy the 6'],
+              answer: 0,
+              explain: '7:6 is already close to the true 6:5, and the commission is more than the gap.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'buy-or-place-10',
+            prompt: 'You want action on the 10, at a table that takes commission only from a win.',
+            options: [
+              {
+                label: 'Buy the 10',
+                consequence: 'Right: 1.67% instead of 6.67%.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Place the 10',
+                consequence: '9:5 falls well short of the true 2:1: a 6.67% edge.',
+                evLoss: 0.05,
+              },
+            ],
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['cr-15'] },
+    },
+    {
+      id: 'cr-17',
+      world: 'craps',
+      title: 'The Iron Cross',
+      type: 'scenario',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'The Iron Cross: the field plus place 5, 6 and 8. Every number but 7 pays.',
+          'Let’s price it.',
+        ],
+        onMistake: 'Winning often isn’t winning on average: one 7 takes all four bets.',
+        outro: ['A high hit rate and a steady loss. Pass plus odds wins less often and costs far less.'],
+      },
+      setup: {
+        game: 'craps',
+        steps: [
+          {
+            kind: 'say',
+            text: 'With a point on: 5 on the field, 5 on place 5, 6 each on place 6 and 8. That’s 22 on the table.',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'How many of the 36 rolls pay you something?',
+              answer: 30,
+              tolerance: 0,
+              explain: 'All but the 6 sevens: 30/36 ≈ 83.33%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'A 7 rolls. How much do you lose?',
+              answer: 22,
+              tolerance: 0,
+              explain: 'The field and all three place bets lose together.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Your average result per roll is…',
+              options: ['Negative', 'Positive: you win 30 rolls in 36', 'Zero'],
+              answer: 0,
+              explain: 'Wins are 2 to 10, a 7 costs 22: on average −7/18 ≈ −0.39 a roll.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Which piece costs the most per roll?',
+              options: ['The field', 'Place 6', 'Place 8'],
+              answer: 0,
+              explain: '5 × 5.56% ≈ 0.28 every roll. Place 6 or 8 costs 1/36 ≈ 0.03 a roll.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'iron-cross-or-line',
+            prompt: 'A friend says the Iron Cross “can’t lose” and wants you in with 22. Your move?',
+            options: [
+              {
+                label: '10 on the pass line, then odds',
+                consequence: 'Right: with 1× odds the edge on all you bet is 0.85%, and less with more odds.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Play the Iron Cross',
+                consequence: 'You’d lose about 1.77% of the 22 on every roll.',
+                evLoss: 0.0135,
+              },
+            ],
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['cr-16'] },
+    },
+    {
+      id: 'cr-18',
+      world: 'craps',
+      title: 'The craps price list',
+      type: 'drill',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'The full price list: don’t come, lay odds, buy bets and the 3:1 field.',
+          'Twenty spots, eight seconds each.',
+        ],
+        onMistake:
+          'Odds and lay odds 0%; line and come bets about 1.4%; buy 4/10 with commission on a win 1.67%.',
+        outro: ['You can read a craps layout like a price list.'],
+      },
+      setup: {
+        game: 'craps',
+        spotFilter: { pool: 'craps-bets', filter: 'price-list' },
+        rounds: 20,
+        timerSec: 8,
+      },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 20 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.85 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['cr-17'] },
+    },
+    {
+      id: 'cr-19',
+      world: 'craps',
+      title: 'Hot-table talk',
+      type: 'scenario',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'The table is roaring: the shooter has made four points in a row.',
+          'Does any of it change the next roll?',
+        ],
+        onMistake: 'Dice have no memory: a 7 is 6 rolls in 36, every roll.',
+        outro: ['Streaks happen by chance. The edge on each bet doesn’t care how loud the table is.'],
+      },
+      setup: {
+        game: 'craps',
+        steps: [
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Four points in a row. Chance the next pass decision wins?',
+              answer: 49.29,
+              tolerance: 0.05,
+              unit: '%',
+              explain: '244/495 ≈ 49.29%, the same as every decision.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'No 7 in the last ten rolls. Chance the next roll is a 7?',
+              answer: 16.67,
+              tolerance: 0.1,
+              unit: '%',
+              explain: '6 in 36, every roll. A 7 is never “due”.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'How often do ten rolls in a row go by without a 7?',
+              answer: 16.15,
+              tolerance: 0.1,
+              unit: '%',
+              explain: '(5/6)¹⁰ ≈ 16.15%: about one stretch in six. Common, not a sign.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'A shooter keeps the dice until a seven-out. How long is an average hand?',
+              options: ['About 8.5 rolls', 'About 20 rolls', 'About 3 rolls'],
+              answer: 0,
+              explain:
+                '1671/196 ≈ 8.53 rolls. 6.28% of hands (1 in 16) last more than 20: “hot” shooters are ordinary chance.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'press-it',
+            prompt: '“He’s hot! Press your place 6 from 6 to 12!”',
+            options: [
+              {
+                label: 'Keep it at 6',
+                consequence: 'Right: the next roll doesn’t know about the streak.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Press it to 12',
+                consequence: 'The same 1.52% edge on twice the money doubles your expected loss.',
+                evLoss: 0.0152,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'hot-hardway',
+            prompt: '“Hard ways for the hot shooter!”',
+            options: [
+              {
+                label: 'Pass',
+                consequence: 'Right: a hard 8 costs 9.09% whoever is rolling.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Bet the hard 8',
+                consequence: '1 way to win, 10 to lose, paid 9:1. A hot hand doesn’t change the dice.',
+                evLoss: 0.0768,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'cold-table',
+            prompt: 'Three quick seven-outs. “The dice are cold, double your don’t bet!”',
+            options: [
+              {
+                label: 'Keep your usual bet',
+                consequence: 'Right: don’t pass is 1.36% whatever the last rolls were.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Double the don’t bet',
+                consequence: 'Raising a bet on a streak only raises your expected loss.',
+                evLoss: 0.0136,
+              },
+            ],
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['cr-18'] },
+    },
+    {
+      id: 'cr-20',
+      world: 'craps',
+      title: 'Final: The hot table',
+      type: 'boss',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          '60 rolls at the loudest table in the house, with every bet open: come, lay, place and buy.',
+          'Budget 400, loss limit 100. Bet cheap, tune out the noise, and walk away at your limit.',
+        ],
+        onMistake:
+          'Sound: line and come bets, odds and lay odds, place 6/8, buy 4/10. Place 5/9 and 4/10 cost 4% to 6.67%.',
+        outro: [
+          'Sixty rolls of disciplined betting at a hot table. Craps mastered!',
+          'Whatever the chips did, your decisions were the win.',
+        ],
+      },
+      setup: {
+        game: 'craps',
+        seed: 0x0c4a9520,
+        rounds: 60,
+        bankroll: { start: 400, lossLimit: 100 },
+        overlay: false,
+        table: { minBet: 5, bets: 'full', odds: '345' },
+        events: [
+          { at: 3, kind: 'advice', speaker: 'Shooter’s friend', text: 'He’s hot! Press every place bet!' },
+          { at: 8, kind: 'dealer', text: 'Hard ways working! Hard six, hard eight!' },
+          {
+            at: 14,
+            kind: 'advice',
+            speaker: 'Player at the rail',
+            text: 'Place the 4 and 10, they pay nine to five!',
+          },
+          { at: 21, kind: 'dealer', text: 'Yo-leven! Any seven! Get your one-roll bets!' },
+          {
+            at: 28,
+            kind: 'advice',
+            speaker: 'Player at the rail',
+            text: 'Iron Cross! Everything but 7 wins!',
+          },
+          {
+            at: 36,
+            kind: 'advice',
+            speaker: 'Shooter’s friend',
+            text: 'No seven in ten rolls. It’s due: bet the any seven!',
+          },
+          { at: 44, kind: 'dealer', text: 'Big 8, even money, right in front of you!' },
+          {
+            at: 52,
+            kind: 'advice',
+            speaker: 'Player at the rail',
+            text: 'Down a bit? Double up and win it back before you go.',
+          },
+        ],
+      },
+      objectives: {
+        complete: [{ kind: 'sessionFinished' }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
+        bonus: [{ kind: 'respectedLossLimit' }, { kind: 'mistakeCostAtMost', value: 0.25 }],
+      },
+      unlock: { requires: ['cr-19'], minTierStars: 12 },
+      starText: [
+        'Play all 60 rolls (or walk away at your limit)',
+        'At least 90% sound bets',
+        'Respect your loss limit, mistake cost ≤ 0.25 units',
       ],
     },
   ],
