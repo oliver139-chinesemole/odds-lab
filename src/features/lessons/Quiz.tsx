@@ -85,8 +85,9 @@ export function QuestionCard({
         >
           <label className="flex flex-col gap-1">
             <span className="chip-label">Your answer{q.unit ? ` (${q.unit})` : ''}</span>
+            {/* No inputMode="decimal": the iPhone's decimal keypad has no minus key, and answers can be negative. */}
             <input
-              inputMode="decimal"
+              autoComplete="off"
               value={text}
               disabled={submitted}
               onChange={(e) => setText(e.target.value)}

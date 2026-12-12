@@ -315,9 +315,10 @@ function DrillRunner({
               <span className="chip-label">
                 Your answer{spot.numeric.unit ? ` (${spot.numeric.unit})` : ''}
               </span>
+              {/* No inputMode="decimal": the iPhone's decimal keypad has no minus key (counts go negative). */}
               <input
                 autoFocus
-                inputMode="decimal"
+                autoComplete="off"
                 value={numText}
                 disabled={!!answer}
                 onChange={(e) => setNumText(e.target.value)}
