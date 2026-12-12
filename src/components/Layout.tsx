@@ -80,7 +80,9 @@ export function Layout() {
               aria-label={`${SITE_NAME} home`}
             >
               <AceHead size={34} />
-              <span className="font-display text-2xl font-bold text-accent">{SITE_NAME}</span>
+              <span className="whitespace-nowrap font-display text-xl font-bold text-accent min-[380px]:text-2xl">
+                {SITE_NAME}
+              </span>
             </Link>
             <nav aria-label="Main" className="ml-4 hidden items-center gap-1 md:flex">
               {TABS.slice(1).map((t) => (
@@ -118,7 +120,9 @@ export function Layout() {
                 aria-controls="site-menu"
                 onClick={() => setMenuOpen((o) => !o)}
               >
-                <span aria-hidden="true">☰</span> Menu
+                <span aria-hidden="true">☰</span>
+                {/* Icon only on very narrow phones; the button's name stays "Menu". */}
+                <span className="max-[359px]:sr-only"> Menu</span>
               </button>
             </div>
           </div>

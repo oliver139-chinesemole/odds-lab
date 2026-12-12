@@ -121,7 +121,8 @@ export function StrategyChart({ table, rules }: { table: StrategyTable; rules: R
     up: 10,
   });
   const cell = cellOf(table, picked.r, picked.up);
-  const bust = dealerTable(rules.decks, rules.dealerHitsSoft17)[picked.up][DBUST];
+  // You decide after the dealer has checked for blackjack (when the rules have a peek).
+  const bust = dealerTable(rules.decks, rules.dealerHitsSoft17, rules.dealerPeeks)[picked.up][DBUST];
   const evs = Object.entries(cell.evs).sort((a, b) => (b[1] as number) - (a[1] as number)) as [
     ActionKey,
     number,
@@ -176,7 +177,11 @@ export function StrategyChart({ table, rules }: { table: StrategyTable; rules: R
               </li>
             ))}
           </ul>
-          <p className="text-sm">{strategyReason(picked.r.kind, picked.r.total, picked.up, best, bust)}</p>
+          <p className="text-sm">
+            {strategyReason(picked.r.kind, picked.r.total, picked.up, best, bust, {
+              peeked: rules.dealerPeeks,
+            })}
+          </p>
           <p className="text-xs text-muted">
             EV per unit bet, weighted over the two-card hands that make this total. Computed for:{' '}
             {table.rulesKey.split('|')[0]} decks.

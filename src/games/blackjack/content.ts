@@ -267,7 +267,7 @@ That's why basic strategy **stands on 12–16 against 4–6** (let the dealer ta
         options: ['The dealer busts', 'The dealer gets 17', 'Never', 'You get lucky on the next card'],
         answer: 0,
         explain:
-          'The dealer always finishes on 17+ or busts, so 15 only wins on a dealer bust (about 21% against a 10).',
+          'The dealer always finishes on 17+ or busts, so 15 only wins on a dealer bust: about 23% against a 10 once the dealer has checked for blackjack.',
       },
       {
         kind: 'choice',

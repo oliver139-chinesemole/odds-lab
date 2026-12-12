@@ -3,6 +3,7 @@ import { formatPercent } from '../core/format';
 import { shuffle, type Rng } from '../core/rng';
 import type { DrillPool, DrillSpot } from '../features/trainer/types';
 import { enumerateBaccarat } from '../games/baccarat/probability';
+import { basicsCountingPool, basicsSpreadPool } from './basicsPools';
 
 interface EVItem {
   id: string;
@@ -223,3 +224,28 @@ export const basicsEdgePool: DrillPool = {
       .find((i) => i.id === id)
       ?.build(() => 0.5).prompt ?? id,
 };
+
+/**
+ * The final exam (basics-18): every spot of the EV, house-edge, spread and counting pools, each
+ * built by its own pool, so a missed spot can be named from its id.
+ */
+const EXAM_SOURCES = [basicsEVPool, basicsEdgePool, basicsSpreadPool, basicsCountingPool];
+const examSource = (id: string) => EXAM_SOURCES.find((p) => p.ids!().includes(id)) ?? EXAM_SOURCES[0];
+
+export const basicsExamPool: DrillPool = {
+  id: 'basics-exam',
+  title: 'Probability exam',
+  drillKey: 'basics-exam',
+  ids: () => EXAM_SOURCES.flatMap((p) => p.ids!()),
+  fromId: (id, rng, context) => examSource(id).fromId!(id, rng, context),
+  label: (id) => examSource(id).label?.(id) ?? id,
+};
+
+/** Every Basics drill pool (registered in features/trainer/pools.ts). */
+export const BASICS_POOLS: DrillPool[] = [
+  basicsEVPool,
+  basicsEdgePool,
+  basicsSpreadPool,
+  basicsCountingPool,
+  basicsExamPool,
+];

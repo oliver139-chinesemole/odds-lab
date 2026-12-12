@@ -1,5 +1,5 @@
 /** Roulette bets, payouts and settlement. Probabilities are exact: pockets covered ÷ pockets. */
-import { frac, type Fraction } from '../../core/combinatorics';
+import { frac, fracMul, type Fraction } from '../../core/combinatorics';
 import { DOUBLE_ZERO, pocketCount, RED_NUMBERS, type WheelType } from './wheel';
 
 export type BetType =
@@ -54,6 +54,33 @@ export function betEV(type: BetType, wheel: WheelType): Fraction {
   const n = pocketCount(wheel);
   const k = BET_INFO[type].covers;
   return frac((BET_INFO[type].pays + 1) * k - n, n);
+}
+
+/**
+ * Zero rules for even-money bets (red, black, odd, even, low, high):
+ * - `laPartage`: a zero (or 00) takes only half the bet (on an American wheel this is "surrender");
+ * - `enPrison`: a zero holds the bet for the next spin: its color frees it (no win), the other color
+ *   loses it, and another zero keeps it waiting;
+ * - `enPrisonOnce`: the same, but a second zero loses it.
+ */
+export type EvenMoneyRule = 'standard' | 'laPartage' | 'enPrison' | 'enPrisonOnce';
+
+/**
+ * Exact EV per unit of an even-money bet under a zero rule. With n pockets, z zeros, 18 winning and
+ * 18 losing pockets, a held bet is worth V (net) where V = (18·0 − 18 + z·V′)/n; for `enPrison`
+ * V′ = V, so V = −18/(n − z) = −½; for `enPrisonOnce` V′ = −1.
+ */
+export function evenMoneyEV(wheel: WheelType, rule: EvenMoneyRule): Fraction {
+  const n = pocketCount(wheel);
+  const z = n - 36;
+  const onZero = {
+    standard: frac(-1),
+    laPartage: frac(-1, 2),
+    enPrison: frac(-18, n - z),
+    enPrisonOnce: frac(-18 - z, n),
+  }[rule];
+  // 18 wins (+1), 18 losses (−1) cancel; the zeros decide the edge.
+  return fracMul(frac(z, n), onZero);
 }
 
 export interface PlacedBet {

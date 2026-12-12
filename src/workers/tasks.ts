@@ -11,6 +11,7 @@ import { trialFactories } from './trials';
 import { baccaratStreakStats } from '../games/baccarat/streaks';
 import { buildStrategy } from '../games/blackjack/strategy';
 import { BlackjackSim, blackjackTrialFactory, countEdge } from '../games/blackjack/simulate';
+import { indexTable } from '../games/blackjack/indices';
 import { mulberry32 } from '../core/rng';
 import type { RuleConfig } from '../games/blackjack/rules';
 import { equity as pokerEquity } from '../games/poker/equity';
@@ -61,6 +62,7 @@ export const tasks = {
   bjStrategy: (rules: RuleConfig) => buildStrategy(rules),
   bjEdge,
   bjCount: countEdge,
+  bjIndexPlays: indexTable,
   bjDistribution,
   pokerEquity,
   rouletteSystems: simulateSystem,

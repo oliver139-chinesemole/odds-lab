@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fracToNumber } from '../../../core/combinatorics';
 import { formatChips, formatPercent, formatSigned } from '../../../core/format';
 import { formatSeed, mulberry32 } from '../../../core/rng';
 import { ChipSelector } from '../../../components/Chip';
@@ -10,39 +9,24 @@ import { announce } from '../../../store/announce';
 import { setSeed } from '../../../store/diagnostics';
 import { EMPTY_PRACTICE, useApp } from '../../../store/appStore';
 import { useDealDelay } from '../../../store/hooks';
+import { rollDice, type Roll } from '../engine';
 import {
-  big6EV,
-  fieldEV,
-  hardwayEV,
-  ODDS_PAYS,
-  oneRollEV,
-  passEV,
-  dontPassEV,
-  placeEV,
-  rollDice,
-  type Roll,
-} from '../engine';
+  BET_INFO,
+  CLASSIC_BETS,
+  FULL_BETS,
+  betEdge,
+  canPlace as allowed,
+  isSound,
+  room,
+  settleRoll,
+  type BetId,
+  type ComeBet,
+  type OddsRule,
+} from '../table';
 import { ClubDice, FeltPrint } from '../../../components/club/TablePieces';
 import { Chip } from '../../../components/Chip';
 import { playSound } from '../../../store/sound';
 import { emitDecision } from '../../../store/sessionLog';
-
-type BetId = 'pass' | 'dontpass' | 'odds' | 'place6' | 'place8' | 'field' | 'any7' | 'hard8' | 'yo' | 'big8';
-
-const INFO: Record<BetId, { label: string; pays: string; ev: () => number; hotkey?: string }> = {
-  pass: { label: 'Pass line', pays: '1:1', ev: () => fracToNumber(passEV()), hotkey: 'p' },
-  dontpass: { label: "Don't pass", pays: '1:1', ev: () => fracToNumber(dontPassEV()), hotkey: 'd' },
-  odds: { label: 'Odds (behind pass)', pays: 'true odds', ev: () => 0, hotkey: 'o' },
-  place6: { label: 'Place 6', pays: '7:6', ev: () => fracToNumber(placeEV(6)) },
-  place8: { label: 'Place 8', pays: '7:6', ev: () => fracToNumber(placeEV(8)) },
-  field: { label: 'Field', pays: '1:1 (2, 12: 2:1)', ev: () => fracToNumber(fieldEV(2)) },
-  big8: { label: 'Big 8', pays: '1:1', ev: () => fracToNumber(big6EV()) },
-  hard8: { label: 'Hard 8', pays: '9:1', ev: () => fracToNumber(hardwayEV(8)) },
-  any7: { label: 'Any seven', pays: '4:1', ev: () => fracToNumber(oneRollEV([7], 4)) },
-  yo: { label: 'Yo (11)', pays: '15:1', ev: () => fracToNumber(oneRollEV([11], 15)) },
-};
-/** Bets at or below the place-6/8 edge (≈1.52%) count as sound choices. */
-const SOUND: BetId[] = ['pass', 'dontpass', 'odds', 'place6', 'place8'];
 
 export interface CrapsSummary {
   rolls: number;
@@ -63,6 +47,10 @@ export interface CrapsTableProps {
   events?: TableEvent[];
   overlay?: boolean;
   recordPractice?: boolean;
+  /** Which bets the table offers: the original ten, or every bet (come, lay, place 4–10, buy 4/10). */
+  layout?: 'classic' | 'full';
+  /** Odds limit behind the line: a multiple of the line bet, or 3-4-5×. */
+  odds?: OddsRule;
   onDecision?: (d: DecisionLog) => void;
   onFinish?: (s: CrapsSummary) => void;
 }
@@ -76,15 +64,19 @@ export function CrapsTable({
   events = [],
   overlay = true,
   recordPractice,
+  layout = 'classic',
+  odds = 3,
   onDecision,
   onFinish,
 }: CrapsTableProps) {
+  const offered = layout === 'full' ? FULL_BETS : CLASSIC_BETS;
   const rng = useRef(mulberry32(seed));
   useEffect(() => setSeed(`craps session #${formatSeed(seed)}`), [seed]);
   const [chips, setChips] = useState(start);
   const [chip, setChip] = useState(Math.max(minBet, 5));
   const [bets, setBets] = useState<Partial<Record<BetId, number>>>({});
   const [point, setPoint] = useState<number | null>(null);
+  const [come, setCome] = useState<ComeBet[]>([]);
   const [last, setLast] = useState<{ roll: Roll; net: number; text: string } | null>(null);
   const [notes, setNotes] = useState<{ ok: boolean; text: string }[]>([]);
   const [history, setHistory] = useState<number[]>([]);
@@ -99,30 +91,26 @@ export function CrapsTable({
   const dealDelay = useDealDelay();
   const updateProgress = useApp((s) => s.updateProgress);
   const sound = useApp((s) => s.settings.sound);
-  const onTable = Object.values(bets).reduce((s, x) => s + (x ?? 0), 0);
+  const onComeBets = come.reduce((s, c) => s + c.amount, 0);
+  const onTable = Object.values(bets).reduce((s, x) => s + (x ?? 0), 0) + onComeBets;
   const activeEvents = events.filter((e) => e.at === n);
-  const passEdge = -fracToNumber(passEV());
+  const passEdge = betEdge('pass');
 
-  const canPlace = (id: BetId) => {
-    if ((id === 'pass' || id === 'dontpass') && point !== null) return false;
-    if (id === 'odds')
-      return point !== null && (bets.pass ?? 0) > 0 && (bets.odds ?? 0) < 3 * (bets.pass ?? 0);
-    return true;
-  };
+  const canPlace = (id: BetId) => offered.includes(id) && allowed(id, { point, bets, come }, odds);
 
   const add = useCallback(
     (id: BetId) => {
       if (phase !== 'play' || !canPlace(id)) return;
       setBets((b) => {
-        const room = chips - Object.values(b).reduce((s, x) => s + (x ?? 0), 0);
-        const cap = id === 'odds' ? 3 * (b.pass ?? 0) - (b.odds ?? 0) : Infinity;
-        const amt = Math.min(chip, room, cap);
+        const free = chips - Object.values(b).reduce((s, x) => s + (x ?? 0), 0) - onComeBets;
+        const cap = room(id, { point, bets: b, come }, odds);
+        const amt = Math.min(chip, free, cap);
         return amt > 0 ? { ...b, [id]: (b[id] ?? 0) + amt } : b;
       });
       if (sound) playSound('clack');
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [phase, chips, chip, point, bets.pass, bets.odds, sound],
+    [phase, chips, chip, point, bets, come, onComeBets, odds, sound],
   );
 
   const finish = useCallback(
@@ -149,9 +137,9 @@ export function CrapsTable({
     for (const [id, amt] of Object.entries(bets) as [BetId, number][]) {
       const added = amt - (graded.current[id] ?? 0);
       if (added <= 0) continue;
-      const edge = -INFO[id].ev();
+      const edge = betEdge(id);
       expected.current -= edge * added;
-      const ok = SOUND.includes(id);
+      const ok = isSound(id);
       const log: DecisionLog = {
         spot: `bet:${id}`,
         choice: id,
@@ -167,11 +155,11 @@ export function CrapsTable({
         ok
           ? {
               ok: true,
-              text: `✓ ${INFO[id].label}: ${edge === 0 ? '0% house edge, the best bet in the casino' : `${formatPercent(edge)} house edge, one of the cheapest bets`}.`,
+              text: `✓ ${BET_INFO[id].label}: ${edge === 0 ? '0% house edge, the best bet in the casino' : `${formatPercent(edge)} house edge, one of the cheapest bets`}.`,
             }
           : {
               ok: false,
-              text: `✗ ${INFO[id].label}: ${formatPercent(edge)} house edge. The pass line costs ${formatPercent(passEdge)} and odds cost 0%.`,
+              text: `✗ ${BET_INFO[id].label}: ${formatPercent(edge)} house edge. The pass line costs ${formatPercent(passEdge)} and odds cost 0%.`,
             },
       );
     }
@@ -180,92 +168,18 @@ export function CrapsTable({
     setPhase('rolling');
     const r = rollDice(rng.current);
     const resolve = () => {
-      let net = 0;
-      const nb: Partial<Record<BetId, number>> = { ...bets };
-      const pay = (id: BetId, mult: number) => {
-        const a = nb[id] ?? 0;
-        if (!a) return;
-        net += a * mult;
-        nb[id] = 0;
-        graded.current[id] = 0; // the bet came off the table; new chips there get graded again
-      };
-      const lose = (id: BetId) => pay(id, -1);
-      const keepWin = (id: BetId, mult: number) => {
-        const a = nb[id] ?? 0;
-        if (a) net += a * mult;
-      };
+      const settled = settleRoll({ point, bets, come }, r);
+      // Bets that came off the table: new chips there get graded again.
+      for (const id of settled.off) graded.current[id] = 0;
+      const { text } = settled;
       const s = r.sum;
-      let text: string;
-      // One-roll bets
-      if (nb.field) {
-        if (s === 2 || s === 12) pay('field', 2);
-        else if ([3, 4, 9, 10, 11].includes(s)) pay('field', 1);
-        else lose('field');
-      }
-      if (nb.any7) {
-        if (s === 7) pay('any7', 4);
-        else lose('any7');
-      }
-      if (nb.yo) {
-        if (s === 11) pay('yo', 15);
-        else lose('yo');
-      }
-      // Hard 8
-      if (nb.hard8) {
-        if (s === 8 && r.d1 === 4) pay('hard8', 9);
-        else if (s === 8 || s === 7) lose('hard8');
-      }
-      if (nb.big8) {
-        if (s === 8) pay('big8', 1);
-        else if (s === 7) lose('big8');
-      }
-      let newPoint = point;
-      if (point === null) {
-        if (s === 7 || s === 11) {
-          pay('pass', 1);
-          lose('dontpass');
-          text = `${s} on the come-out: pass wins.`;
-        } else if (s === 2 || s === 3 || s === 12) {
-          lose('pass');
-          if (s === 12) text = '12: craps. Pass loses, don’t pass pushes.';
-          else {
-            pay('dontpass', 1);
-            text = `${s}: craps. Pass loses, don’t pass wins.`;
-          }
-        } else {
-          newPoint = s;
-          text = `The point is ${s}.`;
-        }
-        // Place bets are off on the come-out roll.
-      } else {
-        if (s === point) {
-          const [a, b] = ODDS_PAYS[point];
-          pay('pass', 1);
-          pay('odds', a / b);
-          lose('dontpass');
-          newPoint = null;
-          text = `${s}: point made! Pass and odds win.`;
-        } else if (s === 7) {
-          lose('pass');
-          lose('odds');
-          pay('dontpass', 1);
-          lose('place6');
-          lose('place8');
-          newPoint = null;
-          text = '7: seven out. Pass, odds and place bets lose; don’t pass wins.';
-        } else text = `${s}: no decision on the line.`;
-        if (s === 6 && nb.place6) keepWin('place6', 7 / 6);
-        if (s === 8 && nb.place8) keepWin('place8', 7 / 6);
-      }
-      net = Math.round(net * 100) / 100;
+      const net = Math.round(settled.net * 100) / 100;
       const after = Math.round((chips + net) * 100) / 100;
-      const cleaned = Object.fromEntries(Object.entries(nb).filter(([, v]) => v)) as Partial<
-        Record<BetId, number>
-      >;
       // Chips on the table are not in `chips`; only settled results move it.
-      setBets(cleaned);
+      setBets(settled.state.bets);
+      setCome(settled.state.come);
       setChips(after);
-      setPoint(newPoint);
+      setPoint(settled.state.point);
       setLast({ roll: r, net, text });
       setHistory((h) => [s, ...h].slice(0, 20));
       const done = n + 1;
@@ -306,6 +220,7 @@ export function CrapsTable({
     passEdge,
     onDecision,
     point,
+    come,
     chips,
     n,
     recordPractice,
@@ -321,9 +236,7 @@ export function CrapsTable({
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || phase !== 'play') return;
       const k = e.key.toLowerCase();
-      const id = (Object.entries(INFO) as [BetId, (typeof INFO)[BetId]][]).find(
-        ([, v]) => v.hotkey === k,
-      )?.[0];
+      const id = offered.find((b) => BET_INFO[b].hotkey === k);
       if (id) add(id);
       else if (k === 'enter' || k === ' ') {
         if (
@@ -337,11 +250,12 @@ export function CrapsTable({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, add, roll]);
+  }, [phase, add, roll, offered]);
 
   const betBtn = (id: BetId) => {
     const amt = bets[id];
-    const edge = -INFO[id].ev();
+    const edge = betEdge(id);
+    const info = BET_INFO[id];
     return (
       <button
         key={id}
@@ -352,11 +266,10 @@ export function CrapsTable({
         className="bet-spot min-h-[56px] p-2 text-left text-sm disabled:opacity-40"
       >
         <span className="font-bold">
-          {INFO[id].label}{' '}
-          {INFO[id].hotkey && <kbd className="text-xs opacity-70">{INFO[id].hotkey.toUpperCase()}</kbd>}
+          {info.label} {info.hotkey && <kbd className="text-xs opacity-70">{info.hotkey.toUpperCase()}</kbd>}
         </span>
         <span className="block text-xs opacity-80">
-          pays {INFO[id].pays}
+          pays {info.pays}
           {overlay && ` · edge ${formatPercent(edge)}`}
         </span>
         {amt ? (
@@ -428,26 +341,19 @@ export function CrapsTable({
         </div>
         <FeltPrint
           lines={[
-            `PASS LINE PAYS ${INFO.pass.pays.replace(':', ' TO ')} · ODDS PAY TRUE ODDS`,
+            `PASS LINE PAYS ${BET_INFO.pass.pays.replace(':', ' TO ')} · ODDS PAY TRUE ODDS`,
             'SEVEN OUT ENDS THE ROUND',
           ]}
         />
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {(
-            [
-              'pass',
-              'dontpass',
-              'odds',
-              'place6',
-              'place8',
-              'field',
-              'big8',
-              'hard8',
-              'any7',
-              'yo',
-            ] as BetId[]
-          ).map(betBtn)}
-        </div>
+        {come.length > 0 && (
+          <p className="text-sm" data-testid="come-bets">
+            <strong>On the numbers:</strong>{' '}
+            {come
+              .map((c) => `${c.side === 'do' ? 'come' : 'don’t come'} ${c.amount} on ${c.point}`)
+              .join(' · ')}
+          </p>
+        )}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{offered.map(betBtn)}</div>
       </div>
       {notes.length > 0 && (
         <ul className="space-y-1">
@@ -510,8 +416,14 @@ export function CrapsTable({
         </div>
       )}
       <p className="text-xs text-muted">
-        Keys: <kbd>P</kbd> pass · <kbd>D</kbd> don’t pass · <kbd>O</kbd> odds (up to 3× pass) ·{' '}
-        <kbd>Enter</kbd> roll. Place bets are off on the come-out roll.
+        Keys: <kbd>P</kbd> pass · <kbd>D</kbd> don’t pass · <kbd>O</kbd> odds (
+        {odds === '345' ? '3-4-5×' : `up to ${odds}× pass`}) ·{' '}
+        {layout === 'full' && (
+          <>
+            <kbd>L</kbd> lay odds · <kbd>C</kbd> come ·{' '}
+          </>
+        )}
+        <kbd>Enter</kbd> roll. Place{layout === 'full' ? ' and buy' : ''} bets are off on the come-out roll.
       </p>
     </div>
   );

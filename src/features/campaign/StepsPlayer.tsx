@@ -1,10 +1,12 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { parseCards } from '../../core/cards';
+import { mulberry32, shuffle } from '../../core/rng';
 import { Hand } from '../../components/PlayingCard';
 import { Loading } from '../../components/ui';
 import { DEMOS } from '../lessons/demos';
 import { renderInline } from '../lessons/Markdown';
 import { QuestionCard } from '../lessons/Quiz';
+import type { QuizQuestion } from '../lessons/types';
 import type { DecisionLog } from '../trainer/types';
 import { CoachBubble } from './Coach';
 import { DEAL_RENDERERS } from './players';
@@ -23,6 +25,36 @@ export function choiceIsCorrect(step: Extract<LevelStep, { kind: 'choice' }>, in
   if (step.options.some((o) => o.best)) return !!opt.best;
   const min = Math.min(...step.options.map((o) => o.evLoss));
   return opt.evLoss <= min + CLOSE_CALL;
+}
+
+/**
+ * The order a step's options are shown in: a shuffle seeded by the level and step, so the right
+ * answer isn't always in the same place (much of the data lists it first) yet every retry looks the
+ * same. Grading still uses the data's own indices.
+ */
+export function optionOrder(key: string, n: number): number[] {
+  let h = 2166136261;
+  for (let k = 0; k < key.length; k++) h = Math.imul(h ^ key.charCodeAt(k), 16777619);
+  return shuffle(
+    Array.from({ length: n }, (_, k) => k),
+    mulberry32(h >>> 0),
+  );
+}
+
+/** A question as shown: choice options in their shown order, with the answer index following them. */
+export function shownQuestion(q: QuizQuestion, key: string): QuizQuestion {
+  if (q.kind !== 'choice') return q;
+  const order = optionOrder(key, q.options.length);
+  return { ...q, options: order.map((k) => q.options[k]), answer: order.indexOf(q.answer) };
+}
+
+/** An answer in words for the decision log: the option's label, or the number with its unit. */
+export function answerText(q: QuizQuestion, answer: number): string {
+  if (q.kind === 'choice') return q.options[answer] ?? String(answer);
+  if (!Number.isFinite(answer)) return 'not a number';
+  if (q.unit === '%') return `${answer}%`;
+  if (q.unit === '$') return answer < 0 ? `−$${-answer}` : `$${answer}`;
+  return q.unit ? `${answer} ${q.unit}` : String(answer);
 }
 
 function ScriptedHand({ level, index }: { level: LevelDef; index?: number }) {
@@ -73,6 +105,9 @@ export function StepsPlayer({
   };
   if (!step) return null;
   const Demo = step.kind === 'say' && step.demo ? DEMOS[step.demo] : null;
+  const shownKey = `${level.id}:${i}`;
+  const q = step.kind === 'question' ? shownQuestion(step.q, shownKey) : null;
+  const order = step.kind === 'choice' ? optionOrder(shownKey, step.options.length) : [];
   const DealRenderer = step.kind === 'deal' ? DEAL_RENDERERS[level.setup.game] : null;
 
   return (
@@ -131,14 +166,14 @@ export function StepsPlayer({
           <ScriptedHand level={level} index={step.hand} />
           <QuestionCard
             key={i}
-            q={step.q}
+            q={q!}
             onAnswered={(correct, answer) => {
               setAnswered({ correct });
               react(correct);
               emitDecision(onDecision, {
                 spot: step.spot ?? `${level.id}-q${i}`,
-                choice: String(answer),
-                bestChoice: String(step.q.answer),
+                choice: answerText(q!, answer),
+                bestChoice: answerText(q!, q!.answer),
                 evLoss: correct ? 0 : (step.evLoss ?? 0),
                 timeMs: performance.now() - started.current,
                 correct,
@@ -164,7 +199,8 @@ export function StepsPlayer({
           <ScriptedHand level={level} index={step.hand} />
           <p className="text-lg font-semibold">{renderInline(step.prompt)}</p>
           <div className="grid gap-2">
-            {step.options.map((o, k) => {
+            {order.map((k, shown) => {
+              const o = step.options[k];
               const picked = answered?.consequence === o.consequence;
               const good = choiceIsCorrect(step, k);
               return (
@@ -208,7 +244,7 @@ export function StepsPlayer({
                         : 'bg-goldFill text-onAccent'
                     }`}
                   >
-                    {answered ? (good ? '✓' : picked ? '✗' : '·') : String.fromCharCode(65 + k)}
+                    {answered ? (good ? '✓' : picked ? '✗' : '·') : String.fromCharCode(65 + shown)}
                   </span>
                   {o.label}
                 </button>

@@ -1,5 +1,5 @@
 /** Basics world scenery: chalkboards with chalk drawings (a die, a coin, a bell curve, fractions, tallies). */
-import { awayFromRoad } from '../layout';
+import { awayFromRoad, type MapPoint } from '../layout';
 
 const CHALK = 'rgb(var(--world-2) / 0.6)';
 const line = {
@@ -88,7 +88,7 @@ const board = (cx: number, y: number, k: number, wide: boolean) => {
   );
 };
 
-export default function BasicsScenery({ height }: { height: number }) {
+export default function BasicsScenery({ height, points }: { height: number; points: MapPoint[] }) {
   const rows = Math.ceil(height / 340);
   return (
     <g aria-hidden="true">
@@ -98,7 +98,7 @@ export default function BasicsScenery({ height }: { height: number }) {
         const outer = k >= rows;
         const y = 250 + i * 340 + (outer ? 170 : 0);
         if (k > 0 && y + 60 > height) return null;
-        const side = outer ? (i % 2 ? 1 : -1) : awayFromRoad(y);
+        const side = outer ? (i % 2 ? 1 : -1) : awayFromRoad(y, points);
         return board(200 + side * (outer ? 350 : 150), y, k, outer);
       })}
       {/* loose chalk marks in the gaps */}

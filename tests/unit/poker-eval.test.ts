@@ -92,12 +92,12 @@ describe('speed', () => {
         hands[i * 7 + k] = c;
       }
     }
-    // Best of three runs: other test files run in parallel and compete for the CPU.
+    // Best of five runs: other test files (the exact matchup table among them) run in parallel and compete for the CPU.
     let best = 0;
     let x = 0;
     // Callers (equity, bots, grid script) reuse one buffer per hand, so benchmark that way.
     const buf = new Int32Array(7);
-    for (let run = 0; run < 3; run++) {
+    for (let run = 0; run < 5; run++) {
       const t0 = performance.now();
       for (let i = 0; i < N; i++) {
         const o = i * 7;

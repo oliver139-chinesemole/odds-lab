@@ -1,3 +1,5 @@
 dist
 node_modules
 src/games/poker/data/*.json
+.claude
+src/features/campaign/levels/meta.generated.json

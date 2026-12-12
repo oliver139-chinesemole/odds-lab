@@ -58,3 +58,15 @@ describe('world map scenery', () => {
     for (const w of WORLDS) expect(SCENERY[w.id as WorldId], w.id).toBeDefined();
   });
 });
+
+import { LEARNING_PATH } from '../../src/pages/homePath';
+
+describe("Home's learning path follows the campaign worlds", () => {
+  it('lists every world except the Casino Night finale, in world order', () => {
+    expect(LEARNING_PATH.map((s) => s.world)).toEqual(
+      WORLDS.filter((w) => w.id !== 'casino-night').map((w) => w.id),
+    );
+    expect(LEARNING_PATH.map((s) => s.world)).toContain('craps');
+    for (const s of LEARNING_PATH) expect(s.note.length).toBeGreaterThan(5);
+  });
+});

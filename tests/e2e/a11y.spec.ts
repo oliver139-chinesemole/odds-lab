@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { META, tierOf } from './helpers';
 import { expect, test } from '@playwright/test';
 
 const ROUTES = [
@@ -34,6 +35,8 @@ const ROUTES = [
   '/responsible-gambling',
   '/about',
   '/privacy',
+  '/certificate',
+  '/certificate/advanced',
   '/placement',
   '/practice',
 ];
@@ -159,3 +162,69 @@ test('interactive states have no serious violations', async ({ page }) => {
   await check('lesson level');
   expect(problems, problems.join('\n')).toEqual([]);
 });
+
+/**
+ * The expansion's levels with everything unlocked (every level at ★★★, so each map also shows its
+ * folded tiers): per world, the tier bosses, each tier's first level and one level of each type.
+ */
+const TIER_ROUTES = [
+  ...new Set(
+    META.flatMap((w) => {
+      const added = w.levels.filter((l) => l.tier);
+      const picks = [
+        ...added.filter((l) => l.type === 'boss'),
+        ...added.filter((l, i) => i === 0 || tierOf(added[i - 1]) !== tierOf(l)),
+        ...['lesson', 'drill', 'scenario'].flatMap((t) => added.filter((l) => l.type === t).slice(0, 1)),
+      ];
+      return [`/campaign/${w.id}`, ...picks.map((l) => `/campaign/${w.id}/${l.id}`)];
+    }),
+  ),
+];
+
+for (const theme of ['dark', 'light'] as const) {
+  for (const motion of ['on', 'off'] as const)
+    test(`expansion levels unlocked: no serious violations (${theme} theme, reduced motion ${motion})`, async ({
+      page,
+    }) => {
+      test.setTimeout(600_000);
+      const levels = Object.fromEntries(
+        META.flatMap((w) => w.levels).map((l) => [
+          l.id,
+          { stars: 3, bestAccuracy: 1, completions: 1, lastPlayed: 0 },
+        ]),
+      );
+      await page.addInitScript(
+        ([theme, motion, levels]) => {
+          localStorage.setItem(
+            'oddslab:v1',
+            JSON.stringify({
+              version: 1,
+              state: {
+                ageGate: 'adult',
+                settings: { theme, reducedMotion: motion },
+                progress: { campaign: { levels, badges: [] } },
+              },
+            }),
+          );
+        },
+        [theme, motion, levels] as const,
+      );
+      const problems: string[] = [];
+      for (const route of TIER_ROUTES) {
+        await page.goto(route);
+        await page.waitForLoadState('networkidle');
+        await page.waitForTimeout(400);
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+          .analyze();
+        for (const v of results.violations.filter((x) => x.impact === 'serious' || x.impact === 'critical'))
+          problems.push(
+            `${route} [${v.impact}] ${v.id}: ${v.nodes
+              .slice(0, 3)
+              .map((n) => n.target.join(' '))
+              .join(' | ')}`,
+          );
+      }
+      expect(problems, problems.join('\n')).toEqual([]);
+    });
+}

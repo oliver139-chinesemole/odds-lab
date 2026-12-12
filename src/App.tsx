@@ -48,6 +48,7 @@ export const routes = [
           ]),
           { path: '/explorer', element: s(<Explorer />) },
           { path: '/certificate', element: s(<Certificate />) },
+          { path: '/certificate/advanced', element: s(<Certificate kind="advanced" />) },
           { path: '/bankroll', element: s(<Bankroll />) },
           { path: '/progress', element: s(<Progress />) },
           { path: '/glossary', element: s(<Glossary />) },

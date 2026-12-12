@@ -20,7 +20,7 @@ These come from Oliver's specs and decisions. Don't break them without asking hi
 
 1. No real-money features, deposits, ads, affiliate links or links to gambling operators.
 2. No accounts, backend or analytics. Progress lives only in the browser (`localStorage` key `oddslab:v1`).
-3. Don't change the star-grading rule: **stars come from the decision log only**, never from chips won or lost (`src/features/campaign/grading.ts`).
+3. Don't change the star-grading rule: **stars come from the decision log only**, never from chips won or lost (`src/features/campaign/grading.ts`). Since 2026-12-11 (approved by Oliver) ★ also needs at least 50% of graded decisions right (`PASS_ACCURACY`); below that a run earns 0 stars and unlocks nothing. Levels with no graded decisions count as 100%.
 4. No custom domain unless Oliver asks for one.
 5. Keep the age gate, the footer notice and the Responsible Gambling page.
 6. Don't invent facts. Never invent phone numbers for other countries. The US helpline (1-800-MY-RESET, checked against ncpgambling.org in December 2026) is the only number on the site.
@@ -30,7 +30,7 @@ These come from Oliver's specs and decisions. Don't break them without asking hi
 7. **Compute, don't copy.** Every probability, edge or EV shown on the site must come from an engine (exact enumeration or recursion, or a seeded Monte Carlo that shows its sample size and confidence interval). Never type in a number from a table.
 8. **Tests before UI.** New math gets a unit test first.
 9. **No `Math.random`.** All randomness goes through the seeded `mulberry32` in `src/core/rng.ts`; ESLint enforces this. Seeds are shown in the UI so any hand can be replayed.
-10. **Every number in lesson or level text must be audited.** `tests/unit/content-audit.test.ts` scans lessons, quizzes, derivations and campaign levels for percentages, decimals, "1 in N" and comma-grouped counts. Each one needs an entry: `engine(...)` (recomputed and compared at the precision shown), `arith(...)` (worked out from other numbers in the same text) or `given('reason')`. Add the entry in the same change as the text, or the test fails.
+10. **Every number in lesson or level text must be audited.** `tests/unit/content-audit.test.ts` scans lessons, quizzes, derivations and campaign levels for percentages, decimals, "1 in N" and comma-grouped counts. The entries live in one table per world, `tests/unit/audit/<world>.ts`. Each one needs an entry: `engine(...)` (recomputed and compared at the precision shown), `arith(...)` (worked out from other numbers in the same text) or `given('reason')`. Add the entry in the same change as the text, or the test fails.
 
 **Git and GitHub rules**
 
@@ -162,9 +162,12 @@ tests/unit, tests/e2e, tests/live
 **Add a campaign level**
 
 1. Add an entry to the world's file in `src/features/campaign/levels/`. Levels are data (`LevelDef`).
-2. To insert a level without re-locking anyone's progress, make it a side level: give it `requires: [previous]` and leave the next level's `requires` unchanged (see `pk-ranges`).
-3. Audit any numbers in its text in `content-audit.test.ts`.
-4. `tests/unit/campaign.test.ts` checks that it can run from data alone.
+2. To insert a level without re-locking anyone's progress, make it a side level: give it `requires: [previous]` and leave the next level's `requires` unchanged (see `pk-ranges`). Never edit an existing level's `requires` or `minWorldStars`.
+3. Tiers: a level without `tier` is Beginner. An Intermediate or Advanced tier is a run of levels after the previous tier's boss: its first level `requires` that boss, and it ends with its own boss, which may need `minTierStars` (stars in that tier only). Each added tier can have a badge in the world's `tierBadges`. Lessons and scenarios outside Beginner grade at least 5 decisions.
+4. Audit any numbers in its text in the world's table, `tests/unit/audit/<world>.ts` (`content-audit.test.ts` merges the tables and runs the checks).
+5. `tests/unit/campaign.test.ts` checks that it can run from data alone, and the tier rules.
+6. Run `npm run gen:levels`. Home and the header read generated level metadata (`levels/meta.generated.json`, via `levels/rules.ts`) so that level content loads only with the campaign pages; `tests/unit/level-meta.test.ts` fails when it is stale. Don't import `levels/index.ts` (the full content) from anything in the app shell.
+7. A new drill pool goes in its game's pool list (`BASICS_POOLS`, `BACCARAT_POOLS`, …); `src/features/trainer/pools.ts` registers them all.
 
 **Add a page**
 

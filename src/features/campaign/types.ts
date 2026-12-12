@@ -57,11 +57,19 @@ export type Condition =
 /** All conditions must hold. */
 export type Objective = Condition[];
 
+/**
+ * Campaign tiers. Every level from before the expansion is Beginner (`tier` left out). In a world,
+ * each tier is a contiguous run of levels that ends with its boss (the tier's checkpoint).
+ */
+export type Tier = 'beginner' | 'intermediate' | 'advanced';
+
 export interface LevelDef {
   id: string;
   world: WorldId;
   title: string;
   type: 'lesson' | 'drill' | 'scenario' | 'boss';
+  /** Missing means 'beginner'. */
+  tier?: Tier;
   coach: { intro: string[]; onMistake?: string; outro: string[] };
   setup: {
     game: CampaignGame;
@@ -80,9 +88,20 @@ export interface LevelDef {
     table?: { minBet?: number; maxBet?: number; sideBets?: boolean; decks?: number; [k: string]: unknown };
   };
   objectives: { complete: Objective; accuracy: Objective; bonus: Objective };
-  unlock: { requires: string[]; minWorldStars?: number };
+  unlock: {
+    requires: string[];
+    minWorldStars?: number;
+    /** Stars needed in this level's own tier of its world (for tier checkpoint bosses). */
+    minTierStars?: number;
+  };
   /** Short description of the stars, shown before playing. */
   starText?: [string, string, string];
+}
+
+export interface BadgeDef {
+  id: string;
+  name: string;
+  description: string;
 }
 
 export interface WorldDef {
@@ -91,9 +110,19 @@ export interface WorldDef {
   subtitle: string;
   /** Drill keys whose spaced-repetition weights feed the "Weak spot" button, with the pool to draw from. */
   weakSpot?: { pool: string; drillKey: string };
-  badge: { id: string; name: string; description: string; rule: 'all3Star' | 'drills3Star' };
+  /** The world badge. Its rule counts Beginner levels only, so new tiers never change what it means. */
+  badge: BadgeDef & { rule: 'all3Star' | 'drills3Star' };
+  /** One badge per added tier, earned by clearing (★ or better) every level of that tier. */
+  tierBadges?: Partial<Record<Exclude<Tier, 'beginner'>, BadgeDef>>;
   levels: LevelDef[];
 }
+
+/**
+ * What the app shell needs about a level (Home, the header's rank, unlocks, badges): everything but
+ * the content. Generated into levels/meta.generated.json, so level text loads with the campaign pages.
+ */
+export type LevelMeta = Pick<LevelDef, 'id' | 'world' | 'title' | 'type' | 'tier' | 'unlock'>;
+export type WorldMeta = Omit<WorldDef, 'levels'> & { levels: LevelMeta[] };
 
 /** Everything grading needs, collected while a level is played. */
 export interface SessionLog {

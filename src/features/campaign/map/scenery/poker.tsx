@@ -1,5 +1,5 @@
 /** Hold'em world scenery: felt tables with five community cards, a dealer button and small chip stacks. */
-import { awayFromRoad } from '../layout';
+import { awayFromRoad, type MapPoint } from '../layout';
 
 const BOARDS = [
   ['K♠', '9♥', '9♣', '4♦', '2♠'],
@@ -79,7 +79,7 @@ const table = (cx: number, y: number, k: number, outer: boolean) => {
   );
 };
 
-export default function PokerScenery({ height }: { height: number }) {
+export default function PokerScenery({ height, points }: { height: number; points: MapPoint[] }) {
   const rows = Math.ceil(height / 380);
   return (
     <g aria-hidden="true">
@@ -89,7 +89,7 @@ export default function PokerScenery({ height }: { height: number }) {
         const outer = k >= rows;
         const y = 250 + i * 380 + (outer ? 190 : 0);
         if (k > 0 && y + 80 > height) return null;
-        const side = outer ? (i % 2 ? 1 : -1) : awayFromRoad(y);
+        const side = outer ? (i % 2 ? 1 : -1) : awayFromRoad(y, points);
         return table(200 + side * (outer ? 370 : 166), y, k, outer);
       })}
       {Array.from({ length: Math.ceil((height - 170) / 320) }, (_, i) => (

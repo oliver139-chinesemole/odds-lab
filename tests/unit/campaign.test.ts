@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { cardCode, parseCards } from '../../src/core/cards';
 import { mulberry32 } from '../../src/core/rng';
 import { basicsEdgePool, basicsEVPool } from '../../src/content/basicsDrills';
-import { gradeSession } from '../../src/features/campaign/grading';
+import { gradeSession, oneStarText, PASS_ACCURACY } from '../../src/features/campaign/grading';
+import {
+  answerText,
+  choiceIsCorrect,
+  optionOrder,
+  shownQuestion,
+} from '../../src/features/campaign/StepsPlayer';
+import { awayFromRoad, nodePositions } from '../../src/features/campaign/map/layout';
+import { resultsLook } from '../../src/components/club/Results';
 import { allLevels, getLevel, isUnlocked, WORLDS, earnedBadges } from '../../src/features/campaign/levels';
 import { scriptedBaccaratRounds } from '../../src/features/campaign/scripted';
 import type { SessionLog } from '../../src/features/campaign/types';
@@ -18,7 +26,7 @@ import { DEFAULT_RULES } from '../../src/games/blackjack/rules';
 import type { DecisionLog } from '../../src/features/trainer/types';
 import { enumerateBaccarat } from '../../src/games/baccarat/probability';
 import { gradeBaccaratBets } from '../../src/games/baccarat/components/BaccaratTable';
-import { EMPTY_PROGRESS } from '../../src/store/appStore';
+import { EMPTY_PROGRESS, type ProgressState, type Stars } from '../../src/store/appStore';
 
 const KNOWN_DEMOS = Object.keys(DEMOS);
 const GAMES_WITH_BOSS = Object.keys(BOSS_PLAYERS);
@@ -118,6 +126,205 @@ describe('grading: stars come from decisions, not chips', () => {
   });
 });
 
+describe('grading: ★ needs at least 50% of decisions right (approved 2026-12-11)', () => {
+  /** n decisions, the first `right` of them correct. */
+  const mixed = (n: number, right: number): DecisionLog[] =>
+    good(n).map((d, i) => (i < right ? d : { ...d, choice: 'tie', correct: false, evLoss: 0.1 }));
+  const lesson = getLevel('basics-01')!; // complete: [] (finish the level)
+  const run = (decisions: DecisionLog[], extra: Partial<SessionLog> = {}) =>
+    gradeSession(lesson, { levelId: lesson.id, decisions, hintsUsed: 0, roundsCompleted: 3, ...extra });
+  /** What LevelRunner stores: the best stars ever earned on the level. */
+  const store = (p: ProgressState, levelId: string, stars: Stars): ProgressState => {
+    const old = p.campaign.levels[levelId];
+    const entry = {
+      stars: Math.max(old?.stars ?? 0, stars) as Stars,
+      bestAccuracy: 1,
+      completions: 1,
+      lastPlayed: 0,
+    };
+    return { ...p, campaign: { ...p.campaign, levels: { ...p.campaign.levels, [levelId]: entry } } };
+  };
+
+  it('the floor is 50%', () => expect(PASS_ACCURACY).toBe(0.5));
+  it('all wrong: 0 stars, and the next level stays locked', () => {
+    const g = run(mixed(3, 0));
+    expect(g.stars).toBe(0);
+    expect(g.checks.complete).toBe(false);
+    const p = store(EMPTY_PROGRESS, lesson.id, g.stars);
+    expect(isUnlocked(getLevel('basics-02')!, p)).toBe(false);
+  });
+  it('below 50% (1 of 3, 4 of 10): 0 stars, even with a big chip win', () => {
+    expect(run(mixed(3, 1)).stars).toBe(0);
+    expect(run(mixed(10, 4), { chips: { start: 100, end: 900, expected: -2 } }).stars).toBe(0);
+  });
+  it('exactly 50% earns ★ and unlocks the next level', () => {
+    const g = run(mixed(4, 2));
+    expect(g.accuracy).toBe(0.5);
+    expect(g.stars).toBe(1);
+    expect(isUnlocked(getLevel('basics-02')!, store(EMPTY_PROGRESS, lesson.id, g.stars))).toBe(true);
+  });
+  it('the floor also applies to drills and boss tables', () => {
+    const drill = getLevel('bac-02')!;
+    const d = (right: number) =>
+      gradeSession(drill, {
+        levelId: drill.id,
+        decisions: mixed(10, right),
+        hintsUsed: 0,
+        roundsCompleted: 10,
+      }).stars;
+    expect(d(4)).toBe(0);
+    expect(d(5)).toBe(1);
+    const boss = getLevel('bac-06')!;
+    const log: SessionLog = {
+      levelId: boss.id,
+      decisions: mixed(50, 20),
+      hintsUsed: 0,
+      roundsCompleted: 50,
+      roundsPlanned: 50,
+    };
+    expect(gradeSession(boss, log).stars).toBe(0);
+  });
+  it('a level with no graded decisions counts as 100% accurate, so it is never blocked', () => {
+    const g = run([]);
+    expect(g.accuracy).toBe(1);
+    expect(g.checks.complete).toBe(true);
+    expect(g.stars).toBeGreaterThanOrEqual(1);
+  });
+  it('a failed replay never lowers stars already earned', () => {
+    const p = store(store(EMPTY_PROGRESS, lesson.id, 3), lesson.id, run(mixed(3, 0)).stars);
+    expect(p.campaign.levels[lesson.id].stars).toBe(3);
+  });
+  it('the ★ requirement text names the floor, with or without custom star text', () => {
+    expect(oneStarText(lesson)).toBe('Finish the level with at least 50% of decisions right');
+    expect(oneStarText(getLevel('cn-01')!)).toMatch(
+      /^Play at least 2 table sessions.* 50% of decisions right$/,
+    );
+  });
+  it('missed lesson answers are logged in words, not option indices', () => {
+    const choice = { kind: 'choice' as const, prompt: '?', options: ['25%', '50%'], answer: 1, explain: '' };
+    expect(answerText(choice, 0)).toBe('25%');
+    const num = { kind: 'numeric' as const, prompt: '?', answer: 16.67, tolerance: 0.1, explain: '' };
+    expect(answerText({ ...num, unit: '%' }, 16.67)).toBe('16.67%');
+    expect(answerText({ ...num, unit: '$' }, -5)).toBe('−$5');
+    expect(answerText({ ...num, unit: 'units' }, 0.5)).toBe('0.5 units');
+    expect(answerText(num, Number.NaN)).toBe('not a number');
+  });
+  it("Ace's results look follows decision accuracy only", () => {
+    expect(resultsLook(0, false)).toEqual({ mood: 'encouraging', pose: 'idle' });
+    expect(resultsLook(0.5, true)).toEqual({ mood: 'encouraging', pose: 'idle' });
+    expect(resultsLook(0.7, true)).toEqual({ mood: 'proud', pose: 'thumbsUp' });
+    expect(resultsLook(1, true)).toEqual({ mood: 'celebrating', pose: 'cheer' });
+    // A run that didn't pass (e.g. left early) never gets the celebration.
+    expect(resultsLook(1, false).mood).not.toBe('celebrating');
+  });
+});
+
+describe('option order in lesson and scenario steps', () => {
+  it('is a fixed permutation per level and step', () => {
+    const o = optionOrder('bj-04:3', 4);
+    expect([...o].sort()).toEqual([0, 1, 2, 3]);
+    expect(optionOrder('bj-04:3', 4)).toEqual(o);
+  });
+
+  it('keeps the right answer pointing at the same option text', () => {
+    const q = {
+      kind: 'choice' as const,
+      prompt: 'p',
+      options: ['right', 'a', 'b', 'c'],
+      answer: 0,
+      explain: '',
+    };
+    for (const key of ['x:1', 'x:2', 'y:7']) {
+      const shown = shownQuestion(q, key);
+      expect(shown.kind === 'choice' && shown.options[shown.answer]).toBe('right');
+      expect(answerText(shown, shown.answer)).toBe('right');
+    }
+  });
+
+  it('spreads the right answers over the positions (the data lists many first)', () => {
+    const at: number[] = [0, 0, 0, 0, 0, 0];
+    for (const l of allLevels())
+      (l.setup.steps ?? []).forEach((st, i) => {
+        const key = `${l.id}:${i}`;
+        if (st.kind === 'question' && st.q.kind === 'choice') {
+          const shown = shownQuestion(st.q, key);
+          if (shown.kind === 'choice') at[shown.answer]++;
+        } else if (st.kind === 'choice') {
+          const best = st.options.findIndex((_, k) => choiceIsCorrect(st, k));
+          at[optionOrder(key, st.options.length).indexOf(best)]++;
+        }
+      });
+    const total = at.reduce((x, y) => x + y, 0);
+    expect(total).toBeGreaterThan(50);
+    expect(at[0] / total).toBeLessThan(0.4);
+  });
+});
+
+describe('world map layout', () => {
+  const plain = (n: number, bosses: number[] = [n - 1]) =>
+    Array.from({ length: n }, (_, i) => ({ boss: bosses.includes(i) }));
+
+  it('leaves room under a boss for its platform, star row and a three-line label', () => {
+    // 170px of label stack at 0.82 px per map unit (a 360px phone) is ~207 units.
+    for (const n of [1, 5, 6, 15, 16]) {
+      const { points, height } = nodePositions(plain(n));
+      expect(height - points.at(-1)!.y).toBeGreaterThanOrEqual(210);
+      // Only the height changed: node positions match a map without a boss at the end, bar the boss gap.
+      expect(points.slice(0, -1)).toEqual(nodePositions(plain(n, [])).points.slice(0, -1));
+    }
+  });
+
+  it('keeps every pre-tier map exactly where it was (one boss, last)', () => {
+    const { points, signs } = nodePositions(plain(6));
+    expect(points.map((p) => p.y)).toEqual([96, 282, 468, 654, 840, 1066]);
+    expect(signs).toEqual([]);
+  });
+
+  it('gives every boss its gap, not only the last one', () => {
+    const one = nodePositions(plain(8, [7])).points;
+    const two = nodePositions(plain(8, [3, 7])).points;
+    expect(two[3].y - one[3].y).toBe(40);
+    expect(two[4].y - one[4].y).toBe(40);
+  });
+
+  it('puts a tier signpost between the previous boss label and the new tier’s first chip, even on a 320px phone', () => {
+    // Pixel sizes don't scale with the map: a boss item reaches 170px below its point (chip, stars and a
+    // three-line ribbon label), the sign is 52px tall, the next chip starts 38px above its point.
+    for (const scale of [0.72, 0.82, 1.28]) {
+      const stops = [...plain(3), { tierStart: true }, {}, { boss: true }];
+      const { points, signs } = nodePositions(stops);
+      expect(signs).toHaveLength(1);
+      const [sign] = signs;
+      expect(sign.index).toBe(3);
+      const px = (u: number) => u * scale;
+      expect(px(sign.y) - 26, `scale ${scale}: below the boss item`).toBeGreaterThanOrEqual(
+        px(points[2].y) + 170 + 8,
+      );
+      expect(px(sign.y) + 26, `scale ${scale}: above the next chip`).toBeLessThanOrEqual(
+        px(points[3].y) - 38 - 8,
+      );
+      // A folded map can start with a tier: its sign sits below the top edge and above the first chip.
+      const top = nodePositions([{ tierStart: true }, {}, { boss: true }]);
+      expect(px(top.signs[0].y) - 26).toBeGreaterThan(0);
+      expect(px(top.signs[0].y) + 26).toBeLessThanOrEqual(px(top.points[0].y) - 38 - 8);
+    }
+  });
+
+  it('scenery sides follow the real road, matching the old formula on a plain map', () => {
+    const { points } = nodePositions(plain(15, []));
+    for (let y = 0; y < 96 + 14 * 186; y += 7) {
+      const old = Math.sin(((y - 96) / 186) * 0.95) > 0 ? -1 : 1;
+      expect(awayFromRoad(y, points)).toBe(old);
+    }
+    // With gaps, the side flips where the road crosses the middle, not where the old formula guessed.
+    const gappy = nodePositions(plain(10, [3, 9])).points;
+    for (let i = 0; i < gappy.length; i++) {
+      const away = awayFromRoad(gappy[i].y, gappy);
+      if (Math.abs(gappy[i].x - 200) > 20) expect(away).toBe(gappy[i].x > 200 ? -1 : 1);
+    }
+  });
+});
+
 describe('level data is complete and self-consistent', () => {
   const levels = allLevels();
   it('has unique ids', () => {
@@ -163,6 +370,43 @@ describe('level data is complete and self-consistent', () => {
         expect([...boss!.unlock.requires].sort()).toEqual(otherBosses.sort());
       } else expect(boss!.unlock.minWorldStars).toBeGreaterThan(0);
     }
+  });
+  it('tiers: Beginner, then Intermediate, then Advanced, each a run that ends with its boss', () => {
+    const order = ['beginner', 'intermediate', 'advanced'];
+    for (const w of WORLDS) {
+      const tiers = w.levels.map((l) => l.tier ?? 'beginner');
+      // Contiguous and in order.
+      for (let i = 1; i < tiers.length; i++)
+        expect(order.indexOf(tiers[i]), `${w.id} ${w.levels[i].id}`).toBeGreaterThanOrEqual(
+          order.indexOf(tiers[i - 1]),
+        );
+      for (const t of order.slice(1)) {
+        const run = w.levels.filter((l) => (l.tier ?? 'beginner') === t);
+        if (!run.length) {
+          expect(w.tierBadges?.[t as 'intermediate' | 'advanced'], `${w.id} ${t} badge`).toBeUndefined();
+          continue;
+        }
+        const first = run[0];
+        const before = w.levels[w.levels.indexOf(first) - 1];
+        // New levels hang off the previous tier's boss (no existing level's unlock changes).
+        expect(before?.type, `${w.id}: ${t} follows a boss`).toBe('boss');
+        if (w.id !== 'casino-night') expect(first.unlock.requires).toContain(before.id);
+        expect(run.at(-1)!.type, `${w.id}: ${t} ends with a boss`).toBe('boss');
+        const need = run.at(-1)!.unlock.minTierStars;
+        if (need !== undefined) expect(need).toBeLessThanOrEqual(3 * (run.length - 1));
+      }
+    }
+  });
+  it('new lessons and scenarios grade at least 5 decisions (review C5)', () => {
+    for (const l of levels) {
+      if ((l.tier ?? 'beginner') === 'beginner' || (l.type !== 'lesson' && l.type !== 'scenario')) continue;
+      const graded = (l.setup.steps ?? []).filter((st) => st.kind === 'question' || st.kind === 'choice');
+      expect(graded.length, l.id).toBeGreaterThanOrEqual(5);
+    }
+  });
+  it('badge ids are unique across world and tier badges', () => {
+    const ids = WORLDS.flatMap((w) => [w.badge.id, ...Object.values(w.tierBadges ?? {}).map((b) => b.id)]);
+    expect(new Set(ids).size).toBe(ids.length);
   });
   it('scenario EV losses in level data match the baccarat engine', () => {
     const ev = enumerateBaccarat(8).ev;

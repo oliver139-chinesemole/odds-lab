@@ -4,7 +4,7 @@ import { SimpleLine } from '../components/charts';
 import { Callout, Section, Select, StatCard } from '../components/ui';
 import { GAMES } from '../config';
 import { formatInt } from '../core/format';
-import { badgeById, worldStars, WORLDS } from '../features/campaign/levels';
+import { worldBadges, worldStars, WORLDS } from '../features/campaign/levels';
 import { StarRow } from '../features/campaign/LevelRunner';
 import { LESSON_SETS } from '../features/lessons/registry';
 import { DRILL_POOLS } from '../features/trainer/pools';
@@ -219,9 +219,13 @@ export default function Progress() {
                   </li>
                 ))}
               </ul>
-              {progress.campaign.badges.includes(w.badge.id) && (
-                <p className="mt-2 text-sm text-accent">🏅 {badgeById(w.badge.id)?.name}</p>
-              )}
+              {worldBadges(w)
+                .filter((b) => progress.campaign.badges.includes(b.id))
+                .map((b) => (
+                  <p key={b.id} className="mt-2 text-sm text-accent">
+                    🏅 {b.name}
+                  </p>
+                ))}
             </li>
           ))}
         </ul>

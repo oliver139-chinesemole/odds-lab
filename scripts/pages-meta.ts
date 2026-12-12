@@ -13,6 +13,7 @@ const STATIC = [
   'responsible-gambling',
   'about',
   'certificate',
+  'certificate/advanced',
   'privacy',
   'placement',
   'practice',

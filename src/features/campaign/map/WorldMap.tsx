@@ -2,6 +2,9 @@
  * The campaign world map (redesign §3.3): a winding road over the world's scenery, levels as big
  * chips, and Ace standing on the current level. Underneath it is still an ordered list of links
  * with the same accessible names; the road and scenery are decorative.
+ *
+ * Worlds with tiers: a signpost marks where each tier starts, and a finished tier (its boss cleared)
+ * folds into one summary row above the map when a later tier follows, so long worlds stay short.
  */
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -9,14 +12,14 @@ import { Ace } from '../../../components/mascot/Ace';
 import { ChipNode, type NodeState } from '../../../components/club/GamePieces';
 import type { WorldId } from '../../../design/worlds';
 import type { ProgressState } from '../../../store/appStore';
-import { isUnlocked, lockReason } from '../levels';
-import type { WorldDef } from '../types';
+import { isUnlocked, lockReason, starsFor, TIER_NAMES, TIERS, tierLevels, tierOf } from '../levels';
+import type { Tier, WorldDef } from '../types';
 import { MAP_W, nodePositions, roadPath, type MapPoint } from './layout';
 import { GenericScenery, SCENERY } from './scenery';
 import { walkDuration, walkKeyframes, walkSamples } from './walk';
 
-/** Where Ace stood the last time each world's map was shown (memory only, for this visit). */
-const lastSeen = new Map<string, number>();
+/** The level Ace stood at the last time each world's map was shown (memory only, for this visit). */
+const lastSeen = new Map<string, string>();
 
 /** Ace stands beside the chip, on the side facing the middle of the map (pixels, not map units). */
 const sidePx = (p: MapPoint) => (p.x > MAP_W / 2 ? -78 : 78);
@@ -34,9 +37,32 @@ export function WorldMap({
   progress: ProgressState;
   reducedMotion?: boolean;
 }) {
-  const levels = world.levels;
-  const bossLast = levels.at(-1)?.type === 'boss';
-  const { points, height } = useMemo(() => nodePositions(levels.length, bossLast), [levels.length, bossLast]);
+  const groups = useMemo(
+    () => TIERS.map((tier) => ({ tier, levels: tierLevels(world, tier) })).filter((g) => g.levels.length),
+    [world],
+  );
+  // Tiers the learner opened again after they folded (memory only).
+  const [opened, setOpened] = useState<ReadonlySet<Tier>>(() => new Set());
+  const finished = groups
+    .slice(0, -1)
+    .filter((g) => starsFor(progress, g.levels[g.levels.length - 1].id) > 0);
+  const foldedKey = finished
+    .filter((g) => !opened.has(g.tier))
+    .map((g) => g.tier)
+    .join(' ');
+  const levels = useMemo(() => {
+    const folded = foldedKey.split(' ');
+    return world.levels.filter((l) => !folded.includes(tierOf(l)));
+  }, [world, foldedKey]);
+  const stops = useMemo(
+    () =>
+      levels.map((l, i) => ({
+        boss: l.type === 'boss',
+        tierStart: tierOf(l) !== 'beginner' && (i === 0 || tierOf(levels[i - 1]) !== tierOf(l)),
+      })),
+    [levels],
+  );
+  const { points, height, signs } = useMemo(() => nodePositions(stops), [stops]);
   const states: NodeState[] = levels.map((l) => {
     if ((progress.campaign.levels[l.id]?.stars ?? 0) > 0) return 'done';
     return isUnlocked(l, progress) ? 'open' : 'locked';
@@ -50,14 +76,25 @@ export function WorldMap({
   // After clearing a level, Ace walks along the road from where he stood last time to the new
   // current level, lighting it node by node. Reduced motion: he's simply there.
   const [walk, setWalk] = useState(() => {
-    const from = lastSeen.get(world.id);
-    return !reducedMotion && from !== undefined && from >= 0 && from < current ? { from, to: current } : null;
+    const from = levels.findIndex((l) => l.id === lastSeen.get(world.id));
+    return !reducedMotion && from >= 0 && from < current ? { from, to: current } : null;
   });
   const active = reducedMotion ? null : walk;
   const [reached, setReached] = useState(walk?.from ?? current);
+  const currentId = current >= 0 ? levels[current].id : undefined;
   useEffect(() => {
-    lastSeen.set(world.id, current);
-  }, [world.id, current]);
+    if (currentId) lastSeen.set(world.id, currentId);
+    else lastSeen.delete(world.id);
+  }, [world.id, currentId]);
+  const toggleTier = (tier: Tier) => {
+    setWalk(null); // the node indices are about to change under the walk
+    setOpened((o) => {
+      const next = new Set(o);
+      if (next.has(tier)) next.delete(tier);
+      else next.add(tier);
+      return next;
+    });
+  };
   const litTo = active ? reached : current >= 0 ? current : states.lastIndexOf('done');
 
   // A layout effect so that on arrival the new resting position and the cancelled animations land
@@ -126,6 +163,39 @@ export function WorldMap({
       className="-mx-4 overflow-x-clip px-4 md:[mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]"
       data-world={world.id}
     >
+      {finished.length > 0 && (
+        <ul className="mx-auto mb-4 max-w-lg space-y-2" aria-label="Finished tiers">
+          {finished.map((g) => {
+            const stars = g.levels.reduce((sum, l) => sum + starsFor(progress, l.id), 0);
+            const open = opened.has(g.tier);
+            return (
+              <li key={g.tier}>
+                <button
+                  type="button"
+                  aria-expanded={open}
+                  onClick={() => toggleTier(g.tier)}
+                  className="card flex w-full items-center justify-between gap-3 !p-3 text-left"
+                  data-testid={`tier-summary-${g.tier}`}
+                >
+                  <span>
+                    <span className="block font-display text-lg font-semibold">
+                      {TIER_NAMES[g.tier]} cleared
+                    </span>
+                    <span className="num block text-sm text-muted">
+                      {g.levels.length} levels · <span aria-hidden="true">★</span> {stars} /{' '}
+                      {g.levels.length * 3}
+                      <span className="sr-only"> stars</span>
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-display font-semibold text-accent">
+                    {open ? 'Hide levels' : 'Show levels'}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <div
         ref={mapRef}
         className="relative mx-auto w-full max-w-lg"
@@ -139,7 +209,7 @@ export function WorldMap({
           aria-hidden="true"
         >
           <Suspense fallback={null}>
-            <Scene height={height} />
+            <Scene height={height} points={points} />
           </Suspense>
         </svg>
         <svg viewBox={`0 0 ${MAP_W} ${height}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
@@ -183,13 +253,34 @@ export function WorldMap({
           )}
         </svg>
 
+        {/* Tier signposts: decorative; the first level of each tier says it in words. */}
+        {signs.map((sign) => (
+          <div
+            key={sign.index}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+            style={{ top: `${(sign.y / height) * 100}%` }}
+            data-testid="tier-sign"
+          >
+            <span className="rounded-full border-2 border-goldFill bg-surface px-4 py-1.5 font-display text-sm font-bold uppercase tracking-[0.16em] text-accent shadow-lg">
+              {TIER_NAMES[tierOf(levels[sign.index])]}
+            </span>
+            <span className="h-4 w-1.5 rounded-b bg-goldFill/80" />
+          </div>
+        ))}
+
         <ol className="absolute inset-0" aria-label="Levels">
           {levels.map((l, i) => {
             const s = progress.campaign.levels[l.id]?.stars ?? 0;
             const state = states[i];
             const node = (
               <>
-                <ChipNode kind={l.type} state={state} stars={s} requirement={l.unlock.minWorldStars} />
+                <ChipNode
+                  kind={l.type}
+                  state={state}
+                  stars={s}
+                  requirement={l.unlock.minTierStars ?? l.unlock.minWorldStars}
+                />
                 <span
                   className={`mt-1.5 max-w-[9.5rem] rounded-full px-3 py-1 text-center font-display text-[13px] font-semibold leading-tight ${
                     state === 'current'
@@ -203,6 +294,7 @@ export function WorldMap({
                 </span>
                 <span className="sr-only">
                   {`, ${l.type}`}
+                  {stops[i].tierStart ? `, first ${TIER_NAMES[tierOf(l)]} level` : ''}
                   {state === 'locked' ? `, locked. ${lockReason(l, progress) ?? ''}` : `, ${s} of 3 stars`}
                   {state === 'current' ? ', next up' : ''}
                 </span>

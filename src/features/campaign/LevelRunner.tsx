@@ -1,20 +1,28 @@
 import { Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatChips } from '../../core/format';
-import { randomSeed } from '../../core/rng';
+import { mulberry32, randomSeed } from '../../core/rng';
 import { Loading, NumberField } from '../../components/ui';
 import { announce } from '../../store/announce';
 import { useApp, type LevelProgress, type Stars } from '../../store/appStore';
 import { useReducedMotion } from '../../store/hooks';
 import { DrillPlayer } from '../trainer/DrillPlayer';
 import { DRILL_POOLS } from '../trainer/pools';
-import type { DecisionLog } from '../trainer/types';
+import {
+  isDecisionCorrect,
+  type DecisionLog,
+  type DrillContext,
+  type DrillPool,
+  type DrillSpot,
+} from '../trainer/types';
+import { renderInline } from '../lessons/Markdown';
 import { CoachBubble } from './Coach';
 import { AceDialogue } from '../../components/club/Feedback';
-import { ResultsPanel } from '../../components/club/Results';
+import { ResultsPanel, type MissedDecision } from '../../components/club/Results';
 import type { WorldId } from '../../design/worlds';
-import { describeObjective, gradeSession } from './grading';
-import { earnedBadges, getWorld } from './levels';
+import { describeObjective, gradeSession, oneStarText } from './grading';
+import { badgeById, earnedBadges } from './levels';
+import { certificateFor } from './certificates';
 import { BOSS_PLAYERS, type BossResult } from './players';
 import { StepsPlayer } from './StepsPlayer';
 import type { GradeResult, LevelDef, SessionLog } from './types';
@@ -41,12 +49,64 @@ export function StarRow({
   );
 }
 
+/** The three star requirements in words; ★ always includes the accuracy floor. */
+const starTexts = (level: LevelDef): [string, string, string] => [
+  oneStarText(level),
+  level.starText?.[1] ?? describeObjective(level.objectives.accuracy),
+  level.starText?.[2] ?? describeObjective(level.objectives.bonus),
+];
+
+/**
+ * A missed drill decision in words. The spot is rebuilt from its id with several seeds, and a label
+ * is used only when every rebuild agrees: some pools shuffle their options under positional keys,
+ * so a key alone can't always name what was on screen. Then only the best answer (the same in
+ * every rebuild) is named.
+ */
+function drillMiss(pool: DrillPool, d: DecisionLog, context: DrillContext): MissedDecision {
+  const builds = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => pool.fromId!(d.spot, mulberry32(seed), context));
+  const what = pool.label?.(d.spot) ?? builds[0].prompt;
+  if (!builds[0].options) return { what, chose: d.choice, best: d.bestChoice };
+  const agreed = (key: (b: DrillSpot) => string) => {
+    const labels = new Set(builds.map((b) => b.options?.find((o) => o.key === key(b))?.label));
+    labels.delete(undefined);
+    return labels.size === 1 ? [...labels][0] : undefined;
+  };
+  return {
+    what,
+    chose: agreed(() => d.choice),
+    best: agreed(() => d.bestChoice) ?? agreed((b) => b.best) ?? d.bestChoice,
+  };
+}
+
+/**
+ * The missed decisions of a run in words. Step levels log option labels and are matched to their
+ * prompt by spot; drill spots are rebuilt from their id (drillMiss). Anything else (table levels,
+ * generated drill spots) keeps the logged strings.
+ */
+function missedDecisions(level: LevelDef, decisions: DecisionLog[], context: DrillContext): MissedDecision[] {
+  const prompts = new Map<string, string>();
+  level.setup.steps?.forEach((s, i) => {
+    if (s.kind === 'question') prompts.set(s.spot ?? `${level.id}-q${i}`, s.q.prompt);
+    else if (s.kind === 'choice') prompts.set(s.spot, s.prompt);
+  });
+  const pool = level.setup.spotFilter ? DRILL_POOLS[level.setup.spotFilter.pool] : undefined;
+  return decisions
+    .filter((d) => !isDecisionCorrect(d))
+    .map((d) => {
+      if (pool?.fromId) {
+        try {
+          return drillMiss(pool, d, context);
+        } catch {
+          // Not rebuildable from its id: fall through to the logged strings.
+        }
+      }
+      const prompt = prompts.get(d.spot);
+      return { what: prompt ? renderInline(prompt) : undefined, chose: d.choice, best: d.bestChoice };
+    });
+}
+
 export function StarRequirements({ level }: { level: LevelDef }) {
-  const text = level.starText ?? [
-    describeObjective(level.objectives.complete),
-    describeObjective(level.objectives.accuracy),
-    describeObjective(level.objectives.bonus),
-  ];
+  const text = starTexts(level);
   return (
     <ul className="space-y-1 text-sm">
       {text.map((t, i) => (
@@ -89,7 +149,6 @@ export function LevelRunner({
   const updateProgress = useApp((s) => s.updateProgress);
   const reduced = useReducedMotion();
   const sound = useApp((s) => s.settings.sound);
-  const world = getWorld(level.world);
   const BossPlayer = BOSS_PLAYERS[level.setup.game];
   const drillContext = useMemo(() => ({ rules: level.setup.rules ?? {} }), [level]);
 
@@ -146,7 +205,7 @@ export function LevelRunner({
       setResult({ grade, log, newBest, newBadges });
       setPhase('results');
       announce(
-        `Level finished. ${grade.stars} of 3 stars. Decision quality ${Math.round(grade.accuracy * 100)} percent.`,
+        `${grade.stars > 0 ? 'Level complete' : 'Not passed yet'}. ${grade.stars} of 3 stars. Decision quality ${Math.round(grade.accuracy * 100)} percent.`,
       );
     },
     [level, hintsUsed, practiceOnly, updateProgress],
@@ -262,6 +321,8 @@ export function LevelRunner({
 
   // results
   const g = result!.grade;
+  const texts = starTexts(level);
+  const cert = certificateFor(level.id);
   return (
     <ResultsPanel
       level={level}
@@ -273,23 +334,18 @@ export function LevelRunner({
       sound={sound}
       reducedMotion={reduced}
       onRetry={start}
+      misses={g.stars === 0 ? missedDecisions(level, result!.log.decisions, drillContext) : undefined}
     >
       <div className="card">
         <ul className="space-y-1.5 text-sm">
-          {(
-            [
-              ['complete', level.starText?.[0] ?? describeObjective(level.objectives.complete)],
-              ['accuracy', level.starText?.[1] ?? describeObjective(level.objectives.accuracy)],
-              ['bonus', level.starText?.[2] ?? describeObjective(level.objectives.bonus)],
-            ] as const
-          ).map(([k, text], i) => (
+          {(['complete', 'accuracy', 'bonus'] as const).map((k, i) => (
             <li key={k} className="flex gap-2">
               <span aria-hidden="true" className={`font-bold ${g.checks[k] ? 'text-best' : 'text-mistake'}`}>
                 {g.checks[k] ? '✓' : '✗'}
               </span>
               <span>
                 <span className="sr-only">{g.checks[k] ? 'Passed: ' : 'Not passed: '}</span>
-                <span className="text-accent">{'★'.repeat(i + 1)}</span> {text}
+                <span className="text-accent">{'★'.repeat(i + 1)}</span> {texts[i]}
               </span>
             </li>
           ))}
@@ -299,13 +355,13 @@ export function LevelRunner({
 
       {result!.newBadges.map((b) => (
         <div key={b} className="card gold-foil text-center font-display text-lg font-semibold" role="status">
-          🏅 Badge earned: <strong>{world?.badge.id === b ? world.badge.name : b}</strong>
+          🏅 Badge earned: <strong>{badgeById(b)?.name ?? b}</strong>
         </div>
       ))}
 
-      {level.setup.game === 'casino-night' && g.stars > 0 && (
-        <Link to="/certificate" className="btn-primary">
-          🎓 View your certificate
+      {cert && g.stars > 0 && (
+        <Link to={cert.path} className="btn-primary">
+          🎓 View your {cert.level === 'cn-03' ? 'Advanced certificate' : 'certificate'}
         </Link>
       )}
     </ResultsPanel>

@@ -1,8 +1,10 @@
 /** Map scenery per world, lazy-loaded with the route. Every world has its own; generic is a fallback. */
 import { lazy, type ComponentType } from 'react';
 import type { WorldId } from '../../../../design/worlds';
+import type { MapPoint } from '../layout';
 
-export type Scenery = ComponentType<{ height: number }>;
+/** `points` are the road's nodes, so motifs can stay off the road. */
+export type Scenery = ComponentType<{ height: number; points: MapPoint[] }>;
 
 export const SCENERY: Record<WorldId, Scenery> = {
   basics: lazy(() => import('./basics')),

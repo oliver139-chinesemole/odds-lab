@@ -1,7 +1,13 @@
 /** Redesigned Home pieces (§3.2): hero scene with Ace, world tiles with progress rings, quick play. */
 import { Link } from 'react-router-dom';
 import { ACE_LINES } from '../../content/ace';
-import { getWorld, nextLevel, worldStars, WORLDS } from '../../features/campaign/levels';
+// Metadata only (Home is in the app shell; level content loads with the campaign pages).
+import {
+  getWorldMeta as getWorld,
+  nextLevel,
+  WORLD_META as WORLDS,
+  worldStars,
+} from '../../features/campaign/levels/rules';
 import type { WorldId } from '../../design/worlds';
 import { GAMES } from '../../config';
 import type { ProgressState } from '../../store/appStore';

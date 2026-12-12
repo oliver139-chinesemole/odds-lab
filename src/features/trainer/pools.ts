@@ -1,15 +1,11 @@
 /** All drill pools by id. Campaign levels and the weak-spot button look pools up here. */
-import { basicsEdgePool, basicsEVPool } from '../../content/basicsDrills';
-import {
-  baccaratBankerPool,
-  baccaratPlayerPool,
-  baccaratScorePool,
-  baccaratTableauPool,
-} from '../../games/baccarat/drills';
-import { blackjackPool } from '../../games/blackjack/drills';
+// Each game lists its own pools, so adding a pool never touches this file.
+import { BASICS_POOLS } from '../../content/basicsDrills';
+import { BACCARAT_POOLS } from '../../games/baccarat/drills';
+import { BLACKJACK_POOLS } from '../../games/blackjack/drills';
 import { POKER_POOLS } from '../../games/poker/drills';
-import { roulettePool } from '../../games/roulette/drills';
-import { crapsPool } from '../../games/craps/drills';
+import { ROULETTE_POOLS } from '../../games/roulette/drills';
+import { CRAPS_POOLS } from '../../games/craps/drills';
 import type { DrillPool } from './types';
 
 export const DRILL_POOLS: Record<string, DrillPool> = {};
@@ -19,14 +15,10 @@ export function registerPools(pools: DrillPool[]): void {
 }
 
 registerPools([
-  basicsEVPool,
-  basicsEdgePool,
-  baccaratPlayerPool,
-  baccaratBankerPool,
-  baccaratTableauPool,
-  baccaratScorePool,
-  blackjackPool,
+  ...BASICS_POOLS,
+  ...BACCARAT_POOLS,
+  ...BLACKJACK_POOLS,
   ...POKER_POOLS,
-  roulettePool,
-  crapsPool,
+  ...ROULETTE_POOLS,
+  ...CRAPS_POOLS,
 ]);
