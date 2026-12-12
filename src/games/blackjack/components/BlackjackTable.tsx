@@ -33,7 +33,11 @@ import {
 import { bustIfHit, insuranceEV } from '../probability';
 import { describeRules, type RuleConfig } from '../rules';
 import { cellFor, chooseAction, type StrategyTable } from '../strategy';
-import { useStrategy } from '../strategyClient';
+import { useIndexTable, useStrategy } from '../strategyClient';
+import { signedCount } from '../cardFaces';
+
+import { applyIndex, gradeCountCheck, gradeCountedInsurance, indexRule, tableCount } from '../countTable';
+import type { IndexResult, IndexTable } from '../indices';
 import { emitDecision } from '../../../store/sessionLog';
 
 export interface BJSummary {
@@ -61,6 +65,11 @@ export interface BlackjackTableProps {
   sideBet?: boolean;
   recordPractice?: boolean;
   allowSeatChange?: boolean;
+  /**
+   * Counting table (bj-30): every `checkEvery` rounds the player is asked for the running and true
+   * count, and index plays and insurance are graded by the true count (countTable.ts).
+   */
+  count?: { checkEvery: number };
   onDecision?: (d: DecisionLog) => void;
   onFinish?: (s: BJSummary) => void;
 }
@@ -76,6 +85,8 @@ function pairSideEdge(decks: number): number {
 }
 
 /** Grade an action against the computed strategy for this exact situation. */
+const decksText = (d: number) => `${d} deck${d === 1 ? '' : 's'}`;
+
 export function gradeAction(table: StrategyTable, round: RoundState, action: Action) {
   const h = activeHand(round)!;
   const legal = legalActions(round);
@@ -92,14 +103,15 @@ export function gradeAction(table: StrategyTable, round: RoundState, action: Act
 
 export function BlackjackTable(props: BlackjackTableProps) {
   const table = useStrategy(props.rules);
-  if (!table) {
+  const idx = useIndexTable(props.rules, !!props.count);
+  if (!table || (props.count && !idx)) {
     return (
       <div role="status" className="card text-center text-muted">
-        Computing basic strategy for this table's rules…
+        Computing basic strategy{props.count ? ' and the count-based plays' : ''} for this table's rules…
       </div>
     );
   }
-  return <Table {...props} table={table} />;
+  return <Table {...props} table={table} idx={idx ?? undefined} />;
 }
 
 function Table({
@@ -117,10 +129,12 @@ function Table({
   sideBet = false,
   recordPractice,
   allowSeatChange,
+  count,
   onDecision,
   onFinish,
   table,
-}: BlackjackTableProps & { table: StrategyTable }) {
+  idx,
+}: BlackjackTableProps & { table: StrategyTable; idx?: IndexTable }) {
   const shoeNo = useRef(0);
   const freshShoe = useCallback(
     () => newShoe(rules.decks, mulberry32(deriveSeed(seed, shoeNo.current++)), rules.penetration),
@@ -135,8 +149,9 @@ function Table({
   const [side, setSide] = useState(0);
   const [round, setRound] = useState<RoundState | null>(null);
   const [phase, setPhase] = useState<
-    'betting' | 'insurance' | 'player' | 'dealer' | 'result' | 'limit' | 'done'
+    'betting' | 'insurance' | 'player' | 'dealer' | 'result' | 'limit' | 'count' | 'done'
   >('betting');
+  const [countText, setCountText] = useState({ running: '', true: '' });
   const [dealerShown, setDealerShown] = useState(1);
   const [toasts, setToasts] = useState<{ ok: boolean; text: string }[]>([]);
   const [lastNet, setLastNet] = useState(0);
@@ -211,12 +226,17 @@ function Table({
       ]);
       return;
     }
+    const fb: { ok: boolean; text: string }[] = [];
     if (cutCardReached(shoe.current)) {
       shoe.current = freshShoe();
       setShoeLabel(formatSeed(deriveSeed(seed, shoeNo.current - 1)));
-      announce('The cut card came out. New shoe.');
+      announce(
+        count
+          ? 'The cut card came out. New shoe: the count starts again at 0.'
+          : 'The cut card came out. New shoe.',
+      );
+      if (count) fb.push({ ok: true, text: 'New shoe: the count starts again at 0.' });
     }
-    const fb: { ok: boolean; text: string }[] = [];
     // Each round is worth bet × (EV of perfect play) on average; mistakes subtract from that.
     expected.current += seats * bet * table.overallEV;
     if (side) {
@@ -255,31 +275,71 @@ function Table({
     if (r.phase === 'insurance') setPhase('insurance');
     else if (r.phase === 'player') setPhase('player');
     else setPhase('dealer');
-  }, [phase, bet, seats, side, chips, freshShoe, seed, rules, table.overallEV, log, sideEdge, minBet, sound]);
+  }, [
+    phase,
+    bet,
+    seats,
+    side,
+    chips,
+    freshShoe,
+    seed,
+    rules,
+    table.overallEV,
+    log,
+    sideEdge,
+    minBet,
+    sound,
+    count,
+  ]);
 
   const insurance = useCallback(
     (take: boolean) => {
       if (!round || phase !== 'insurance') return;
-      const known = [cardValue(round.dealer[0]), ...round.hands.flatMap((h) => h.cards.map(cardValue))];
-      const ins = insuranceEV(rules.decks, known);
       const amount = take ? bet / 2 : 0;
-      const l = log({
-        spot: 'insurance',
-        choice: take ? 'take' : 'decline',
-        bestChoice: 'decline',
-        evLoss: take ? (-ins.ev * amount * seats) / minBet : 0,
-        correct: !take,
-      });
-      if (take) expected.current += ins.ev * amount * seats;
-      setToasts((t) => [
-        ...t,
-        take
-          ? {
-              ok: false,
-              text: `✗ Insurance is a side bet that the hole card is a ten (chance ${formatPercent(ins.pTen)}). It pays 2:1, so its EV is ${formatSigned(ins.ev, 3)} per unit (cost ${l.evLoss.toFixed(2)} units).`,
-            }
-          : { ok: true, text: '✓ No insurance. It is a losing side bet for a basic-strategy player.' },
-      ]);
+      if (count && idx) {
+        // At the counting table the true count decides, by the engine's insurance index.
+        const tc = tableCount(round.shoe, [round.dealer[1]]).trueCount;
+        const g = gradeCountedInsurance(idx, tc, take);
+        const l = log({
+          spot: `insurance at TC ${signedCount(tc, 1)}`,
+          choice: take ? 'take' : 'decline',
+          bestChoice: g.best,
+          evLoss: (g.evLoss * (bet / 2) * seats) / minBet,
+          correct: g.correct,
+        });
+        if (take) expected.current += (3 * g.pTen - 1) * amount * seats;
+        const tens = `about ${formatPercent(g.pTen, 0)} of the unseen cards are tens`;
+        const index = signedCount(g.index ?? 0);
+        setToasts((t) => [
+          ...t,
+          {
+            ok: g.correct,
+            text: g.correct
+              ? `✓ True count ${signedCount(tc, 1)}: ${tens}, so insurance ${take ? 'is worth taking' : 'still loses'}. (Odds Lab's index: insure at ${index} or higher.)`
+              : `✗ True count ${signedCount(tc, 1)}: ${tens}. Odds Lab's index is ${index}, so ${g.best === 'take' ? 'take' : 'decline'} it (cost ${l.evLoss.toFixed(2)} units).`,
+          },
+        ]);
+      } else {
+        const known = [cardValue(round.dealer[0]), ...round.hands.flatMap((h) => h.cards.map(cardValue))];
+        const ins = insuranceEV(rules.decks, known);
+        const l = log({
+          spot: 'insurance',
+          choice: take ? 'take' : 'decline',
+          bestChoice: 'decline',
+          evLoss: take ? (-ins.ev * amount * seats) / minBet : 0,
+          correct: !take,
+        });
+        if (take) expected.current += ins.ev * amount * seats;
+        setToasts((t) => [
+          ...t,
+          take
+            ? {
+                ok: false,
+                text: `✗ Insurance is a side bet that the hole card is a ten (chance ${formatPercent(ins.pTen)}). It pays 2:1, so its EV is ${formatSigned(ins.ev, 3)} per unit (cost ${l.evLoss.toFixed(2)} units).`,
+              }
+            : { ok: true, text: '✓ No insurance. It is a losing side bet for a basic-strategy player.' },
+        ]);
+      }
       const next = takeInsurance(
         round,
         round.hands.map(() => amount),
@@ -294,17 +354,23 @@ function Table({
         setPhase(next.phase === 'player' ? 'player' : 'dealer');
       }
     },
-    [round, phase, rules.decks, bet, seats, log, minBet],
+    [round, phase, rules.decks, bet, seats, log, minBet, count, idx],
   );
 
   const act = useCallback(
     (a: Action) => {
       if (!round || phase !== 'player' || !legalActions(round).includes(a)) return;
-      const g = gradeAction(table, round, a);
       const h = activeHand(round)!;
+      const up = cardValue(round.dealer[0]);
+      // At the counting table the true count (the hole card still face down) can override the chart.
+      const tc = count && idx ? tableCount(round.shoe, [round.dealer[1]]).trueCount : 0;
+      const chart = gradeAction(table, round, a);
+      const g: typeof chart & { index?: IndexResult } =
+        count && idx ? applyIndex(chart, idx, h.cards.map(cardValue), up, a, tc) : chart;
+      const index = g.index;
       const units = h.bet / minBet;
       const l = log({
-        spot: `${describeHand(h.cards)} vs ${cardValue(round.dealer[0]) === 1 ? 'A' : cardValue(round.dealer[0])}`,
+        spot: `${describeHand(h.cards)} vs ${up === 1 ? 'A' : up}${index ? ` at TC ${signedCount(tc, 1)}` : ''}`,
         choice: a,
         bestChoice: g.best,
         evLoss: g.evLoss * units,
@@ -312,9 +378,12 @@ function Table({
       });
       expected.current -= l.evLoss * minBet;
       const late = timerSec && l.timeMs > timerSec * 1000;
+      const rule = index && g.best === index.deviation ? indexRule(index).toLowerCase() : null;
       const text = g.correct
-        ? `✓ Correct${a !== g.best ? ` (${ACTION_LABEL[g.best]} is equally good)` : ''}.`
-        : `✗ Basic strategy says ${ACTION_LABEL[g.best]}: ${ACTION_LABEL[a]} costs you ${(g.evLoss * units).toFixed(2)} units here.`;
+        ? `✓ Correct${rule ? `: at true count ${signedCount(tc, 1)}, ${rule} (Odds Lab's index)` : a !== g.best ? ` (${ACTION_LABEL[g.best]} is equally good)` : ''}.`
+        : rule
+          ? `✗ At true count ${signedCount(tc, 1)} the count says ${ACTION_LABEL[g.best]} (Odds Lab's index: ${rule}): ${ACTION_LABEL[a]} costs you ${(g.evLoss * units).toFixed(2)} units here.`
+          : `✗ Basic strategy says ${ACTION_LABEL[g.best]}: ${ACTION_LABEL[a]} costs you ${(g.evLoss * units).toFixed(2)} units here.`;
       setToasts((t) => [
         ...t.slice(-3),
         { ok: g.correct, text: late ? `${text} (The dealer had to wait.)` : text },
@@ -325,8 +394,61 @@ function Table({
       setRound(next);
       if (next.phase !== 'player') setPhase('dealer');
     },
-    [round, phase, table, log, minBet, timerSec, sound],
+    [round, phase, table, log, minBet, timerSec, sound, count, idx],
   );
+
+  /** After a round: the count check-in when one is due (not right before a reshuffle), else betting. */
+  const nextRound = useCallback(() => {
+    const due =
+      !!count &&
+      n > 0 &&
+      n % count.checkEvery === 0 &&
+      !cutCardReached(shoe.current) &&
+      !(rounds && n >= rounds);
+    if (due) {
+      setCountText({ running: '', true: '' });
+      startedAt.current = performance.now();
+      setPhase('count');
+    } else setPhase('betting');
+  }, [count, n, rounds]);
+
+  const submitCount = useCallback(() => {
+    const num = (t: string) => parseFloat(t.replace(/[−–]/g, '-').replace(/[+\s]/g, ''));
+    const running = num(countText.running);
+    const tc = num(countText.true);
+    if (!Number.isFinite(running) || !Number.isFinite(tc)) return;
+    const c = tableCount(shoe.current);
+    const g = gradeCountCheck(c, running, tc);
+    log({
+      spot: 'running-count',
+      choice: signedCount(running),
+      bestChoice: signedCount(c.running),
+      evLoss: 0,
+      correct: g.runningOk,
+    });
+    log({
+      spot: 'true-count',
+      choice: signedCount(tc, 1),
+      bestChoice: signedCount(c.trueCount, 1),
+      evLoss: 0,
+      correct: g.trueOk,
+    });
+    const how = `${signedCount(c.running)} ÷ ${c.decksLeft} = ${signedCount(c.trueCount, 1)}`;
+    const fb = [
+      g.runningOk
+        ? { ok: true, text: `✓ Running count ${signedCount(c.running)}.` }
+        : {
+            ok: false,
+            text: `✗ The running count is ${signedCount(c.running)} (you said ${signedCount(running)}).`,
+          },
+      g.trueOk
+        ? { ok: true, text: `✓ True count: ${how}.` }
+        : { ok: false, text: `✗ True count: ${how} (you said ${signedCount(tc, 1)}).` },
+    ];
+    setToasts(fb);
+    announce(fb.map((x) => x.text).join(' '));
+    setPhase('betting');
+  }, [countText, log]);
 
   // Dealer reveals the hole card and draws, one card per step; then settle.
   useEffect(() => {
@@ -450,14 +572,20 @@ function Table({
       } else if (phase === 'result' && (k === 'n' || k === 'enter')) {
         if (k === 'enter' && document.activeElement instanceof HTMLButtonElement) return;
         e.preventDefault();
-        setPhase('betting');
+        nextRound();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [phase, act, insurance, deal]);
+  }, [phase, act, insurance, deal, nextRound]);
 
   const up = round ? cardValue(round.dealer[0]) : 0;
+  // What the discard tray shows: cards dealt since the shuffle (the hole card counts once it's turned).
+  const tray = count ? tableCount(round?.shoe ?? shoe.current) : null;
+  const trayCount = {
+    decksLeft: tray?.decksLeft ?? rules.decks,
+    dealtDecks: Math.max(0, rules.decks - (tray?.decksLeft ?? rules.decks)),
+  };
   const cellInfo =
     round && hand && phase === 'player'
       ? cellFor(table, hand.cards.map(cardValue), up, legal.includes('split'))
@@ -490,6 +618,12 @@ function Table({
       <div className="card !rounded-2xl !p-3 text-sm">
         <span className="chip-label mr-2">Table rules</span>
         {describeRules(rules)} · min {minBet} · max {maxBet}
+        {count && (
+          <span className="block">
+            Count every card you see. Discard tray: about {decksText(trayCount.dealtDecks)} dealt,{' '}
+            {decksText(trayCount.decksLeft)} to go.
+          </span>
+        )}
       </div>
 
       {activeEvents.length > 0 && phase === 'betting' && (
@@ -631,6 +765,53 @@ function Table({
         )}
       </div>
 
+      {phase === 'count' && (
+        <form
+          className="card space-y-3 border-2 border-accent"
+          aria-labelledby="bj-count-h"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitCount();
+          }}
+        >
+          <h3 id="bj-count-h" className="text-lg font-bold">
+            Count check
+          </h3>
+          <p className="text-sm text-muted">
+            What is the count right now? Decks left: about {decksText(trayCount.decksLeft)}. The true count
+            only needs to be within half a point.
+          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="chip-label">Running count</span>
+              <input
+                autoFocus
+                inputMode="decimal"
+                value={countText.running}
+                onChange={(e) => setCountText((c) => ({ ...c, running: e.target.value }))}
+                className="num w-32 rounded-lg border border-border bg-surface2 px-3 py-2 text-ink"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="chip-label">True count</span>
+              <input
+                inputMode="decimal"
+                value={countText.true}
+                onChange={(e) => setCountText((c) => ({ ...c, true: e.target.value }))}
+                className="num w-32 rounded-lg border border-border bg-surface2 px-3 py-2 text-ink"
+              />
+            </label>
+            <button
+              type="submit"
+              className="btn-primary"
+              disabled={!countText.running.trim() || !countText.true.trim()}
+            >
+              Check
+            </button>
+          </div>
+        </form>
+      )}
+
       {toasts.length > 0 && (
         <ul className="space-y-1" aria-label="Feedback">
           {toasts.map((t, i) => (
@@ -715,7 +896,7 @@ function Table({
             </button>
           )}
           {phase === 'result' ? (
-            <button type="button" className="btn-primary" autoFocus onClick={() => setPhase('betting')}>
+            <button type="button" className="btn-primary" autoFocus onClick={nextRound}>
               Next round <kbd className="text-xs opacity-70">N</kbd>
             </button>
           ) : (

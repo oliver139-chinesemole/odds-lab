@@ -107,3 +107,27 @@ export function loadIndexTable(rules: RuleConfig): Promise<IndexTable> {
   }
   return p;
 }
+
+/** React hook: the index table for `rules` when `enabled`, or null while it is being computed. */
+export function useIndexTable(rules: RuleConfig, enabled: boolean): IndexTable | null {
+  const key = rulesKey(rules);
+  const [table, setTable] = useState<IndexTable | null>(() =>
+    enabled ? (indexTables.get(key) ?? null) : null,
+  );
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    const hit = indexTables.get(key);
+    if (hit) {
+      setTable(hit);
+      return;
+    }
+    setTable(null);
+    loadIndexTable(rules).then((t) => live && setTable(t));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, enabled]);
+  return enabled ? table : null;
+}

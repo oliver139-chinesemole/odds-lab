@@ -7,7 +7,7 @@ import { formatPercent, formatSigned } from '../../core/format';
 import type { DrillContext, DrillPool, DrillSpot } from '../../features/trainer/types';
 import { cardOfValue, faceLabel, signedCount, upLabel } from './cardFaces';
 import { hiLoTag, runningCount } from './count';
-import { ACTION_LABEL, type Action } from './engine';
+import { indexLabel, indexRule } from './countTable';
 import { INDEX_PLAYS, insuranceAtTrueCount, type IndexAction, type IndexResult } from './indices';
 import { DEFAULT_RULES, type RuleConfig } from './rules';
 import { indexTableSync, loadIndexTable } from './strategyClient';
@@ -82,15 +82,8 @@ const INDEX_HOTKEY: Record<IndexAction, string> = {
   take: 'i',
   decline: 'n',
 };
-const indexLabel = (a: IndexAction) =>
-  a === 'take' ? 'Take insurance' : a === 'decline' ? 'No insurance' : ACTION_LABEL[a as Action];
 const playLabel = (r: IndexResult) =>
   r.play.kind === 'insurance' ? 'Insurance' : `Hard ${r.play.total} vs ${upLabel(r.play.up)}`;
-
-/** "Stand at +2 or higher", "Hit at −1 or lower". */
-export function indexRule(r: IndexResult): string {
-  return `${indexLabel(r.deviation)} at ${signedCount(r.index!)} or ${r.direction === 'rising' ? 'higher' : 'lower'}`;
-}
 
 /** Two cards of different values that make a hard total, e.g. 16 → 10 and 6, or 9 and 7. */
 function hardHand(total: number, rng: Rng): number[] {
