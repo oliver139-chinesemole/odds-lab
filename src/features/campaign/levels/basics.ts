@@ -18,6 +18,12 @@ export const BASICS_WORLD: WorldDef = {
       name: 'Probability Basics: Intermediate',
       description: 'Cleared every Intermediate level: independence, spread, the long run and "at least one"',
     },
+    advanced: {
+      id: 'badge-basics-advanced',
+      name: 'Probability Basics: Advanced',
+      description:
+        "Cleared every Advanced level: conditioning, Bayes, gambler's ruin, counting and error bars",
+    },
   },
   levels: [
     {
@@ -814,7 +820,7 @@ export const BASICS_WORLD: WorldDef = {
         onMistake: 'P(at least one) = 1 − P(none). Adding the chances overcounts, and can even pass 100%.',
         outro: [
           'The complement rule: one minus the chance of none.',
-          "De Méré's dice questions to Pascal helped start probability theory.",
+          "De Méré's gambling questions to Pascal helped start probability theory.",
         ],
       },
       setup: {
@@ -1175,6 +1181,480 @@ export const BASICS_WORLD: WorldDef = {
         bonus: [{ kind: 'choseCorrect' }],
       },
       unlock: { requires: ['basics-11'], minTierStars: 10 },
+    },
+    // ---- Advanced ----------------------------------------------------------------------------
+    {
+      id: 'basics-13',
+      world: 'basics',
+      title: 'Conditional probability',
+      type: 'lesson',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'New information changes the odds. Conditional probability is how you update them.',
+          'P(A | B) = P(A and B) ÷ P(B): keep only the outcomes where B happened, then count.',
+        ],
+        onMistake: 'Shrink the deck to the cases where the condition holds, then count again.',
+        outro: [
+          'Conditioning throws away the outcomes that can no longer happen.',
+          'Next: Bayes, the same idea run backwards.',
+        ],
+      },
+      setup: {
+        game: 'basics',
+        steps: [
+          {
+            kind: 'say',
+            text: 'P(A | B) reads "the chance of A, given B". In each question, ignore every card except the ones named.',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                "A card is dealt face down. You're told it's a face card (J, Q or K). What is P(it's a king)?",
+              answer: 33.33,
+              tolerance: 0.1,
+              unit: '%',
+              explain: '4 kings among 12 face cards: 4/12 ≈ 33.33%, up from 4/52.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                "Single deck. The dealer's upcard is an ace. What is P(the hole card is a ten-value card)?",
+              options: ['16/51 ≈ 31.4%', '16/52 ≈ 30.8%', '4/51 ≈ 7.8%', '1/2'],
+              answer: 0,
+              explain: 'The ace is out, so 51 cards remain, and all 16 tens are among them.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'The dealer peeks under that ace: no blackjack. Now what is P(the hole card is a ten)?',
+              options: ['0', 'Still 16/51', 'Higher than 16/51', '1/13'],
+              answer: 0,
+              explain: 'A ten under an ace would be blackjack. "No blackjack" rules out every ten.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                'Single deck, upcard 10, and the peek shows no blackjack. What is P(the hole card is another ten-value card)?',
+              answer: 31.91,
+              tolerance: 0.1,
+              unit: '%',
+              explain:
+                'No blackjack rules out the 4 aces: 15 tens among 47 cards = 15/47 ≈ 31.91%, up from 15/51 ≈ 29.41% before the peek.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'With 6 decks, a dealer showing 10 busts 21.2% of the time before the peek, but 23.0% once she has peeked and has no blackjack. Why higher?',
+              options: [
+                'Blackjacks never bust, and the peek has ruled them out',
+                'Peeking changes the order of the cards',
+                'The peek makes the shoe richer in small cards',
+                'It is only rounding',
+              ],
+              answer: 0,
+              explain:
+                'P(bust | no blackjack) = P(bust) ÷ P(no blackjack): the same busts over a smaller total.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                'Two cards from one deck: 6 of the 1,326 hands are two aces, and 198 hands hold at least one ace. Given at least one ace, what is P(both are aces)?',
+              answer: 3.03,
+              tolerance: 0.05,
+              unit: '%',
+              explain:
+                '6/198 = 1/33 ≈ 3.03%. "At least one ace" tells you less than "the first card is an ace" (3/51 ≈ 5.88%).',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['basics-12'] },
+    },
+    {
+      id: 'basics-14',
+      world: 'basics',
+      title: 'Bayes at the table',
+      type: 'lesson',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'A friend has two dice in a bag: one fair, one loaded so a 6 comes up half the time.',
+          'He pulls one out at random and rolls. What does each roll say about the die?',
+        ],
+        onMistake: 'P(loaded | roll) = P(loaded) × P(roll | loaded) ÷ P(roll).',
+        outro: [
+          'Evidence moves belief, and a rare cause needs strong evidence.',
+          'Next: the math of going broke.',
+        ],
+      },
+      setup: {
+        game: 'basics',
+        steps: [
+          {
+            kind: 'say',
+            text: 'Before any roll, P(loaded) = 1/2. The loaded die shows 6 half the time and each other face 1 time in 10; the fair die shows each face 1 time in 6.',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Before you see the roll, what is P(the roll is a 6)?',
+              answer: 33.33,
+              tolerance: 0.1,
+              unit: '%',
+              explain: '1/2 × 1/2 + 1/2 × 1/6 = 1/4 + 1/12 = 1/3 ≈ 33.33%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'The roll is a 6. Now what is P(the die is loaded)?',
+              answer: 75,
+              tolerance: 0.5,
+              unit: '%',
+              explain: '(1/2 × 1/2) ÷ (1/3) = 3/4 = 75%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'He rolls the same die again: another 6. P(loaded) now?',
+              options: ['90%', '75%', '87.5%', '100%'],
+              answer: 0,
+              explain: 'Start from 3/4: (3/4 × 1/2) ÷ (3/4 × 1/2 + 1/4 × 1/6) = 9/10 = 90%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Instead, the second roll is a 2. P(loaded) after a 6 and then a 2?',
+              options: ['About 64.3%', 'About 75%', 'About 50%', 'About 90%'],
+              answer: 0,
+              explain:
+                '(3/4 × 1/10) ÷ (3/4 × 1/10 + 1/4 × 1/6) = 9/14 ≈ 64.3%. A 2 is likelier from the fair die, so belief drops.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Another table: only 1 die in 100 there is loaded. One roll shows a 6. P(loaded)?',
+              options: ['About 2.9%', 'About 50%', 'About 75%', 'About 1%'],
+              answer: 0,
+              explain:
+                '(1/100 × 1/2) ÷ (1/100 × 1/2 + 99/100 × 1/6) = 1/34 ≈ 2.9%. One clue barely moves a rare cause.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Back to the 50/50 bag. How many 6s in a row until P(loaded) passes 99%?',
+              options: ['3', '4', '5', '10'],
+              answer: 2,
+              explain:
+                'After k sixes the odds are 3ᵏ to 1: four give 81/82 ≈ 98.8%, five give 243/244 ≈ 99.6%.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['basics-13'] },
+    },
+    {
+      id: 'basics-15',
+      world: 'basics',
+      title: "Gambler's ruin",
+      type: 'lesson',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'You have 10 units and stop at 20 or at 0. How likely is it you reach 20?',
+          'In a fair game the answer is simple. In a casino game it is not.',
+        ],
+        onMistake: 'Every bet pays the edge. More bets to reach the target means more edge paid.',
+        outro: [
+          'The longer a negative-EV game runs, the surer the house is to win the race.',
+          'No bet size beats the edge. A loss limit decides how much the race can cost you.',
+        ],
+      },
+      setup: {
+        game: 'basics',
+        steps: [
+          {
+            kind: 'say',
+            text: 'Bet 1 unit at a time at even money until you reach your target or run out. In a fair game, P(reach the target) = start ÷ target.',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Fair coin, 1-unit bets, start with 10, stop at 20 or 0. What is P(reaching 20)?',
+              answer: 50,
+              tolerance: 0.5,
+              unit: '%',
+              explain: '10/20 = 50%. A fair game is a fair race.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'Same plan on red at a European wheel (p = 18/37 ≈ 48.65%, edge 2.70%). What is P(reaching 20 before 0)?',
+              options: ['About 36.8%', 'About 48.6%', 'About 50%', 'About 46%'],
+              answer: 0,
+              explain:
+                'The exact gambler’s-ruin formula gives about 36.8%. A small edge, paid on every one of many bets, adds up.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Scale it up: start with 100, stop at 200 or 0, 1-unit bets on red. P(reaching 200)?',
+              options: ['About 0.45%', 'About 6.3%', 'About 36.8%', 'About 48.6%'],
+              answer: 0,
+              explain:
+                'About 0.45% (from 50 to 100 it would be about 6.3%). More bets, more edge paid: the house almost always wins this race.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Or put all 100 on red in a single spin. What is P(doubling)?',
+              options: ['18/37 ≈ 48.65%', 'About 0.45%', 'Exactly 50%', 'About 36.8%'],
+              answer: 0,
+              explain:
+                'One bet pays the edge once. In a sub-fair game, fewer and bigger bets give the best chance of a target, and lose everything 51.35% of the time.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'On an American wheel (p = 18/38), 1-unit bets from 10 to 20 succeed about how often?',
+              options: ['About 25.9%', 'About 36.8%', 'About 47.4%', 'About 50%'],
+              answer: 0,
+              explain: 'About 25.9%. The double zero nearly doubles the edge, and the race compounds it.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'A fair game: you have 10 units, your opponent has 990. 1-unit bets until one of you is broke. What is P(you win all 1,000)?',
+              options: ['1%', '50%', '10%', '0.1%'],
+              answer: 0,
+              explain: '10/1,000 = 1%. Even with no edge, the small bankroll loses the race 99% of the time.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['basics-14'] },
+    },
+    {
+      id: 'basics-16',
+      world: 'basics',
+      title: 'Counting combinations',
+      type: 'drill',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'Order matters? Multiply. Order doesn’t? Divide by the orderings: C(n, k).',
+          'Ten counts, 30 seconds each.',
+        ],
+        onMistake: 'Ordered: n × (n − 1) × …; unordered: divide by k!. Repeats allowed: n × n × …',
+        outro: [
+          'Counting is the engine under every exact probability on this site.',
+          'Next: what a simulation’s ± means when counting is too slow.',
+        ],
+      },
+      setup: { game: 'basics', spotFilter: { pool: 'basics-counting' }, rounds: 10, timerSec: 30 },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 10 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['basics-15'] },
+    },
+    {
+      id: 'basics-17',
+      world: 'basics',
+      title: "Reading a simulation's error bars",
+      type: 'lesson',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'When exact counting is too slow, the site simulates, and puts a ± next to the answer.',
+          'That ± is a 95% confidence interval. Here is how to read it.',
+        ],
+        onMistake: 'Half-width ≈ 1.96 × √(p(1 − p) ÷ n). Four times the runs halves it.',
+        outro: [
+          'A simulation is an estimate with an honest error bar. Exact math has none.',
+          'Final exam next. Hints cost the third star.',
+        ],
+      },
+      setup: {
+        game: 'basics',
+        steps: [
+          {
+            kind: 'say',
+            text: 'Run it: the simulated share of black comes with a ±, the exact 18/37 does not.',
+            demo: 'gamblers-fallacy',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'A seeded run of 10,000 spins (seed 23) found 4,909 reds: 49.09% ± 0.98%. What does the ± mean?',
+              options: [
+                'The true chance is very likely between about 48.11% and 50.07%',
+                'Every 10,000 spins will have between 48.11% and 50.07% red',
+                'The simulation is off by exactly 0.98%',
+                'The wheel is biased by 0.98%',
+              ],
+              answer: 0,
+              explain:
+                'A 95% interval: built this way, it covers the true chance 95% of the time. Another 10,000 spins would land somewhere else.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'The exact chance of red is 18/37 ≈ 48.65%. Does the run above agree with it?',
+              options: [
+                'Yes: 48.65% is inside 48.11% to 50.07%',
+                'No: 49.09% is not 48.65%',
+                'Only a run of a million spins could say',
+                'Only if the seed was lucky',
+              ],
+              answer: 0,
+              explain: 'An estimate is never exact. It agrees when the exact value is inside its interval.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                'The ± shrinks like 1/√n. With 1,000,000 spins (100 times as many) and the same share, how wide is the ±?',
+              answer: 0.098,
+              tolerance: 0.005,
+              unit: '%',
+              explain:
+                '√100 = 10, so 0.98% ÷ 10 ≈ 0.098%. Exact counting would still be better: it has no ± at all.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'You want the ± half as wide. How many runs do you need?',
+              options: ['4 times as many', '2 times as many', '10 times as many', 'Half as many'],
+              answer: 0,
+              explain: 'The width scales with 1/√n, and √4 = 2.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'Twenty runs with different seeds each give a 95% interval for red. About how many miss 48.65%?',
+              options: ['About 1', 'None', 'About 5', 'All of them'],
+              answer: 0,
+              explain: 'A 95% interval misses the true value about 1 time in 20, by design.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Why does the site compute house edges exactly whenever it can?',
+              options: [
+                'Exact enumeration has no error bar',
+                'Simulations are always wrong',
+                'Exact numbers look neater',
+                'Simulations need real money',
+              ],
+              answer: 0,
+              explain:
+                'Counting every outcome gives the true value. 10,000 simulated runs give an estimate with a ±.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['basics-16'] },
+    },
+    {
+      id: 'basics-18',
+      world: 'basics',
+      title: 'Final: The probability exam',
+      type: 'boss',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'The final exam: 16 questions on EV, house edge, spread and counting. 25 seconds each.',
+          'No hints for the third star. Take a breath before each one.',
+        ],
+        onMistake:
+          'EV = Σ p × x. Expected loss = bets × size × edge. Session SD = √n × SD. Unordered: divide by k!.',
+        outro: [
+          'Probability Basics complete. You can price a bet, its swing and its chance of ruin.',
+          'Use it the way the math says: set a loss limit before you play, and walk away when you reach it.',
+        ],
+      },
+      setup: { game: 'basics', spotFilter: { pool: 'basics-exam' }, rounds: 16, timerSec: 25 },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 16 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }, { kind: 'accuracyAtLeast', value: 0.9 }],
+      },
+      unlock: { requires: ['basics-17'], minTierStars: 10 },
     },
   ],
 };

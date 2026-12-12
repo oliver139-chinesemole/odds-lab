@@ -4,6 +4,9 @@ import {
   arith,
   bac,
   betEV,
+  bust,
+  DBUST,
+  dealerTable,
   engine,
   f,
   given,
@@ -17,14 +20,19 @@ import {
   rouletteMoments,
   winFraction,
 } from './check';
-import { frac } from '../../../src/core/combinatorics';
+import { frac, type Fraction } from '../../../src/core/combinatorics';
+import { gamblersRuin } from '../../../src/core/ruin';
+import { confidenceInterval95, Z95 } from '../../../src/core/stats';
 import {
   atLeastOnce,
   binomialAtLeast,
   moments,
+  posterior,
+  redSpins,
   sessionSpread,
   simpleBet,
 } from '../../../src/content/basicsMath';
+import { DBJ } from '../../../src/games/blackjack/probability';
 
 // ---- Helpers for the Intermediate and Advanced levels ---------------------------------------
 
@@ -36,6 +44,15 @@ const once = (a: number, b: number, n: number) => pct(f(atLeastOnce(frac(a, b), 
 /** P(still ahead after n one-unit bets on red, European): more than half of them won. */
 const redAhead = (n: number) => binomialAtLeast(n, 18 / 37, Math.floor(n / 2) + 1);
 const red = (n: number) => sessionSpread(RED(), n);
+/** The 50/50 bag of basics-14: P(loaded) after rolls with these chances under loaded and fair. */
+const bag = (rolls: [Fraction, Fraction][], prior = frac(1, 2)) =>
+  pct(f(rolls.reduce((p, [ifLoaded, ifFair]) => posterior(p, ifLoaded, ifFair), prior)));
+const SIX: [Fraction, Fraction] = [frac(1, 2), frac(1, 6)];
+const TWO: [Fraction, Fraction] = [frac(1, 10), frac(1, 6)];
+/** P(reaching target before 0) with 1-unit even-money bets, as a percentage. */
+const ruin = (p: number, start: number, target: number) => pct(gamblersRuin(p, start, target));
+/** basics-17's seeded run: 10,000 spins, seed 23. */
+const RUN = () => redSpins(10_000, 23);
 
 export const BASICS_AUDIT: AuditTable = {
   'basics-probability': {
@@ -201,5 +218,67 @@ export const BASICS_AUDIT: AuditTable = {
     '42.1': engine(() => once(1, 6, 3)),
     '57.9': engine(() => 100 - once(1, 6, 3)),
     '0.46': arith(() => pct((1 / 6) ** 3)),
+  },
+  'basics-13': {
+    '33.33': arith(() => pct(4 / 12)),
+    '31.4': arith(() => pct(16 / 51)),
+    '30.8': arith(() => pct(16 / 52)),
+    '7.8': arith(() => pct(4 / 51)),
+    '31.91': arith(() => pct(15 / 47)),
+    '29.41': arith(() => pct(15 / 51)),
+    '21.2': engine(() => bust(10, 6)),
+    '23.0': [
+      engine(() => bust(10, 6, true)),
+      // P(bust | no blackjack) = P(bust) ÷ P(no blackjack), from the pre-peek table.
+      arith(() => pct(dealerTable(6, false)[10][DBUST] / (1 - dealerTable(6, false)[10][DBJ]))),
+    ],
+    '1,326': engine(() => nCrNumber(52, 2)),
+    '3.03': engine(() => pct(nCrNumber(4, 2) / (nCrNumber(52, 2) - nCrNumber(48, 2)))),
+    '5.88': arith(() => pct(3 / 51)),
+  },
+  'basics-14': {
+    '33.33': arith(() => pct((1 / 2) * (1 / 2) + (1 / 2) * (1 / 6))),
+    '75': engine(() => bag([SIX])),
+    '90': engine(() => bag([SIX, SIX])),
+    '87.5': given('wrong option (halving the remaining doubt)'),
+    '100': given('wrong option'),
+    '64.3': engine(() => bag([SIX, TWO])),
+    '50': given('wrong option (the prior)'),
+    '2.9': engine(() => bag([SIX], frac(1, 100))),
+    '1': given('wrong option (the 1-in-100 prior)'),
+    '99': given('the threshold in the question'),
+    '98.8': engine(() => bag([SIX, SIX, SIX, SIX])),
+    '99.6': engine(() => bag([SIX, SIX, SIX, SIX, SIX])),
+  },
+  'basics-15': {
+    '50': [engine(() => ruin(0.5, 10, 20)), given('wrong options (a fair race)')],
+    '48.65': engine(() => pct(f(winFraction('red', 'european')))),
+    '2.70': engine(() => rouletteEdge('red', 'european')),
+    '36.8': engine(() => ruin(18 / 37, 10, 20)),
+    '48.6': engine(() => pct(f(winFraction('red', 'european')))),
+    '46': given('wrong option'),
+    '0.45': engine(() => ruin(18 / 37, 100, 200)),
+    '6.3': engine(() => ruin(18 / 37, 50, 100)),
+    '51.35': arith(() => pct(19 / 37)),
+    '25.9': engine(() => ruin(18 / 38, 10, 20)),
+    '47.4': engine(() => pct(f(winFraction('red', 'american')))),
+    '1,000': arith(() => 10 + 990),
+    '1': engine(() => ruin(0.5, 10, 1000)),
+    '10': given('wrong option'),
+    '0.1': given('wrong option'),
+    '99': engine(() => 100 - ruin(0.5, 10, 1000)),
+  },
+  'basics-17': {
+    '95': given('the confidence level'),
+    '1.96': engine(() => Z95),
+    '10,000': given('spins in the seeded run'),
+    '4,909': engine(() => RUN().reds),
+    '49.09': engine(() => pct(RUN().share)),
+    '0.98': engine(() => pct(RUN().ci.halfWidth)),
+    '48.11': arith(() => pct(RUN().share - RUN().ci.halfWidth)),
+    '50.07': arith(() => pct(RUN().share + RUN().ci.halfWidth)),
+    '48.65': engine(() => pct(f(winFraction('red', 'european')))),
+    '1,000,000': given('spins in the larger run'),
+    '0.098': engine(() => pct(confidenceInterval95(RUN().share, 1_000_000).halfWidth)),
   },
 };

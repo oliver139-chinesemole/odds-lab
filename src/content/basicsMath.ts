@@ -4,6 +4,9 @@
  * binomial tails. Probabilities stay exact fractions until a square root or a display needs a decimal.
  */
 import { frac, fracAdd, fracDiv, fracMul, fracSub, fracToNumber, type Fraction } from '../core/combinatorics';
+import { randInt } from '../core/rng';
+import { simulate } from '../core/simulate';
+import { confidenceInterval95 } from '../core/stats';
 
 const ONE = frac(1);
 const toFrac = (x: number | Fraction): Fraction => (typeof x === 'number' ? frac(x) : x);
@@ -86,4 +89,14 @@ export function binomialAtLeast(n: number, p: number, k: number): number {
     if (i >= k) sum += Math.exp(logC + i * lp + (n - i) * lq);
   }
   return sum;
+}
+
+/**
+ * A seeded Monte Carlo run of n spins of a European wheel, counting red (18 of 37 pockets): the
+ * count, the share and its 95% interval, as the site's simulations report them.
+ */
+export function redSpins(n: number, seed: number) {
+  const r = simulate({ n, seed, trial: (rng) => ({ key: randInt(rng, 37) < 18 ? 'red' : 'other' }) });
+  const reds = r.counts.red ?? 0;
+  return { reds, share: reds / r.n, ci: confidenceInterval95(reds / r.n, r.n) };
 }

@@ -10,10 +10,12 @@ import {
   binomialAtLeast,
   moments,
   posterior,
+  redSpins,
   sessionSpread,
   simpleBet,
   trialsToBeat,
 } from '../../src/content/basicsMath';
+import { mulberry32, randInt } from '../../src/core/rng';
 import { rouletteOutcomes } from '../../src/games/roulette/engine';
 
 const num = fracToNumber;
@@ -150,6 +152,19 @@ describe('binomial tails', () => {
       const exact = num(exactTail(n, p, k));
       expect(Math.abs(binomialAtLeast(n, 18 / 37, k) - exact)).toBeLessThan(1e-12);
     }
+  });
+  it('a seeded run of red spins reports its count, share and 95% interval, and replays exactly', () => {
+    const a = redSpins(10_000, 23);
+    expect(a).toEqual(redSpins(10_000, 23));
+    // Same draws by hand: a pocket below 18 of 37 counts as red.
+    const rng = mulberry32(23);
+    let reds = 0;
+    for (let i = 0; i < 10_000; i++) if (randInt(rng, 37) < 18) reds++;
+    expect(a.reds).toBe(reds);
+    expect(a.share).toBe(reds / 10_000);
+    expect(a.ci.halfWidth).toBeCloseTo(1.959963984540054 * Math.sqrt((a.share * (1 - a.share)) / 10_000), 15);
+    expect(a.ci.low).toBeLessThan(18 / 37);
+    expect(a.ci.high).toBeGreaterThan(18 / 37);
   });
   it('edges: k ≤ 0 is certain, k > n impossible, and large n stays finite', () => {
     expect(binomialAtLeast(50, 0.3, 0)).toBeCloseTo(1, 14);
