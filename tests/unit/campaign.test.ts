@@ -3,7 +3,12 @@ import { cardCode, parseCards } from '../../src/core/cards';
 import { mulberry32 } from '../../src/core/rng';
 import { basicsEdgePool, basicsEVPool } from '../../src/content/basicsDrills';
 import { gradeSession, oneStarText, PASS_ACCURACY } from '../../src/features/campaign/grading';
-import { answerText } from '../../src/features/campaign/StepsPlayer';
+import {
+  answerText,
+  choiceIsCorrect,
+  optionOrder,
+  shownQuestion,
+} from '../../src/features/campaign/StepsPlayer';
 import { awayFromRoad, nodePositions } from '../../src/features/campaign/map/layout';
 import { resultsLook } from '../../src/components/club/Results';
 import { allLevels, getLevel, isUnlocked, WORLDS, earnedBadges } from '../../src/features/campaign/levels';
@@ -211,6 +216,47 @@ describe('grading: ★ needs at least 50% of decisions right (approved 2026-12-1
     expect(resultsLook(1, true)).toEqual({ mood: 'celebrating', pose: 'cheer' });
     // A run that didn't pass (e.g. left early) never gets the celebration.
     expect(resultsLook(1, false).mood).not.toBe('celebrating');
+  });
+});
+
+describe('option order in lesson and scenario steps', () => {
+  it('is a fixed permutation per level and step', () => {
+    const o = optionOrder('bj-04:3', 4);
+    expect([...o].sort()).toEqual([0, 1, 2, 3]);
+    expect(optionOrder('bj-04:3', 4)).toEqual(o);
+  });
+
+  it('keeps the right answer pointing at the same option text', () => {
+    const q = {
+      kind: 'choice' as const,
+      prompt: 'p',
+      options: ['right', 'a', 'b', 'c'],
+      answer: 0,
+      explain: '',
+    };
+    for (const key of ['x:1', 'x:2', 'y:7']) {
+      const shown = shownQuestion(q, key);
+      expect(shown.kind === 'choice' && shown.options[shown.answer]).toBe('right');
+      expect(answerText(shown, shown.answer)).toBe('right');
+    }
+  });
+
+  it('spreads the right answers over the positions (the data lists many first)', () => {
+    const at: number[] = [0, 0, 0, 0, 0, 0];
+    for (const l of allLevels())
+      (l.setup.steps ?? []).forEach((st, i) => {
+        const key = `${l.id}:${i}`;
+        if (st.kind === 'question' && st.q.kind === 'choice') {
+          const shown = shownQuestion(st.q, key);
+          if (shown.kind === 'choice') at[shown.answer]++;
+        } else if (st.kind === 'choice') {
+          const best = st.options.findIndex((_, k) => choiceIsCorrect(st, k));
+          at[optionOrder(key, st.options.length).indexOf(best)]++;
+        }
+      });
+    const total = at.reduce((x, y) => x + y, 0);
+    expect(total).toBeGreaterThan(50);
+    expect(at[0] / total).toBeLessThan(0.4);
   });
 });
 
