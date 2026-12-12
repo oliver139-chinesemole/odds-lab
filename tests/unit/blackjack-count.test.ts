@@ -258,6 +258,15 @@ describe('drill pools for the Advanced tier', () => {
     }
   });
 
+  it('names weak spots in words (Progress page)', () => {
+    expect(surrenderBothPool.label!('h17:p8v1')).toBe('H17 · 8,8 vs A');
+    expect(runningCountPool.label!('rc8')).toBe('A run of 8 cards');
+    expect(trueCountPool.label!('tc-tray-2.5')).toBe('2.5 decks left, read off the discard tray');
+    expect(trueCountPool.label!('tc-1')).toBe('1 deck left');
+    expect(indexPool.label!('h16v10@-1')).toBe('Hard 16 vs 10 at −1');
+    expect(indexPool.label!('ins@4')).toBe('Insurance at +4');
+  });
+
   it('index plays: five true counts around each index, graded by the engine’s EVs', () => {
     const table = indexTable({ rules });
     const ids = indexPool.ids!();

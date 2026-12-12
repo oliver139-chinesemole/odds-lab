@@ -25,6 +25,7 @@ export const runningCountPool: DrillPool = {
   id: 'bj-running-count',
   title: 'Running count',
   drillKey: 'blackjack-running-count',
+  label: (id) => `A run of ${id.replace(/^rc/, '')} cards`,
   generate: (rng): DrillSpot => {
     const start = randInt(rng, 15) - 6;
     const n = 6 + randInt(rng, 5);
@@ -51,6 +52,10 @@ export const trueCountPool: DrillPool = {
   id: 'bj-true-count',
   title: 'True count',
   drillKey: 'blackjack-true-count',
+  label: (id) => {
+    const decks = Number(id.split('-').at(-1));
+    return `${decksText(decks)} left${id.includes('tray') ? ', read off the discard tray' : ''}`;
+  },
   generate: (rng): DrillSpot => {
     const decks = DECKS_LEFT[randInt(rng, DECKS_LEFT.length)];
     const running = Math.round((randInt(rng, 13) - 4) * decks) + randInt(rng, 3) - 1;

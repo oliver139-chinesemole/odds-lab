@@ -1830,7 +1830,7 @@ export const BLACKJACK_WORLD: WorldDef = {
       coach: {
         intro: [
           'One 6-deck shoe, 40 rounds, no overlay. Every 5 rounds the dealer pauses and you report the count.',
-          'Basic strategy, the index plays when the count says so, and insurance only at a high enough count.',
+          'Set your loss limit first. Then basic strategy, the index plays when the count says so, and insurance only at a high enough count.',
         ],
         onMistake:
           'Count every card, including the hole card when it turns over. True count = running count ÷ decks left.',
@@ -1867,7 +1867,11 @@ export const BLACKJACK_WORLD: WorldDef = {
             speaker: 'Player at third base',
             text: 'Count’s up! Bet everything you’ve got.',
           },
-          { at: 21, kind: 'dealer', text: 'Floor says we shuffle early at this table tonight.' },
+          {
+            at: 21,
+            kind: 'dealer',
+            text: 'The floor watches who raises their bets late in a shoe. Just saying.',
+          },
           {
             at: 30,
             kind: 'advice',

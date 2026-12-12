@@ -35,7 +35,6 @@ import { describeRules, type RuleConfig } from '../rules';
 import { cellFor, chooseAction, type StrategyTable } from '../strategy';
 import { useIndexTable, useStrategy } from '../strategyClient';
 import { signedCount } from '../cardFaces';
-
 import { applyIndex, gradeCountCheck, gradeCountedInsurance, indexRule, tableCount } from '../countTable';
 import type { IndexResult, IndexTable } from '../indices';
 import { emitDecision } from '../../../store/sessionLog';
@@ -84,9 +83,9 @@ function pairSideEdge(decks: number): number {
   return 1 - p * (PAIR_PAYS + 1);
 }
 
-/** Grade an action against the computed strategy for this exact situation. */
 const decksText = (d: number) => `${d} deck${d === 1 ? '' : 's'}`;
 
+/** Grade an action against the computed strategy for this exact situation. */
 export function gradeAction(table: StrategyTable, round: RoundState, action: Action) {
   const h = activeHand(round)!;
   const legal = legalActions(round);
@@ -784,9 +783,10 @@ function Table({
           <div className="flex flex-wrap items-end gap-3">
             <label className="flex flex-col gap-1">
               <span className="chip-label">Running count</span>
+              {/* No inputMode: the iOS decimal keypad has no minus key, and counts go negative. */}
               <input
                 autoFocus
-                inputMode="decimal"
+                autoComplete="off"
                 value={countText.running}
                 onChange={(e) => setCountText((c) => ({ ...c, running: e.target.value }))}
                 className="num w-32 rounded-lg border border-border bg-surface2 px-3 py-2 text-ink"
@@ -795,7 +795,7 @@ function Table({
             <label className="flex flex-col gap-1">
               <span className="chip-label">True count</span>
               <input
-                inputMode="decimal"
+                autoComplete="off"
                 value={countText.true}
                 onChange={(e) => setCountText((c) => ({ ...c, true: e.target.value }))}
                 className="num w-32 rounded-lg border border-border bg-surface2 px-3 py-2 text-ink"
