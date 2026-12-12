@@ -1533,6 +1533,29 @@ export const POKER_WORLD: WorldDef = {
       unlock: { requires: ['pk-20'] },
     },
     {
+      id: 'pk-22',
+      world: 'poker',
+      title: 'Call or fold, turn and river',
+      type: 'drill',
+      tier: 'intermediate',
+      coach: {
+        intro: [
+          'Later streets, same question: is the price right?',
+          'On the turn one card is left. On the river, count his betting hands: value against bluffs.',
+        ],
+        onMistake:
+          'Turn: your chance is about clean outs ÷ 44. River: it’s the bluffs’ share of his betting combos.',
+        outro: ['On the river, pot odds become a question about his range.'],
+      },
+      setup: { game: 'poker', spotFilter: { pool: 'poker-callfold', filter: 'late' }, rounds: 12 },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 12 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'mistakeCostAtMost', value: 3 }],
+      },
+      unlock: { requires: ['pk-21'] },
+    },
+    {
       id: 'pk-23',
       world: 'poker',
       title: 'Checkpoint: Heads-up with Sasha',
@@ -1576,7 +1599,7 @@ export const POKER_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.75 }],
         bonus: [{ kind: 'noHints' }, { kind: 'mistakeCostAtMost', value: 10 }],
       },
-      unlock: { requires: ['pk-21'], minTierStars: 12 },
+      unlock: { requires: ['pk-22'], minTierStars: 14 },
       starText: [
         'Play all 40 hands',
         'At least 75% of graded decisions correct',
