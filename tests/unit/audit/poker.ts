@@ -3,6 +3,7 @@ import { equity } from '../../../src/games/poker/equity';
 import { categoryOf, evaluate, FLUSH, STRAIGHT, STRAIGHT_FLUSH } from '../../../src/games/poker/evaluator';
 import { madeTier } from '../../../src/games/poker/bots';
 import { getMatchup, matchupEquity, PREFLOP_BOARDS } from '../../../src/games/poker/matchups';
+import { pushFoldEV, type PushFoldResult } from '../../../src/games/poker/pushfold';
 import { OPENING_RANGES, parseRange, rangeCombos } from '../../../src/games/poker/ranges';
 import type { ActionType, HandState } from '../../../src/games/poker/table';
 import {
@@ -158,6 +159,16 @@ const CAL_2 = botSpot('station', true, 'Qh Jh', [
   'board Th 8h 3s 2c 5d',
   'check',
 ]);
+
+// The pk-30 spots: small blind against the big blind, two calling ranges (seeded Monte Carlo).
+const TIGHT_CALLS = '66+, A9s+, ATo+, KQs';
+const LOOSE_CALLS = '22+, A2+, K8s+, KTo+, QTs+, QJo, JTs';
+const shoves = new Map<string, PushFoldResult>();
+function shove(hero: string, stack: number, callRange: string): PushFoldResult {
+  const key = `${hero}|${stack}|${callRange}`;
+  if (!shoves.has(key)) shoves.set(key, pushFoldEV({ hero: two(hero), stack, callRange }));
+  return shoves.get(key)!;
+}
 
 export const POKER_AUDIT: AuditTable = {
   'poker-rankings': {
@@ -343,5 +354,21 @@ export const POKER_AUDIT: AuditTable = {
     '62': engine(MAX_2.vsRanges),
     '94': engine(CAL_1.vsRanges),
     '10': engine(CAL_2.vsRanges),
+  },
+  'pk-30': {
+    // EV of a shove in big blinds = P(fold) × 1 + P(call) × (equity × 2S − S); folding = −0.5.
+    '0.5': [given('the small blind you post'), engine(() => shove('Ks 7d', 10, TIGHT_CALLS).evShove)],
+    '200,000': given('Monte Carlo sample size'),
+    '9.4': engine(() => pct(shove('Ks 7d', 10, TIGHT_CALLS).pCall)),
+    '30': engine(() => pct(shove('Ks 7d', 10, TIGHT_CALLS).equity)),
+    '90.6': engine(() => 100 - pct(shove('Ks 7d', 10, TIGHT_CALLS).pCall)),
+    '26': engine(() => pct(shove('Ks 7d', 10, LOOSE_CALLS).pCall)),
+    '35': engine(() => pct(shove('Ks 7d', 10, LOOSE_CALLS).equity)),
+    '0.8': engine(() => shove('Ks 7d', 20, LOOSE_CALLS).evShove),
+    '52': engine(() => pct(shove('5s 5d', 20, LOOSE_CALLS).equity)),
+    '0.9': engine(() => shove('5s 5d', 20, LOOSE_CALLS).evShove),
+    '73': engine(() => 100 - pct(shove('9d 3c', 5, LOOSE_CALLS).pCall)),
+    '0.2': engine(() => shove('9d 3c', 5, LOOSE_CALLS).evShove),
+    '1.4': engine(() => shove('9d 3c', 20, LOOSE_CALLS).evShove),
   },
 };

@@ -2316,6 +2316,171 @@ export const POKER_WORLD: WorldDef = {
       unlock: { requires: ['pk-28'] },
     },
     {
+      id: 'pk-30',
+      world: 'poker',
+      title: 'Short-stack push or fold',
+      type: 'scenario',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'With a short stack you have two good moves before the flop: all-in, or fold.',
+          'A shove wins the blinds whenever he folds. Let’s price it.',
+        ],
+        onMistake:
+          'EV of shoving = P(fold) × 1 + P(call) × (equity × 2 × stack − stack). Compare it with folding’s −0.5, not with zero.',
+        outro: [
+          'Fold equity is why short stacks shove so wide, and why deeper stacks can’t.',
+          'Real tournaments add payout pressure (ICM), which this intro leaves out.',
+        ],
+      },
+      setup: {
+        game: 'poker',
+        scriptedHands: [
+          { hands: [{ label: 'You', cards: 'Ks 7d' }] },
+          { hands: [{ label: 'You', cards: '5s 5d' }] },
+          { hands: [{ label: 'You', cards: '9d 3c' }] },
+        ],
+        steps: [
+          {
+            kind: 'say',
+            text: 'Everyone folds to you in the small blind. Blinds are 0.5 and 1 big blind, no antes, and chips are worth their face value. Folding costs your 0.5. A shove wins his 1 big blind when he folds; when he calls, the whole stack is at stake (equity when called: Monte Carlo, 200,000 deals).',
+          },
+          {
+            kind: 'choice',
+            spot: 'push-k7-10-tight',
+            hand: 0,
+            prompt: '10 big blinds. The big blind calls only with 66+, A9s+, ATo+, KQs. Shove or fold?',
+            options: [
+              {
+                label: 'Fold: K7 offsuit is a weak hand',
+                consequence:
+                  'He calls only 9.4% of the time. You have just 30% when he does, but a shove still averages about +0.5 big blinds, and folding costs 0.5.',
+                evLoss: 0,
+              },
+              {
+                label: 'Shove',
+                consequence:
+                  'Right: he folds 90.6% of the time. A shove averages about +0.5 big blinds; folding loses 0.5.',
+                evLoss: 0,
+                best: true,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'push-k7-10-loose',
+            hand: 0,
+            prompt:
+              'Still 10 big blinds, but this big blind calls with 22+, A2+, K8s+, KTo+, QTs+, QJo, JTs. Shove or fold?',
+            options: [
+              {
+                label: 'Shove',
+                consequence:
+                  'Right, just. He calls 26% of the time and you have 35% when he does, so a shove about breaks even. That still beats folding’s −0.5.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Fold: he calls too often now',
+                consequence:
+                  'A shove about breaks even here (26% calls, 35% when called), while folding loses 0.5 for sure. Compare with folding, not with zero.',
+                evLoss: 0,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'push-k7-20-loose',
+            hand: 0,
+            prompt: 'The same loose caller, but now you have 20 big blinds.',
+            options: [
+              {
+                label: 'Shove: it was right at 10',
+                consequence:
+                  'Each call now risks 20 big blinds. A shove averages about −0.8 big blinds, worse than folding’s −0.5.',
+                evLoss: 0,
+              },
+              {
+                label: 'Fold',
+                consequence:
+                  'Right: his calls cost you twice as much now. A shove averages about −0.8 big blinds; folding loses only 0.5.',
+                evLoss: 0,
+                best: true,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'push-55-20-loose',
+            hand: 1,
+            prompt: '20 big blinds against the same loose caller, with 5♠5♦.',
+            options: [
+              {
+                label: 'Fold: too deep to shove',
+                consequence:
+                  'Not with a pair: you have about 52% even when he calls, so a shove averages about +0.9 big blinds.',
+                evLoss: 0,
+              },
+              {
+                label: 'Shove',
+                consequence:
+                  'Right: about 52% when he calls, and the blinds when he doesn’t. A shove averages about +0.9 big blinds.',
+                evLoss: 0,
+                best: true,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'push-93-5-loose',
+            hand: 2,
+            prompt: 'Only 5 big blinds left, with 9♦3♣, against the loose caller.',
+            options: [
+              {
+                label: 'Fold and wait for a better hand',
+                consequence:
+                  'Waiting costs blinds. He folds 73% of the time, and a shove averages about +0.2 big blinds against folding’s −0.5.',
+                evLoss: 0,
+              },
+              {
+                label: 'Shove',
+                consequence:
+                  'Right: the blinds are a big share of a 5-big-blind stack. He folds 73% of the time, and a shove averages about +0.2 big blinds.',
+                evLoss: 0,
+                best: true,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'push-93-20-loose',
+            hand: 2,
+            prompt: 'And 9♦3♣ with 20 big blinds?',
+            options: [
+              {
+                label: 'Fold',
+                consequence: 'Right: a shove averages about −1.4 big blinds, much worse than folding’s −0.5.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Shove: it worked at 5',
+                consequence:
+                  'Each call now costs four times as much. A shove averages about −1.4 big blinds; folding loses 0.5.',
+                evLoss: 0,
+              },
+            ],
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['pk-29'] },
+    },
+    {
       id: 'pk-31',
       world: 'poker',
       title: 'Final: The 6-max marathon',
@@ -2364,7 +2529,7 @@ export const POKER_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
         bonus: [{ kind: 'noHints' }, { kind: 'mistakeCostAtMost', value: 8 }],
       },
-      unlock: { requires: ['pk-29'], minTierStars: 12 },
+      unlock: { requires: ['pk-30'], minTierStars: 14 },
       starText: [
         'Play all 60 hands',
         'At least 80% of graded decisions correct',
