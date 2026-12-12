@@ -9,6 +9,16 @@ import {
 import { evenMoneyEV } from '../../../src/games/roulette/engine';
 import { frac } from '../../../src/core/combinatorics';
 import { gamblersRuin } from '../../../src/core/ruin';
+import {
+  BIAS_LESSON as L,
+  chiSquare,
+  chiSquareCritical,
+  chiSquareSurvival,
+  detectionRate,
+  spinCounts,
+  WHEEL_DF,
+  type WheelBias,
+} from '../../../src/games/roulette/bias';
 import { boldPlay } from '../../../src/games/roulette/bold';
 import { type AuditTable, arith, engine, f, given, pct, rouletteEdge, winFraction } from './check';
 
@@ -17,6 +27,16 @@ const RED = frac(18, 37);
 const P_RED = 18 / 37;
 /** Expected chips lost by timid play (1-unit bets) from `start` until `target` or broke: start − target·P. */
 const timidLoss = (start: number, target: number) => start - target * gamblersRuin(P_RED, start, target);
+
+// The seeded chi-square examples (rl-13). Each simulation runs once, however many numbers use it.
+const fairCounts = () => spinCounts(L.fairSeed, L.spins);
+const biasedCounts = () => spinCounts(L.biasedSeed, L.spins, L.bias);
+const rates = new Map<string, ReturnType<typeof detectionRate>>();
+function rate(spins: number, bias?: WheelBias) {
+  const key = `${spins}:${bias ? bias.factor : 1}`;
+  if (!rates.has(key)) rates.set(key, detectionRate({ spins, bias, trials: L.trials, seed: L.seed }));
+  return rates.get(key)!;
+}
 
 export const ROULETTE_AUDIT: AuditTable = {
   'roulette-rules': {
@@ -100,6 +120,29 @@ export const ROULETTE_AUDIT: AuditTable = {
     '28.31': engine(() => pct(f(boldPlay(RED, 30, 100)))),
     '30': arith(() => pct(30 / 100)),
     '1.83': engine(() => pct(gamblersRuin(P_RED, 30, 100))),
+  },
+  'rl-13': {
+    '3,700': given('number of spins'),
+    '32.88': engine(() => chiSquare(fairCounts())),
+    '51.00': engine(() => chiSquareCritical(0.05, WHEEL_DF)),
+    '5': given('the test level'),
+    '0.62': engine(() => chiSquareSurvival(chiSquare(fairCounts()), WHEEL_DF)),
+    '2,000': given('number of simulated tests'),
+    '5.10': engine(() => pct(rate(L.spins).estimate)),
+    '0.96': engine(() => pct(rate(L.spins).halfWidth)),
+    '1.5': given('the bias in the example'),
+    '64.32': engine(() => chiSquare(biasedCounts())),
+    '0.0026': engine(() => chiSquareSurvival(chiSquare(biasedCounts()), WHEEL_DF)),
+    '1 in 391': engine(() => 1 / chiSquareSurvival(chiSquare(biasedCounts()), WHEEL_DF)),
+    '1,000': given('number of spins'),
+    '18.50': engine(() => pct(rate(1000, L.bias).estimate)),
+    '1.70': engine(() => pct(rate(1000, L.bias).halfWidth)),
+    '5,000': given('a session length tested'),
+    '50,000': given('a wrong answer option'),
+    '69.30': engine(() => pct(rate(L.spins, L.bias).estimate)),
+    '85.70': engine(() => pct(rate(5000, L.bias).estimate)),
+    '97.45': engine(() => pct(rate(7400, L.bias).estimate)),
+    '7,400': given('a session length tested'),
   },
   'rl-16': {
     '1,000': given('the starting budget'),

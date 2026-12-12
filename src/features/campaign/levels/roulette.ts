@@ -937,6 +937,112 @@ export const ROULETTE_WORLD: WorldDef = {
       unlock: { requires: ['rl-11'] },
     },
     {
+      id: 'rl-13',
+      world: 'roulette',
+      tier: 'advanced',
+      title: 'Is this wheel biased?',
+      type: 'lesson',
+      coach: {
+        intro: ['Seventeen seems to come up a lot. Is the wheel biased, or is that luck?'],
+        onMistake:
+          'Luck spreads counts more than people expect. Only a big spread over many spins is evidence.',
+        outro: [
+          'Catching even a big bias takes thousands of spins.',
+          'A “hot numbers” board of the last 20 spins proves nothing.',
+        ],
+      },
+      setup: {
+        game: 'roulette',
+        steps: [
+          {
+            kind: 'say',
+            text: 'The chi-square test: count each pocket, add up (O − E)²/E over all 37, and compare that total, χ², with what fair wheels produce.',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                'Over 3,700 spins each pocket is expected 100 times. Pocket 17 landed 120 times. What does it add to χ²?',
+              answer: 4,
+              tolerance: 0,
+              explain: '(120 − 100)²/100 = 4.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'A fair wheel, 3,700 seeded spins: counts run from 80 to 122, and χ² = 32.88. Fair wheels pass 51.00 only 5% of the time. Verdict?',
+              options: [
+                'No evidence of bias',
+                'Biased: one pocket came up 42 more times than another',
+                'Biased: χ² should be 0',
+              ],
+              answer: 0,
+              explain:
+                'With 36 degrees of freedom a fair wheel averages χ² = 36. At 32.88 (p = 0.62) the spread is just luck.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'You test 20 fair wheels at the 5% level. About how many fail?',
+              options: ['About 1', 'None: they are fair', 'About 10'],
+              answer: 0,
+              explain:
+                '5% is the false-alarm rate. In 2,000 seeded tests of a fair wheel, 5.10% failed (± 0.96%).',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'A wheel where 17 is 1.5 times as likely as each other pocket gives χ² = 64.32 in 3,700 spins (p = 0.0026). What can you say?',
+              options: [
+                'Strong evidence of bias, not proof',
+                'It is rigged, certainly',
+                'Nothing: χ² can’t spot one pocket',
+              ],
+              answer: 0,
+              explain:
+                'A fair wheel does this about 1 in 391 times. Rare, not impossible; more spins would settle it.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'That biased wheel again. How often does the test catch it within 1,000 spins?',
+              options: ['About 1 time in 5', 'Almost always', 'Never'],
+              answer: 0,
+              explain: '2,000 seeded runs: 18.50% (± 1.70%). Even a big bias hides in 1,000 spins.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Roughly how many spins before the test catches it more than 4 times in 5?',
+              options: ['About 5,000', 'About 500', 'About 50,000'],
+              answer: 0,
+              explain:
+                '2,000 seeded runs at each length: 69.30% at 3,700 spins, 85.70% at 5,000, 97.45% at 7,400.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['rl-12'] },
+    },
+    {
       id: 'rl-15',
       world: 'roulette',
       tier: 'advanced',
@@ -954,7 +1060,7 @@ export const ROULETTE_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
         bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
       },
-      unlock: { requires: ['rl-12'] },
+      unlock: { requires: ['rl-13'] },
     },
     {
       id: 'rl-16',

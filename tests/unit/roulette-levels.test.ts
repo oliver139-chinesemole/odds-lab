@@ -4,6 +4,7 @@ import { frac, fracToNumber } from '../../src/core/combinatorics';
 import { mulberry32 } from '../../src/core/rng';
 import { getLevel } from '../../src/features/campaign/levels';
 import type { LevelDef, LevelStep } from '../../src/features/campaign/types';
+import { BIAS_LESSON, detectionRate, spinCounts } from '../../src/games/roulette/bias';
 import { boldPlay } from '../../src/games/roulette/bold';
 import { betEV, evenMoneyEV, winFraction } from '../../src/games/roulette/engine';
 import { betMoments, martingaleSeries, sessionOutcome } from '../../src/games/roulette/sessions';
@@ -95,6 +96,21 @@ describe('Roulette Advanced', () => {
       100 * fracToNumber(boldPlay(frac(18, 37), 100, 200)),
       2,
     );
+  });
+
+  it('rl-13: the seeded wheels behind the chi-square lesson', () => {
+    const fair = spinCounts(BIAS_LESSON.fairSeed, BIAS_LESSON.spins);
+    expect(BIAS_LESSON.spins / 37).toBe(100);
+    const prompt = questions('rl-13').find((s) => s.q.prompt.includes('counts run from'))!.q;
+    const [lo, hi] = [Math.min(...fair), Math.max(...fair)];
+    expect(prompt.prompt).toContain(`counts run from ${lo} to ${hi}`);
+    expect(prompt.kind === 'choice' && prompt.options[1]).toContain(`${hi - lo} more times`);
+    expect(numeric('rl-13', 'What does it add').answer).toBe((120 - 100) ** 2 / 100);
+    // "More than 4 times in 5": 5,000 spins clears 80%, 3,700 does not.
+    const rate = (spins: number) =>
+      detectionRate({ spins, bias: BIAS_LESSON.bias, trials: BIAS_LESSON.trials, seed: BIAS_LESSON.seed });
+    expect(rate(5000).low).toBeGreaterThan(0.8);
+    expect(rate(BIAS_LESSON.spins).high).toBeLessThan(0.8);
   });
 
   it('rl-16: the plan matches the table limit, and the table talk is true of the seeded wheel', () => {
