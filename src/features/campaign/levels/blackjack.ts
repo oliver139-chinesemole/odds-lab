@@ -18,6 +18,11 @@ export const BLACKJACK_WORLD: WorldDef = {
       name: 'Blackjack: Intermediate',
       description: 'Every Intermediate blackjack level cleared: speed, H17 and the rules price list',
     },
+    advanced: {
+      id: 'badge-blackjack-advanced',
+      name: 'Blackjack: Advanced',
+      description: 'Every Advanced blackjack level cleared: the count, the true count and index plays',
+    },
   },
   levels: [
     {
@@ -1392,6 +1397,499 @@ export const BLACKJACK_WORLD: WorldDef = {
         'Play all 40 rounds (or walk away at your limit)',
         'At least 90% correct decisions',
         'Respect your loss limit, beat the dealer timer and keep mistake cost ≤ 1 unit',
+      ],
+    },
+    // ---- Advanced: the cards left in the shoe, the Hi-Lo count and the site's own index plays ---
+    {
+      id: 'bj-24',
+      world: 'blackjack',
+      title: 'Why the remaining cards matter',
+      type: 'lesson',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'A shoe isn’t reshuffled after every hand, so the cards already played change the next hand’s odds.',
+          'Odds Lab can solve the whole game for any mix of cards left.',
+        ],
+        onMistake:
+          'Tens and aces left in the shoe help you: more blackjacks paid 3:2, and more dealer busts.',
+        outro: ['The shoe has a memory. Next: a simple way to keep track of it.'],
+      },
+      setup: {
+        game: 'blackjack',
+        steps: [
+          {
+            kind: 'say',
+            text: 'Three shoes, each with 4 decks (208 cards) left, at a 6-deck S17 DAS 3:2 table. Each is played perfectly for its exact cards.',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'Shoe A is 4 plain decks. Shoe B is the same, but 5 small cards (one each of 2–6) were swapped for 4 tens and an ace. Which favors you?',
+              options: ['Shoe B', 'Shoe A', 'Neither: 5 cards out of 208 can’t matter'],
+              answer: 0,
+              explain: 'Shoe A has a house edge of about 0.35%. Shoe B gives you an edge of about 0.93%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'How far did swapping those 5 cards move the edge?',
+              options: ['About 1.3 points', 'About 0.01 points', 'Not at all'],
+              answer: 0,
+              explain:
+                'From −0.35% to +0.93% for the player: five cards out of 208 moved it more than any rule on a placard.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Why do extra tens and aces help you?',
+              options: [
+                'More blackjacks for you and more busts for the dealer',
+                'Only because you get more blackjacks',
+                'They don’t: the dealer gets the same cards',
+              ],
+              answer: 0,
+              explain:
+                'From shoe B you get blackjack 5.37% of the time instead of 4.76%, and a dealer 6 busts 43.8% instead of 42.3%. The dealer must hit stiff hands; you don’t.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'The dealer gets more blackjacks from shoe B too. Why is that still good for you?',
+              options: [
+                'Your blackjacks pay 3:2; the dealer’s only take your bet',
+                'It isn’t: it cancels out exactly',
+                'The dealer’s blackjacks push',
+              ],
+              answer: 0,
+              explain: 'Blackjacks come equally often to both sides, but yours pay half a bet more.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'Shoe C is the reverse: 4 tens and an ace swapped for 5 small cards. The house edge is about…',
+              options: ['1.63%', '0.35%, as in a plain shoe', 'Zero: the player has the edge'],
+              answer: 0,
+              explain:
+                'Fewer tens and aces: blackjacks drop to 4.18% and the house edge grows to about 1.63%.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Which cards coming out of the shoe are good news for you?',
+              options: ['Small cards (2–6)', 'Tens and aces', 'It makes no difference'],
+              answer: 0,
+              explain: 'Every small card dealt leaves the rest of the shoe a little richer in tens and aces.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['bj-23'] },
+    },
+    {
+      id: 'bj-25',
+      world: 'blackjack',
+      title: 'The Hi-Lo running count',
+      type: 'lesson',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'Counting isn’t memorizing cards. It’s one running number.',
+          'Hi-Lo: +1 for 2–6, 0 for 7–9, −1 for tens and aces.',
+        ],
+        onMistake: '2–6 count +1, 7–9 count 0, tens and aces count −1. Add each card as it comes out.',
+        outro: ['Next: keep that number going while the cards come out.'],
+      },
+      setup: {
+        game: 'blackjack',
+        scriptedHands: [
+          { hands: [{ label: 'Cards out', cards: 'Kh 5d 3c 9s Ad 2h' }] },
+          {
+            hands: [
+              { label: 'Dealer', cards: '7c Ts' },
+              { label: 'You', cards: '4h 6d 2s' },
+            ],
+          },
+        ],
+        steps: [
+          {
+            kind: 'say',
+            text: 'Each card gets a tag, and you add the tags as cards come out. This simulation shows why: the higher the count, the better basic strategy does.',
+            demo: 'bj-counting',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'What is a 5’s tag?',
+              options: ['+1', '0', '−1'],
+              answer: 0,
+              explain: '2 through 6 count +1.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'And a queen’s?',
+              options: ['−1', '+1', '0'],
+              answer: 0,
+              explain: 'Every ten-value card, and every ace, counts −1.',
+            },
+          },
+          {
+            kind: 'question',
+            hand: 0,
+            q: {
+              kind: 'numeric',
+              prompt: 'Start at 0. What is the running count after these six cards?',
+              answer: 1,
+              tolerance: 0,
+              explain: 'K −1, 5 +1, 3 +1, 9 0, A −1, 2 +1: the count is +1.',
+            },
+          },
+          {
+            kind: 'question',
+            hand: 1,
+            q: {
+              kind: 'numeric',
+              prompt: 'The count was +3 before this round. What is it now?',
+              answer: 5,
+              tolerance: 0,
+              explain: '7 0, 10 −1, 4 +1, 6 +1, 2 +1: this round adds +2, so +3 becomes +5.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Count a whole 52-card deck. Where do you finish?',
+              options: ['0', '+4', '−4', '+20'],
+              answer: 0,
+              explain:
+                'Twenty cards count +1 (2–6) and twenty count −1 (tens and aces): Hi-Lo is a balanced count.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Is counting cards in your head illegal?',
+              options: [
+                'No, but casinos can shuffle early, limit bets or ask counters to leave',
+                'Yes, it is cheating',
+                'Only if you win',
+              ],
+              answer: 0,
+              explain:
+                'It is just thinking. Casinos are private businesses, and most can refuse a counter’s action.',
+            },
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['bj-24'] },
+    },
+    {
+      id: 'bj-26',
+      world: 'blackjack',
+      title: 'Keep the running count',
+      type: 'drill',
+      tier: 'advanced',
+      coach: {
+        intro: ['A starting count, then a run of cards. Keep counting.', 'Ten seconds each.'],
+        onMistake:
+          'Tags: 2–6 +1, 7–9 0, tens and aces −1. Pairs of +1 and −1 cancel, so count them together.',
+        outro: ['Counting is a skill of speed and calm. You have the basics of both.'],
+      },
+      setup: {
+        game: 'blackjack',
+        spotFilter: { pool: 'bj-running-count' },
+        rounds: 12,
+        timerSec: 10,
+      },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 12 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.85 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['bj-25'] },
+    },
+    {
+      id: 'bj-27',
+      world: 'blackjack',
+      title: 'True count',
+      type: 'drill',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'A running count of +6 means a lot with 1 deck left and little with 5.',
+          'True count = running count ÷ decks left. Within half a point is fine.',
+        ],
+        onMistake:
+          'Divide by the decks still to be dealt. From a discard tray: 6 minus the decks in the tray.',
+        outro: ['The true count is what the index plays and insurance use.'],
+      },
+      setup: {
+        game: 'blackjack',
+        spotFilter: { pool: 'bj-true-count' },
+        rounds: 12,
+        timerSec: 10,
+      },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 12 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.85 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['bj-26'] },
+    },
+    {
+      id: 'bj-28',
+      world: 'blackjack',
+      title: 'When insurance becomes a good bet',
+      type: 'lesson',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'Insurance is a side bet that the hole card is a ten. From a normal shoe it loses.',
+          'From a ten-rich shoe it can win.',
+        ],
+        onMistake: 'Insurance pays 2:1, so it breaks even when exactly a third of the unseen cards are tens.',
+        outro: ['Insurance is the play a count changes most. Without a count, keep declining it.'],
+      },
+      setup: {
+        game: 'blackjack',
+        scriptedHands: [
+          {
+            hands: [
+              { label: 'Dealer', cards: '9c Ad', hideFirst: true },
+              { label: 'You', cards: 'Kh Qs' },
+            ],
+          },
+          {
+            hands: [
+              { label: 'Dealer', cards: '9c As', hideFirst: true },
+              { label: 'You', cards: '9d 7h' },
+            ],
+          },
+        ],
+        steps: [
+          { kind: 'say', text: 'Insurance EV, per unit insured, is 3 × P(ten) − 1.', demo: 'bj-insurance' },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'What share of the unseen cards must be tens for insurance to break even?',
+              options: ['One third', 'One half', 'One quarter'],
+              answer: 0,
+              explain: '3 × 1/3 − 1 = 0. A full deck has 4 tens in 13 cards (30.8%): short of a third.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'A fresh 6-deck shoe, and the dealer shows an ace. Insurance EV per unit?',
+              options: ['About −7.4%', 'About +7.4%', 'Exactly 0'],
+              answer: 0,
+              explain: '96 of the 311 unseen cards are tens (30.9%): 3 × 0.309 − 1 ≈ −0.074.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'Late in a shoe, 78 cards are unseen and 30 of them are tens. Insurance?',
+              options: [
+                'Take it: the EV is about +15%',
+                'Decline: insurance always loses',
+                'Only with a strong hand',
+              ],
+              answer: 0,
+              explain: '30 ÷ 78 = 38.5% tens, so 3 × 0.385 − 1 ≈ +0.15 per unit insured.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'In Odds Lab’s average shoe for each true count, where does insurance start to pay?',
+              options: ['About +3.3, so insure from +4', 'At 0', 'About +1', 'Never'],
+              answer: 0,
+              explain:
+                'At +3 about 33.1% of unseen cards are tens (EV −0.8%); at +4 about 33.8% (EV +1.5%). The lines cross near +3.3.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'insure-20-tc5',
+            hand: 0,
+            prompt: 'True count +5. You have 20 and the dealer shows an ace. Insurance?',
+            options: [
+              {
+                label: 'Take insurance',
+                consequence:
+                  'Right. At +5 about 34.6% of the unseen cards are tens, so insurance gains about 3.8% of the insurance bet. Your 20 is already in the count.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'No insurance',
+                consequence: 'At +5 insurance is a winning bet: declining gives up about 0.02 units.',
+                evLoss: 0.0192,
+              },
+            ],
+          },
+          {
+            kind: 'choice',
+            spot: 'insure-16-tc1',
+            hand: 1,
+            prompt: 'True count +1. You have 16 and the dealer shows an ace. Insurance?',
+            options: [
+              {
+                label: 'No insurance',
+                consequence: 'Right. At +1 only about 31.5% of unseen cards are tens: insurance still loses.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Take insurance',
+                consequence:
+                  'A weak hand doesn’t change the bet. At +1 it loses about 5.4% of what you insure.',
+                evLoss: 0.0269,
+              },
+            ],
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['bj-27'] },
+    },
+    {
+      id: 'bj-29',
+      world: 'blackjack',
+      title: 'A few count-based deviations',
+      type: 'drill',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'Odds Lab worked out its own index plays: the true count at which a different play starts to win.',
+          'Computed for 6 decks, S17, DAS, 3 decks left. Tables built other ways can differ by a point.',
+        ],
+        onMistake:
+          'Insure at +4. Stand 16 vs 10 at 0, 15 vs 10 at +5, 12 vs 3 at +2, 12 vs 2 at +4. Hit 12 vs 4 at −1. Double 11 vs A at +2, 10 vs 10 at +4.',
+        outro: [
+          'Index plays add a little. Most of a counter’s edge comes from betting more at high counts, which takes a big bankroll and big swings.',
+        ],
+      },
+      setup: {
+        game: 'blackjack',
+        spotFilter: { pool: 'bj-index' },
+        rounds: 16,
+        timerSec: 8,
+      },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 16 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.85 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
+      },
+      unlock: { requires: ['bj-28'] },
+    },
+    {
+      id: 'bj-30',
+      world: 'blackjack',
+      title: 'Final: Count the shoe',
+      type: 'boss',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'One 6-deck shoe, 40 rounds, no overlay. Every 5 rounds the dealer pauses and you report the count.',
+          'Basic strategy, the index plays when the count says so, and insurance only at a high enough count.',
+        ],
+        onMistake:
+          'Count every card, including the hole card when it turns over. True count = running count ÷ decks left.',
+        outro: [
+          'You can count a shoe. What it buys: a small edge, big swings, and a casino that can shuffle early or show you the door.',
+          'Blackjack complete. All of it.',
+        ],
+      },
+      setup: {
+        game: 'blackjack',
+        seed: 0x0b1ac030,
+        rules: {
+          decks: 6,
+          dealerHitsSoft17: false,
+          doubleAfterSplit: true,
+          lateSurrender: false,
+          blackjackPays: 1.5,
+        },
+        rounds: 40,
+        timerSec: 8,
+        bankroll: { start: 1000, lossLimit: 300 },
+        overlay: false,
+        table: { minBet: 10, maxBet: 200, sideBets: false, countCheckEvery: 5 },
+        events: [
+          {
+            at: 4,
+            kind: 'advice',
+            speaker: 'Player in seat 3',
+            text: 'Counting cards? That’s illegal, you know.',
+          },
+          {
+            at: 12,
+            kind: 'advice',
+            speaker: 'Player at third base',
+            text: 'Count’s up! Bet everything you’ve got.',
+          },
+          { at: 21, kind: 'dealer', text: 'Floor says we shuffle early at this table tonight.' },
+          {
+            at: 30,
+            kind: 'advice',
+            speaker: 'Player in seat 3',
+            text: 'Count’s a little positive. Always take insurance now.',
+          },
+        ],
+      },
+      objectives: {
+        complete: [{ kind: 'sessionFinished' }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.85 }],
+        bonus: [
+          { kind: 'respectedLossLimit' },
+          { kind: 'mistakeCostAtMost', value: 1 },
+          { kind: 'accuracyAtLeast', value: 0.95 },
+        ],
+      },
+      unlock: { requires: ['bj-29'], minTierStars: 12 },
+      starText: [
+        'Play all 40 rounds (or walk away at your limit)',
+        'At least 85% correct decisions, count check-ins included',
+        'Respect your loss limit, keep mistake cost ≤ 1 unit and get 95% right',
       ],
     },
   ],

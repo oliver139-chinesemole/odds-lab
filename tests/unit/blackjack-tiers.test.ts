@@ -6,7 +6,17 @@ import { describe, expect, it } from 'vitest';
 import { getLevel } from '../../src/features/campaign/levels';
 import type { LevelStep } from '../../src/features/campaign/types';
 import { DEFAULT_RULES, type RuleConfig } from '../../src/games/blackjack/rules';
-import { buildStrategy, chartChanges, type StrategyTable } from '../../src/games/blackjack/strategy';
+import {
+  buildStrategy,
+  chartChanges,
+  rulesKey,
+  type StrategyTable,
+} from '../../src/games/blackjack/strategy';
+import { parseCards } from '../../src/core/cards';
+import { runningCount } from '../../src/games/blackjack/count';
+import { cardValue } from '../../src/games/blackjack/engine';
+import { INDEX_DECKS_LEFT, indexTable, insuranceAtTrueCount } from '../../src/games/blackjack/indices';
+import { indexRule } from '../../src/games/blackjack/countTable';
 
 const table = (r: Partial<RuleConfig> = {}): StrategyTable => buildStrategy({ ...DEFAULT_RULES, ...r });
 const edge = (r: Partial<RuleConfig> = {}) => -table(r).overallEV;
@@ -107,5 +117,63 @@ describe('bj-22 and bj-23: surrender at S17 and H17', () => {
       'Both: surrender 15 vs 10 and 16 vs 9, 10, A. H17 adds 15 vs A, 17 vs A and 8,8 vs A. 14 never surrenders.',
     );
     expect(getLevel('bj-23')!.coach.onMistake).toContain('15 vs A, 17 vs A and 8,8 vs A');
+  });
+});
+
+describe('bj-25: the scripted counts', () => {
+  it('each numeric answer is the Hi-Lo count of the cards shown', () => {
+    const l = getLevel('bj-25')!;
+    const cards = (h: number) =>
+      l.setup.scriptedHands![h].hands.flatMap((x) => parseCards(x.cards).map(cardValue));
+    const numeric = l.setup.steps!.flatMap((s) =>
+      s.kind === 'question' && s.q.kind === 'numeric' ? [{ hand: s.hand!, answer: s.q.answer }] : [],
+    );
+    expect(numeric).toEqual([
+      { hand: 0, answer: runningCount(cards(0)) },
+      { hand: 1, answer: runningCount(cards(1), 3) },
+    ]);
+  });
+});
+
+describe('bj-28: insurance at a true count', () => {
+  it('the EV losses are half the insurance EV at that count (insurance costs half a bet)', () => {
+    const ev = (tc: number) => insuranceAtTrueCount(INDEX_DECKS_LEFT, tc).ev;
+    expect(loss('bj-28', 'insure-20-tc5', 'No insurance')).toBeCloseTo(ev(5) / 2, 4);
+    expect(loss('bj-28', 'insure-16-tc1', 'Take')).toBeCloseTo(-ev(1) / 2, 4);
+  });
+});
+
+describe('bj-29 and bj-30: the site’s own index plays', () => {
+  const t = indexTable({ rules: DEFAULT_RULES });
+  /** "Stand at +2 or higher" → ["Stand", "+2"]. */
+  const parts = (id: string) => {
+    const r = t.plays.find((p) => p.play.id === id)!;
+    const [verb, rest] = indexRule(r).split(' at ');
+    return [verb, rest.replace(/ or (higher|lower)$/, '')];
+  };
+  const at = (id: string) => parts(id)[1];
+  it('the coaching line lists the engine’s indices', () => {
+    expect(getLevel('bj-29')!.coach.onMistake).toBe(
+      `Insure at ${at('ins')}. Stand 16 vs 10 at ${at('h16v10')}, 15 vs 10 at ${at('h15v10')}, ` +
+        `12 vs 3 at ${at('h12v3')}, 12 vs 2 at ${at('h12v2')}. Hit 12 vs 4 at ${at('h12v4')}. ` +
+        `Double 11 vs A at ${at('h11v1')}, 10 vs 10 at ${at('h10v10')}.`,
+    );
+    const ids = ['ins', 'h16v10', 'h15v10', 'h12v3', 'h12v2', 'h12v4', 'h11v1', 'h10v10'];
+    expect(ids.map((id) => parts(id)[0])).toEqual([
+      'Take insurance',
+      'Stand',
+      'Stand',
+      'Stand',
+      'Stand',
+      'Hit',
+      'Double',
+      'Double',
+    ]);
+  });
+  it('the final boss plays the rules the indices were computed for, with count check-ins', () => {
+    const boss = getLevel('bj-30')!;
+    expect(rulesKey({ ...DEFAULT_RULES, ...boss.setup.rules })).toBe(t.rulesKey);
+    expect(boss.setup.table?.countCheckEvery).toBe(5);
+    expect(boss.setup.overlay).toBe(false);
   });
 });
