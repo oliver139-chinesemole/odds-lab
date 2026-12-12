@@ -642,12 +642,13 @@ function Table({
 
       <div className="felt space-y-5 p-4 sm:p-6">
         <div className="flex items-start justify-between gap-2">
-          <div>
+          {/* min-w-0 + wrap: a five- or six-card dealer hand wraps instead of pushing the page sideways on a phone. */}
+          <div className="min-w-0 flex-1">
             <span className="chip-label text-feltInk/80">
               Dealer
               {round && dealerShown >= 2 ? ` · ${describeHand(round.dealer.slice(0, dealerShown))}` : ''}
             </span>
-            <div className="mt-1 flex gap-1.5">
+            <div className="mt-1 flex flex-wrap gap-1.5">
               {round ? (
                 <>
                   {showDealer.map((c, i) => (
@@ -660,7 +661,7 @@ function Table({
               )}
             </div>
           </div>
-          <span className="num text-xs text-feltInk/70">Shoe #{shoeLabel}</span>
+          <span className="num shrink-0 text-xs text-feltInk/70">Shoe #{shoeLabel}</span>
         </div>
 
         <FeltPrint lines={blackjackFeltText(rules)} />
