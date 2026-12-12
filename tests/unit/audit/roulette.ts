@@ -20,6 +20,7 @@ import {
   type WheelBias,
 } from '../../../src/games/roulette/bias';
 import { boldPlay } from '../../../src/games/roulette/bold';
+import { bundleEV, CALL_BETS, coverFraction } from '../../../src/games/roulette/callBets';
 import { type AuditTable, arith, engine, f, given, pct, rouletteEdge, winFraction } from './check';
 
 // Red on a European wheel, for the bold-vs-timid lesson.
@@ -143,6 +144,14 @@ export const ROULETTE_AUDIT: AuditTable = {
     '85.70': engine(() => pct(rate(5000, L.bias).estimate)),
     '97.45': engine(() => pct(rate(7400, L.bias).estimate)),
     '7,400': given('a session length tested'),
+  },
+  'rl-14': {
+    '2.70': engine(() => -pct(f(bundleEV(CALL_BETS.tiers.bets))) / 6),
+    '0.16': engine(() => -f(bundleEV(CALL_BETS.tiers.bets))),
+    '0.24': engine(() => -f(bundleEV(CALL_BETS.voisins.bets))),
+    '45.95': engine(() => pct(f(coverFraction(CALL_BETS.voisins)))),
+    '24.32': arith(() => pct(9 / 37)),
+    '1.35': engine(() => -pct(f(evenMoneyEV('european', 'laPartage')))),
   },
   'rl-16': {
     '1,000': given('the starting budget'),

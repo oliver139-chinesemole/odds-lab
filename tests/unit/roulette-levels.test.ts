@@ -6,6 +6,7 @@ import { getLevel } from '../../src/features/campaign/levels';
 import type { LevelDef, LevelStep } from '../../src/features/campaign/types';
 import { BIAS_LESSON, detectionRate, spinCounts } from '../../src/games/roulette/bias';
 import { boldPlay } from '../../src/games/roulette/bold';
+import { bundleEV, bundleNet, CALL_BETS } from '../../src/games/roulette/callBets';
 import { betEV, evenMoneyEV, winFraction } from '../../src/games/roulette/engine';
 import { betMoments, martingaleSeries, sessionOutcome } from '../../src/games/roulette/sessions';
 import { colorOf, DOUBLE_ZERO, spinWheel, type WheelType } from '../../src/games/roulette/wheel';
@@ -111,6 +112,18 @@ describe('Roulette Advanced', () => {
       detectionRate({ spins, bias: BIAS_LESSON.bias, trials: BIAS_LESSON.trials, seed: BIAS_LESSON.seed });
     expect(rate(5000).low).toBeGreaterThan(0.8);
     expect(rate(BIAS_LESSON.spins).high).toBeLessThan(0.8);
+  });
+
+  it('rl-14: call bets priced by enumerating the wheel', () => {
+    const tiers = numeric('rl-14', 'Tiers');
+    expect(Math.abs(tiers.answer + fracToNumber(bundleEV(CALL_BETS.tiers.bets)))).toBeLessThan(0.005);
+    expect(numeric('rl-14', '26 lands').answer).toBe(bundleNet(CALL_BETS.voisins.bets, 26));
+    const chips = (k: keyof typeof CALL_BETS) => CALL_BETS[k].bets.reduce((s, b) => s + b.chips, 0);
+    expect([chips('voisins'), chips('tiers'), chips('jeuZero')]).toEqual([9, 6, 4]);
+    expect([CALL_BETS.voisins.covers.length, CALL_BETS.tiers.covers.length]).toEqual([17, 12]);
+    expect(CALL_BETS.jeuZero.covers).toHaveLength(7);
+    const lp = -fracToNumber(evenMoneyEV('european', 'laPartage'));
+    expect(option('rl-14', 'call-or-red', 'Voisins')).toBeCloseTo(edge('european') - lp, 4);
   });
 
   it('rl-16: the plan matches the table limit, and the table talk is true of the seeded wheel', () => {

@@ -1043,6 +1043,112 @@ export const ROULETTE_WORLD: WorldDef = {
       unlock: { requires: ['rl-12'] },
     },
     {
+      id: 'rl-14',
+      world: 'roulette',
+      tier: 'advanced',
+      title: 'Call bets (voisins, tiers)',
+      type: 'scenario',
+      coach: {
+        intro: ['French tables take “call bets” with grand names. The croupier makes them sound special.'],
+        onMistake: 'A call bet is a bundle of ordinary splits, corners and streets, each costing 1/37.',
+        outro: ['Grand names, same 2.70%. A call bet only decides how your chips are spread.'],
+      },
+      setup: {
+        game: 'roulette',
+        steps: [
+          {
+            kind: 'say',
+            text: 'Voisins du zéro: 9 chips on the 17 numbers around zero (a 0-2-3 trio and a corner at 2 chips, five splits at 1). Tiers: 6 splits on the 12 numbers opposite.',
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt: 'Tiers: 6 chips, one on each of six splits. Expected loss per spin, in chips?',
+              answer: 0.16,
+              tolerance: 0.01,
+              explain: '6 × 1/37 ≈ 0.16 chips: 2.70% of the 6 staked.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'The croupier says voisins “protects the zero”, so its edge is lower. True?',
+              options: [
+                'No: still 2.70% of the 9 chips',
+                'Yes: covering 0 lowers the edge',
+                'Yes: the trio pays extra',
+              ],
+              answer: 0,
+              explain: 'Every piece is an ordinary bet at 1/37: 9 × 1/37 ≈ 0.24 chips a spin.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'numeric',
+              prompt:
+                'Voisins, 9 chips, and 26 lands. It sits in the 2-chip corner, which pays 8 to 1. Net result, in chips?',
+              answer: 9,
+              tolerance: 0,
+              explain: 'The corner wins 2 × 8 = 16; the other 7 chips lose: 16 − 7 = 9.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt: 'How often does voisins win something?',
+              options: ['17/37 ≈ 45.95%', '9/37 ≈ 24.32%', 'Half the time: it covers half the wheel'],
+              answer: 0,
+              explain:
+                '17 numbers out of 37 pockets. More coverage means more frequent wins, at the same edge.',
+            },
+          },
+          {
+            kind: 'question',
+            q: {
+              kind: 'choice',
+              prompt:
+                'Jeu zéro (4 chips on the 7 numbers nearest zero) or 4 chips on the first dozen. Which costs less?',
+              options: [
+                'Same: 4/37 of a chip a spin',
+                'Jeu zéro: it covers the zero',
+                'The dozen: it pays 2 to 1',
+              ],
+              answer: 0,
+              explain: 'Every chip on a single-zero layout costs 1/37, whatever it covers.',
+            },
+          },
+          {
+            kind: 'choice',
+            spot: 'call-or-red',
+            prompt: 'A la partage table. Your 9 chips: voisins, or all 9 on red?',
+            options: [
+              {
+                label: 'Red',
+                consequence: 'Right: la partage cuts red to 1.35%. Call bets get nothing back on a zero.',
+                evLoss: 0,
+                best: true,
+              },
+              {
+                label: 'Voisins',
+                consequence: 'Its pieces lose in full on a zero: 2.70% against red’s 1.35%.',
+                evLoss: 0.0135,
+              },
+            ],
+          },
+        ],
+      },
+      objectives: {
+        complete: [],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
+        bonus: [{ kind: 'choseCorrect' }],
+      },
+      unlock: { requires: ['rl-13'] },
+    },
+    {
       id: 'rl-15',
       world: 'roulette',
       tier: 'advanced',
@@ -1060,7 +1166,7 @@ export const ROULETTE_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.9 }],
         bonus: [{ kind: 'noHints' }, { kind: 'allWithinTimer' }],
       },
-      unlock: { requires: ['rl-13'] },
+      unlock: { requires: ['rl-14'] },
     },
     {
       id: 'rl-16',
@@ -1145,7 +1251,7 @@ export const ROULETTE_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.95 }],
         bonus: [{ kind: 'respectedLossLimit' }, { kind: 'noHints' }],
       },
-      unlock: { requires: ['rl-15'], minTierStars: 3 },
+      unlock: { requires: ['rl-15'], minTierStars: 10 },
       starText: [
         'Play all 60 spins (or walk away at your limit)',
         'Keep 95% of spins within your 3% bet-size plan',
