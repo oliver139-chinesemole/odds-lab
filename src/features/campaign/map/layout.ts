@@ -11,11 +11,14 @@ const BOSS_GAP = 40;
 const BOTTOM = 160;
 const BOSS_BOTTOM = 230;
 /**
- * Extra room above the first node of a new tier, for its signpost. The sign sits SIGN_ABOVE units
- * above that node: below the previous boss's label (up to ~150 units on a phone), above the chip.
+ * Extra room above the first node of a new tier, for its signpost, which sits SIGN_ABOVE units above
+ * that node. Labels are sized in CSS pixels while the map scales (0.72 px per unit on a 320px phone),
+ * so this is sized for that case: the previous boss's item (chip, stars and a three-line ribbon label)
+ * reaches ~170px below its point, the sign is ~52px tall and the next chip starts 38px above its point,
+ * with 8px to spare on each side. A unit test checks those margins.
  */
-const SIGN_GAP = 110;
-const SIGN_ABOVE = 96;
+const SIGN_GAP = 200;
+const SIGN_ABOVE = 101;
 /** How the road winds: x = 200 + SWING_X · sin(level · SWING). */
 const SWING = 0.95;
 const SWING_X = 104;

@@ -287,19 +287,27 @@ describe('world map layout', () => {
     expect(two[4].y - one[4].y).toBe(40);
   });
 
-  it('puts a tier signpost between the previous boss label and the new tier’s first chip', () => {
-    const stops = [...plain(3), { tierStart: true }, {}, { boss: true }];
-    const { points, signs } = nodePositions(stops);
-    expect(signs).toHaveLength(1);
-    const [sign] = signs;
-    expect(sign.index).toBe(3);
-    // The boss label above needs ~150 units on a phone; the chip below starts ~50 units up.
-    expect(sign.y - points[2].y).toBeGreaterThanOrEqual(190);
-    expect(points[3].y - sign.y).toBeGreaterThanOrEqual(90);
-    // A folded map can start with a tier: its sign still sits below the top edge.
-    const top = nodePositions([{ tierStart: true }, {}, { boss: true }]);
-    expect(top.signs[0].y).toBeGreaterThan(60);
-    expect(top.points[0].y - top.signs[0].y).toBeGreaterThanOrEqual(90);
+  it('puts a tier signpost between the previous boss label and the new tier’s first chip, even on a 320px phone', () => {
+    // Pixel sizes don't scale with the map: a boss item reaches 170px below its point (chip, stars and a
+    // three-line ribbon label), the sign is 52px tall, the next chip starts 38px above its point.
+    for (const scale of [0.72, 0.82, 1.28]) {
+      const stops = [...plain(3), { tierStart: true }, {}, { boss: true }];
+      const { points, signs } = nodePositions(stops);
+      expect(signs).toHaveLength(1);
+      const [sign] = signs;
+      expect(sign.index).toBe(3);
+      const px = (u: number) => u * scale;
+      expect(px(sign.y) - 26, `scale ${scale}: below the boss item`).toBeGreaterThanOrEqual(
+        px(points[2].y) + 170 + 8,
+      );
+      expect(px(sign.y) + 26, `scale ${scale}: above the next chip`).toBeLessThanOrEqual(
+        px(points[3].y) - 38 - 8,
+      );
+      // A folded map can start with a tier: its sign sits below the top edge and above the first chip.
+      const top = nodePositions([{ tierStart: true }, {}, { boss: true }]);
+      expect(px(top.signs[0].y) - 26).toBeGreaterThan(0);
+      expect(px(top.signs[0].y) + 26).toBeLessThanOrEqual(px(top.points[0].y) - 38 - 8);
+    }
   });
 
   it('scenery sides follow the real road, matching the old formula on a plain map', () => {
