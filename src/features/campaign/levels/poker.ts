@@ -1911,6 +1911,29 @@ export const POKER_WORLD: WorldDef = {
       unlock: { requires: ['pk-25'] },
     },
     {
+      id: 'pk-27',
+      world: 'poker',
+      title: 'Equity against a range',
+      type: 'drill',
+      tier: 'advanced',
+      coach: {
+        intro: [
+          'Real opponents don’t show their cards. Estimate your equity against everything he opens with.',
+          'Eight flops. Within 7 points counts.',
+        ],
+        onMistake:
+          'Tight ranges are full of big pairs and big aces: a hand that beats random cards can be behind most of them.',
+        outro: ['Thinking in ranges is the big step from beginner to solid player.'],
+      },
+      setup: { game: 'poker', spotFilter: { pool: 'poker-equity', filter: 'range' }, rounds: 8 },
+      objectives: {
+        complete: [{ kind: 'roundsCompleted', value: 8 }],
+        accuracy: [{ kind: 'accuracyAtLeast', value: 0.75 }],
+        bonus: [{ kind: 'noHints' }, { kind: 'accuracyAtLeast', value: 1 }],
+      },
+      unlock: { requires: ['pk-26'] },
+    },
+    {
       id: 'pk-28',
       world: 'poker',
       title: 'Stack-to-pot ratio',
@@ -2092,7 +2115,7 @@ export const POKER_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
         bonus: [{ kind: 'choseCorrect' }],
       },
-      unlock: { requires: ['pk-26'] },
+      unlock: { requires: ['pk-27'] },
     },
     {
       id: 'pk-29',
@@ -2341,7 +2364,7 @@ export const POKER_WORLD: WorldDef = {
         accuracy: [{ kind: 'accuracyAtLeast', value: 0.8 }],
         bonus: [{ kind: 'noHints' }, { kind: 'mistakeCostAtMost', value: 8 }],
       },
-      unlock: { requires: ['pk-29'], minTierStars: 10 },
+      unlock: { requires: ['pk-29'], minTierStars: 12 },
       starText: [
         'Play all 60 hands',
         'At least 80% of graded decisions correct',
