@@ -4,16 +4,7 @@
  * Ace stands at the next node → a reload keeps all of it.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-
-/** Presses Tab until `target` has focus (fails if it never does), so every step is keyboard only. */
-async function tabTo(page: Page, target: Locator, max = 80) {
-  await expect(target).toBeVisible();
-  for (let i = 0; i < max; i++) {
-    if (await target.evaluate((el) => el === document.activeElement)) return;
-    await page.keyboard.press('Tab');
-  }
-  throw new Error(`Tab never reached ${target}`);
-}
+import { tabTo } from './helpers';
 
 async function activate(page: Page, target: Locator) {
   await tabTo(page, target);

@@ -1,25 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-type Lv = { stars: number; bestAccuracy: number; completions: number; lastPlayed: number };
-const lv = (stars: number): Lv => ({ stars, bestAccuracy: 1, completions: 1, lastPlayed: 0 });
-
-async function seed(page: Page, levels: Record<string, Lv> = {}) {
-  await page.addInitScript((levels) => {
-    if (sessionStorage.getItem('seeded')) return;
-    sessionStorage.setItem('seeded', '1');
-    localStorage.setItem(
-      'oddslab:v1',
-      JSON.stringify({
-        version: 1,
-        state: {
-          ageGate: 'adult',
-          settings: { reducedMotion: 'on' },
-          progress: { campaign: { levels, badges: [] } },
-        },
-      }),
-    );
-  }, levels);
-}
+import { expect, test } from '@playwright/test';
+import { lv, META, seed, type Lv } from './helpers';
 
 test('A7: a deep link to a locked level says why and links to the level that opens it', async ({ page }) => {
   await page.addInitScript(() =>
@@ -37,22 +17,10 @@ test('A7: a deep link to a locked level says why and links to the level that ope
   await expect(page).toHaveURL(/\/campaign\/craps\/cr-05$/);
 });
 
-/** Every level id per world (for "all done" and "boss is next" states). */
-const WORLD_LEVELS: Record<string, string[]> = {
-  basics: ['basics-01', 'basics-02', 'basics-03', 'basics-04', 'basics-05', 'basics-06'],
-  baccarat: ['bac-01', 'bac-02', 'bac-03', 'bac-04', 'bac-05', 'bac-06'],
-  blackjack: Array.from({ length: 15 }, (_, i) => `bj-${String(i + 1).padStart(2, '0')}`),
-  poker: [
-    ...Array.from({ length: 12 }, (_, i) => `pk-${String(i + 1).padStart(2, '0')}`),
-    'pk-ranges',
-    'pk-13',
-    'pk-14',
-    'pk-15',
-  ],
-  roulette: ['rl-01', 'rl-02', 'rl-03', 'rl-04', 'rl-05'],
-  craps: ['cr-01', 'cr-02', 'cr-03', 'cr-04', 'cr-05', 'cr-06'],
-  'casino-night': ['cn-01'],
-};
+/** Every level id per world, from the generated metadata (for "all done" and "boss is next" states). */
+const WORLD_LEVELS: Record<string, string[]> = Object.fromEntries(
+  META.map((w) => [w.id, w.levels.map((l) => l.id)]),
+);
 
 const STATES: Record<string, () => Record<string, Lv>> = {
   fresh: () => ({}),
