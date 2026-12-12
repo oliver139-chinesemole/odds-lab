@@ -137,16 +137,22 @@ class Player {
   }
 }
 
-function setup(rules: RuleConfig, up: number, removed: number[]) {
-  const base = removeCards(fullShoe(rules.decks), [up, ...removed]);
+/** The shoe before the upcard and the player's cards come out: a fresh shoe unless `comp` is given. */
+const startShoe = (rules: RuleConfig, comp?: Comp) => comp ?? fullShoe(rules.decks);
+
+function setup(rules: RuleConfig, up: number, removed: number[], comp?: Comp) {
+  const base = removeCards(startShoe(rules, comp), [up, ...removed]);
   const peek = rules.dealerPeeks && (up === 1 || up === 10);
   const D = dealerDistribution(up, base, { h17: rules.dealerHitsSoft17, peek });
   return { base, D, stand: standTable(D), peek };
 }
 
-/** EVs of every legal action for the two-card hand (a, b) against upcard `up`. */
-export function handEVs(rules: RuleConfig, up: number, a: number, b: number): CellEVs {
-  const { base, D, stand, peek } = setup(rules, up, [a, b]);
+/**
+ * EVs of every legal action for the two-card hand (a, b) against upcard `up`, dealt from a fresh
+ * shoe or from the shoe composition `comp` (before the upcard and the hand are removed).
+ */
+export function handEVs(rules: RuleConfig, up: number, a: number, b: number, comp?: Comp): CellEVs {
+  const { base, D, stand, peek } = setup(rules, up, [a, b], comp);
   const hard = a + b;
   const hasAce = a === 1 || b === 1;
   const player = new Player(base, stand);
@@ -154,13 +160,13 @@ export function handEVs(rules: RuleConfig, up: number, a: number, b: number): Ce
   const evs: CellEVs = { stand: stand[t], hit: player.hit(hard, hasAce) };
   if (canDouble(rules, hard, hasAce)) evs.double = player.double(hard, hasAce);
   if (rules.lateSurrender) evs.surrender = peek ? -0.5 : -0.5 - 0.5 * D[DBJ];
-  if (a === b) evs.split = splitEV(rules, up, a);
+  if (a === b) evs.split = splitEV(rules, up, a, comp);
   return evs;
 }
 
 /** EV of splitting a pair of `r` (both hands together, per original unit bet). */
-export function splitEV(rules: RuleConfig, up: number, r: number): number {
-  const { base, stand } = setup(rules, up, [r, r]);
+export function splitEV(rules: RuleConfig, up: number, r: number, comp?: Comp): number {
+  const { base, stand } = setup(rules, up, [r, r], comp);
   const aces = r === 1;
   const n = compTotal(base);
   // play[v]: best EV of one split hand [r, v] without re-splitting.
@@ -217,15 +223,19 @@ function weighted(items: { w: number; evs: CellEVs }[]): StrategyCell {
 
 const cache = new Map<string, StrategyTable>();
 
-/** Build (or fetch from cache) the full strategy table for a rule set. */
-export function buildStrategy(rules: RuleConfig): StrategyTable {
-  const key = rulesKey(rules);
+/**
+ * Build (or fetch from cache) the full strategy table for a rule set, for a fresh shoe or for a
+ * given shoe composition `comp` (then the chart is the best play for that exact shoe, and
+ * overallEV is the EV per hand of dealing one round from it).
+ */
+export function buildStrategy(rules: RuleConfig, comp?: Comp): StrategyTable {
+  const key = comp ? `${rulesKey(rules)}#${comp.join(',')}` : rulesKey(rules);
   const hit = cache.get(key);
   if (hit) return hit;
   const hard: StrategyCell[][] = [];
   const soft: StrategyCell[][] = [];
   const pair: StrategyCell[][] = [];
-  const full = fullShoe(rules.decks);
+  const full = startShoe(rules, comp);
   const N = compTotal(full);
   let overallEV = 0;
   for (let up = 1; up <= 10; up++) {
@@ -239,6 +249,7 @@ export function buildStrategy(rules: RuleConfig): StrategyTable {
         const pa = shoe[a] / n;
         const pb = (shoe[b] - (a === b ? 1 : 0)) / (n - 1);
         const w = pa * pb * (a === b ? 1 : 2);
+        if (w <= 0) continue; // a rank this shoe has run out of
         // P(dealer natural | upcard and the player's two cards)
         const rest = removeCards(shoe, [a, b]);
         const q = up === 1 ? rest[10] / compTotal(rest) : up === 10 ? rest[1] / compTotal(rest) : 0;
@@ -246,7 +257,7 @@ export function buildStrategy(rules: RuleConfig): StrategyTable {
           overallEV += pUp * w * (1 - q) * rules.blackjackPays; // natural: paid unless the dealer also has one
           continue;
         }
-        const evs = handEVs(rules, up, a, b);
+        const evs = handEVs(rules, up, a, b, comp);
         const bestEV = Math.max(...(Object.values(evs) as number[]));
         // In a peek game the EVs are conditioned on no dealer natural; otherwise they already include it.
         overallEV += pUp * w * (rules.dealerPeeks ? q * -1 + (1 - q) * bestEV : bestEV);
@@ -268,6 +279,62 @@ export function buildStrategy(rules: RuleConfig): StrategyTable {
   const table: StrategyTable = { rulesKey: key, hard, soft, pair, overallEV };
   cache.set(key, table);
   return table;
+}
+
+/** The two-card hands that make a chart cell (pairs only when no other hand makes a hard total). */
+function cellHands(kind: 'hard' | 'soft' | 'pair', total: number): [number, number][] {
+  if (kind === 'pair') return [[total, total]];
+  if (kind === 'soft') return [[1, total - 11]];
+  const out: [number, number][] = [];
+  for (let a = 2; a <= 10; a++) {
+    const b = total - a;
+    if (b > a && b <= 10) out.push([a, b]);
+  }
+  return out.length ? out : [[total / 2, total / 2]];
+}
+
+/**
+ * One chart cell, computed on its own for a fresh shoe or a shoe composition `comp`: the EVs of
+ * the two-card hands that make it, weighted by how likely each is to be dealt (as in buildStrategy).
+ */
+export function cellAt(
+  rules: RuleConfig,
+  kind: 'hard' | 'soft' | 'pair',
+  total: number,
+  up: number,
+  comp?: Comp,
+): StrategyCell {
+  const shoe = removeCards(startShoe(rules, comp), [up]);
+  const n = compTotal(shoe);
+  const items = cellHands(kind, total).map(([a, b]) => {
+    const w = (shoe[a] / n) * ((shoe[b] - (a === b ? 1 : 0)) / (n - 1)) * (a === b ? 1 : 2);
+    const { split, ...rest } = handEVs(rules, up, a, b, comp);
+    return { w, evs: (kind === 'pair' ? { ...rest, split } : rest) as CellEVs };
+  });
+  return weighted(items);
+}
+
+/**
+ * A chart cell from the player's side of the table, mid-round: `unseen` is every card not yet
+ * seen, with the upcard and the player's two cards already out. This is what a counter knows: the
+ * count already includes the cards in view. Each hand's EVs use exactly that unseen shoe.
+ */
+export function cellGivenUnseen(
+  rules: RuleConfig,
+  kind: 'hard' | 'soft' | 'pair',
+  total: number,
+  up: number,
+  unseen: Comp,
+): StrategyCell {
+  const n = compTotal(unseen);
+  const items = cellHands(kind, total).map(([a, b]) => {
+    const before = unseen.slice();
+    for (const v of [up, a, b]) before[v]++;
+    const w = (unseen[a] / n) * ((unseen[b] - (a === b ? 1 : 0)) / (n - 1)) * (a === b ? 1 : 2);
+    const { split, ...rest } = handEVs(rules, up, a, b, before);
+    return { w, evs: (kind === 'pair' ? { ...rest, split } : rest) as CellEVs };
+  });
+  return weighted(items);
 }
 
 export interface ChartChange {

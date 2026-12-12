@@ -1,5 +1,4 @@
 /** Blackjack strategy drills. Spot ids are chart cells: "h16v10", "s18v9", "p8v6" (1 = ace). */
-import { SUITS, type Card, type Rank } from '../../core/cards';
 import { formatPercent, formatSigned } from '../../core/format';
 import { randInt, type Rng } from '../../core/rng';
 import type { DrillContext, DrillPool, DrillSpot } from '../../features/trainer/types';
@@ -7,24 +6,18 @@ import { ACTION_LABEL, type Action } from './engine';
 import { bustIfHit, dealerTable, DBUST } from './probability';
 import { DEFAULT_RULES, type RuleConfig } from './rules';
 import type { ActionKey, CellEVs, StrategyTable } from './strategy';
+import { cardOfValue, upLabel } from './cardFaces';
+import { COUNT_POOLS } from './countDrills';
 import { loadStrategy, strategySync } from './strategyClient';
+
+export { cardOfValue, upLabel };
 
 const HOTKEY: Record<ActionKey, string> = { hit: 'h', stand: 's', double: 'd', split: 'p', surrender: 'r' };
 const ORDER: ActionKey[] = ['hit', 'stand', 'double', 'split', 'surrender'];
 const UPS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 1];
 
-export const upLabel = (v: number) => (v === 1 ? 'A' : String(v));
-
 export function rulesFrom(context?: DrillContext): RuleConfig {
   return { ...DEFAULT_RULES, ...((context?.rules as Partial<RuleConfig>) ?? {}) };
-}
-
-/** A random card of blackjack value v (10 → T/J/Q/K). */
-export function cardOfValue(v: number, rng: Rng): Card {
-  const suit = SUITS[randInt(rng, 4)];
-  if (v === 1) return { rank: 14, suit };
-  if (v === 10) return { rank: (10 + randInt(rng, 4)) as Rank, suit };
-  return { rank: v as Rank, suit };
 }
 
 const ids = (kind: string, totals: number[], ups = UPS) =>
@@ -201,5 +194,52 @@ export const blackjackPool: DrillPool = {
   },
 };
 
+/** Late-surrender cells, each asked at an S17 and an H17 table (ids "h17:h15v1"). */
+const SURRENDER_BOTH_CELLS = [
+  'h14v10',
+  'h15v9',
+  'h15v10',
+  'h15v1',
+  'h16v9',
+  'h16v10',
+  'h16v1',
+  'h17v10',
+  'h17v1',
+  'p8v10',
+  'p8v1',
+];
+const SOFT17_RULES = ['s17', 'h17'] as const;
+const surrenderRules = (context: DrillContext | undefined, rs: string): RuleConfig => ({
+  ...rulesFrom(context),
+  lateSurrender: true,
+  dealerHitsSoft17: rs === 'h17',
+});
+function splitRuleId(id: string): [string, string] {
+  const [rs, cell] = id.split(':');
+  if (!SOFT17_RULES.includes(rs as never) || !cell) throw new Error(`Bad surrender spot id ${id}`);
+  return [rs, cell];
+}
+
+/** Surrender with the placard changing from spot to spot: the same hand, S17 or H17. */
+export const surrenderBothPool: DrillPool = {
+  id: 'bj-surrender-both',
+  title: 'Surrender at S17 and H17 tables',
+  drillKey: 'blackjack-surrender-both',
+  ids: () => SOFT17_RULES.flatMap((rs) => SURRENDER_BOTH_CELLS.map((c) => `${rs}:${c}`)),
+  fromId: (id, rng, context) => {
+    const [rs, cell] = splitRuleId(id);
+    const rules = surrenderRules(context, rs);
+    const spot = buildSpot(cell, rng, rules, strategySync(rules));
+    return { ...spot, id, prompt: `${rs.toUpperCase()} table, late surrender. ${spot.prompt}` };
+  },
+  label: (id) => {
+    const [rs, cell] = splitRuleId(id);
+    return `${rs.toUpperCase()} · ${spotLabel(cell)}`;
+  },
+  prepare: async (context) => {
+    await Promise.all(SOFT17_RULES.map((rs) => loadStrategy(surrenderRules(context, rs))));
+  },
+};
+
 /** Every blackjack drill pool (registered in features/trainer/pools.ts). */
-export const BLACKJACK_POOLS: DrillPool[] = [blackjackPool];
+export const BLACKJACK_POOLS: DrillPool[] = [blackjackPool, surrenderBothPool, ...COUNT_POOLS];

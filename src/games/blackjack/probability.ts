@@ -136,8 +136,15 @@ export function bustIfHit(
 
 /** Insurance pays 2:1 when the hole card is a ten. EV = 3·P(ten) − 1. */
 export function insuranceEV(decks: number | 'infinite', known: number[] = [1]): { pTen: number; ev: number } {
-  const comp = decks === 'infinite' ? fullShoe(1) : removeCards(fullShoe(decks), known);
-  const pTen = comp[10] / compTotal(comp);
+  return insuranceEVFrom(decks === 'infinite' ? fullShoe(1) : removeCards(fullShoe(decks), known));
+}
+
+/**
+ * Insurance EV (per unit insured) from the cards the player hasn't seen, with the dealer's ace
+ * already removed: the hole card is one of them. Breaks even when a third of them are tens.
+ */
+export function insuranceEVFrom(unseen: Comp): { pTen: number; ev: number } {
+  const pTen = unseen[10] / compTotal(unseen);
   return { pTen, ev: 3 * pTen - 1 };
 }
 
