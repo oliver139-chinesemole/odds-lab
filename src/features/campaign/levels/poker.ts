@@ -1195,7 +1195,7 @@ export const POKER_WORLD: WorldDef = {
               ],
               answer: 1,
               explain:
-                'With A♥ on the board, K♥, Q♥, J♥ or 10♥ in his hand makes a bigger flush. Then hitting costs you a big pot. That is the next level.',
+                'If he holds two hearts with one above your 9♥, say K♥5♥, the river heart gives him the bigger flush. Then hitting costs you a big pot. That is the next level.',
             },
           },
         ],
@@ -1382,7 +1382,7 @@ export const POKER_WORLD: WorldDef = {
               {
                 label: 'About 10%',
                 consequence:
-                  'Too low. AK, KQs, the aces and the sets KK and 77 are all in that range: 27 of its 77 combos, about 35%.',
+                  'Too low: AK, KQs, the aces and the sets KK and 77 make 27 of its 77 combos, about 35%.',
                 evLoss: 0,
               },
               {
@@ -1395,7 +1395,7 @@ export const POKER_WORLD: WorldDef = {
               {
                 label: 'About 70%',
                 consequence:
-                  'Too high. AQ, AJs and the pairs 88 to QQ miss or sit under the king: only 27 of 77 combos, about 35%, have top pair or better.',
+                  'Too high: AQ, AJs and the pairs 88 to QQ miss or sit under the king. About 35% hits.',
                 evLoss: 0,
               },
             ],
@@ -1409,13 +1409,12 @@ export const POKER_WORLD: WorldDef = {
               {
                 label: 'About a quarter',
                 consequence:
-                  'Three suits and no connected cards: no hand in either range has eight or more cards that make a straight or a flush.',
+                  'None do: with three suits and no connected cards, no hand has eight cards that make a straight or flush.',
                 evLoss: 0,
               },
               {
                 label: 'None',
-                consequence:
-                  'Right. Three suits, no connected cards: draws are what make later cards dangerous, and here there are none.',
+                consequence: 'Right. Draws are what make later cards dangerous, and here there are none.',
                 evLoss: 0,
                 best: true,
               },
@@ -1430,13 +1429,12 @@ export const POKER_WORLD: WorldDef = {
               {
                 label: 'About 15%: UTG ranges miss low boards',
                 consequence:
-                  'The big cards miss, but the pocket pairs don’t: 42 of its 82 combos, about 51%, are overpairs (99–AA) or the sets 77 and 88.',
+                  'The big cards miss, but the pairs don’t: overpairs and sets make 42 of its 82 combos, about 51%.',
                 evLoss: 0,
               },
               {
                 label: 'About 80%, mostly sets',
-                consequence:
-                  'Only 77 and 88 make sets (6 combos). With the overpairs 99–AA that’s 42 of 82 combos, about 51%.',
+                consequence: 'Only 77 and 88 make sets (6 combos). With the overpairs it’s about 51%.',
                 evLoss: 0,
               },
               {
@@ -1464,13 +1462,12 @@ export const POKER_WORLD: WorldDef = {
               {
                 label: 'UTG’s: big suited cards make big draws',
                 consequence:
-                  'Big cards need small ones to make straights here. The button range has the suited connectors: about 21% draws, against 12% for UTG.',
+                  'Big cards need small ones for straights here. The button’s suited connectors draw about 21%, UTG about 12%.',
                 evLoss: 0,
               },
               {
                 label: 'About the same',
-                consequence:
-                  'Not close: about 21% of the button range is drawing, against 12% of the UTG range.',
+                consequence: 'Not close: about 21% against 12%.',
                 evLoss: 0,
               },
             ],
@@ -1483,14 +1480,13 @@ export const POKER_WORLD: WorldDef = {
             options: [
               {
                 label: 'About the same: aces are aces',
-                consequence:
-                  'Not on these flops: about 88% on K♠ 7♦ 2♣ but only about 74% on 8♥ 7♥ 6♠ (Monte Carlo, 200,000 deals each).',
+                consequence: 'Not on these flops: about 88% on the dry one, only about 74% on the wet one.',
                 evLoss: 0,
               },
               {
                 label: 'Higher on 8♥ 7♥ 6♠: no king to fear',
                 consequence:
-                  'The king matters less than the draws. Aces have about 88% on K♠ 7♦ 2♣ and about 74% on 8♥ 7♥ 6♠.',
+                  'The draws matter more than the king: about 74% on the wet flop against 88% on the dry one.',
                 evLoss: 0,
               },
               {
@@ -1511,7 +1507,7 @@ export const POKER_WORLD: WorldDef = {
               {
                 label: 'Check: aces can’t lose here',
                 consequence:
-                  'Aces still lose about 26% of the time on this board. Checking hands every draw a free card.',
+                  'Aces lose about 26% of the time here, and a check gives every draw a free card.',
                 evLoss: 0,
               },
               {
@@ -2187,7 +2183,7 @@ export const POKER_WORLD: WorldDef = {
               {
                 label: 'Call: top pair, top kicker',
                 consequence:
-                  'Against random hands you’d have 88%, but Rocky bets only two pair or better here, and he never bluffs. Against that you have about 14%.',
+                  'You’d have 88% against random hands, but Rocky bets only two pair or better and never bluffs: you have about 14%.',
                 evLoss: 0,
               },
               {
@@ -2383,7 +2379,7 @@ export const POKER_WORLD: WorldDef = {
               {
                 label: 'Fold: he calls too often now',
                 consequence:
-                  'A shove about breaks even here (26% calls, 35% when called), while folding loses 0.5 for sure. Compare with folding, not with zero.',
+                  'A shove about breaks even, and folding loses 0.5 for sure. Compare with folding, not with zero.',
                 evLoss: 0,
               },
             ],
