@@ -13,6 +13,18 @@
       "description": "3 stars on every Probability Basics level",
       "rule": "all3Star"
     },
+    "tierBadges": {
+      "intermediate": {
+        "id": "badge-basics-intermediate",
+        "name": "Probability Basics: Intermediate",
+        "description": "Cleared every Intermediate level: independence, spread, the long run and \"at least one\""
+      },
+      "advanced": {
+        "id": "badge-basics-advanced",
+        "name": "Probability Basics: Advanced",
+        "description": "Cleared every Advanced level: conditioning, Bayes, gambler's ruin, counting and error bars"
+      }
+    },
     "levels": [
       {
         "id": "basics-01",
@@ -78,6 +90,152 @@
           ],
           "minWorldStars": 6
         }
+      },
+      {
+        "id": "basics-07",
+        "world": "basics",
+        "title": "Independent or not?",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "basics-06"
+          ]
+        }
+      },
+      {
+        "id": "basics-08",
+        "world": "basics",
+        "title": "Variance and standard deviation",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "basics-07"
+          ]
+        }
+      },
+      {
+        "id": "basics-09",
+        "world": "basics",
+        "title": "Spread of a bet",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "basics-08"
+          ]
+        }
+      },
+      {
+        "id": "basics-10",
+        "world": "basics",
+        "title": "The law of large numbers, properly",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "basics-09"
+          ]
+        }
+      },
+      {
+        "id": "basics-11",
+        "world": "basics",
+        "title": "\"At least one\"",
+        "type": "scenario",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "basics-10"
+          ]
+        }
+      },
+      {
+        "id": "basics-12",
+        "world": "basics",
+        "title": "Checkpoint: The Chevalier's wager",
+        "type": "boss",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "basics-11"
+          ],
+          "minTierStars": 10
+        }
+      },
+      {
+        "id": "basics-13",
+        "world": "basics",
+        "title": "Conditional probability",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "basics-12"
+          ]
+        }
+      },
+      {
+        "id": "basics-14",
+        "world": "basics",
+        "title": "Bayes at the table",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "basics-13"
+          ]
+        }
+      },
+      {
+        "id": "basics-15",
+        "world": "basics",
+        "title": "Gambler's ruin",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "basics-14"
+          ]
+        }
+      },
+      {
+        "id": "basics-16",
+        "world": "basics",
+        "title": "Counting combinations",
+        "type": "drill",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "basics-15"
+          ]
+        }
+      },
+      {
+        "id": "basics-17",
+        "world": "basics",
+        "title": "Reading a simulation's error bars",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "basics-16"
+          ]
+        }
+      },
+      {
+        "id": "basics-18",
+        "world": "basics",
+        "title": "Final: The probability exam",
+        "type": "boss",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "basics-17"
+          ],
+          "minTierStars": 10
+        }
       }
     ]
   },
@@ -94,6 +252,18 @@
       "name": "Tableau Master",
       "description": "3 stars on every baccarat drill",
       "rule": "drills3Star"
+    },
+    "tierBadges": {
+      "intermediate": {
+        "id": "badge-baccarat-intermediate",
+        "name": "Baccarat: Intermediate",
+        "description": "Cleared every Intermediate baccarat level, from the fast tableau to the high-limit room"
+      },
+      "advanced": {
+        "id": "badge-baccarat-advanced",
+        "name": "Baccarat: Advanced",
+        "description": "Priced every variant and side bet, and played a full shoe without a wasted chip"
+      }
     },
     "levels": [
       {
@@ -159,6 +329,128 @@
             "bac-05"
           ],
           "minWorldStars": 6
+        }
+      },
+      {
+        "id": "bac-07",
+        "world": "baccarat",
+        "title": "The full tableau, at speed",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bac-06"
+          ]
+        }
+      },
+      {
+        "id": "bac-08",
+        "world": "baccarat",
+        "title": "Score it fast",
+        "type": "drill",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bac-07"
+          ]
+        }
+      },
+      {
+        "id": "bac-09",
+        "world": "baccarat",
+        "title": "Why Banker pays commission",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bac-08"
+          ]
+        }
+      },
+      {
+        "id": "bac-10",
+        "world": "baccarat",
+        "title": "How much does a session swing?",
+        "type": "lesson",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bac-09"
+          ]
+        }
+      },
+      {
+        "id": "bac-11",
+        "world": "baccarat",
+        "title": "Checkpoint: The high-limit room",
+        "type": "boss",
+        "tier": "intermediate",
+        "unlock": {
+          "requires": [
+            "bac-10"
+          ],
+          "minTierStars": 8
+        }
+      },
+      {
+        "id": "bac-12",
+        "world": "baccarat",
+        "title": "No-commission baccarat",
+        "type": "scenario",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bac-11"
+          ]
+        }
+      },
+      {
+        "id": "bac-13",
+        "world": "baccarat",
+        "title": "The side-bet menu",
+        "type": "scenario",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bac-12"
+          ]
+        }
+      },
+      {
+        "id": "bac-14",
+        "world": "baccarat",
+        "title": "Can you count cards at baccarat?",
+        "type": "lesson",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bac-13"
+          ]
+        }
+      },
+      {
+        "id": "bac-15",
+        "world": "baccarat",
+        "title": "Following the shoe",
+        "type": "scenario",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bac-14"
+          ]
+        }
+      },
+      {
+        "id": "bac-16",
+        "world": "baccarat",
+        "title": "Final: A full shoe",
+        "type": "boss",
+        "tier": "advanced",
+        "unlock": {
+          "requires": [
+            "bac-15"
+          ],
+          "minTierStars": 8
         }
       }
     ]
