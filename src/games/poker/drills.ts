@@ -3,7 +3,7 @@ import { cardFromIndex, type Card } from '../../core/cards';
 import { formatPercent, formatSigned } from '../../core/format';
 import { randInt, shuffle, type Rng } from '../../core/rng';
 import type { DrillPool } from '../../features/trainer/types';
-import { equity } from './equity';
+import { equity, equityVsCombos } from './equity';
 import {
   categoryOf,
   CATEGORY_NAMES,
@@ -26,7 +26,7 @@ import {
   PREFLOP_BOARDS,
 } from './matchups';
 import { callEV, outsFor, requiredEquity, ruleOf2, ruleOf4 } from './probability';
-import { intToCode } from './ranges';
+import { intToCode, OPENING_RANGES, parseRange, rangeCombos } from './ranges';
 
 const toCards = (xs: number[]): Card[] => xs.map(cardFromIndex);
 const deck = (rng: Rng) =>
@@ -320,11 +320,66 @@ export const callFoldPool: DrillPool = {
   },
 };
 
+const RANGE_SEATS = ['UTG', 'MP', 'CO'] as const;
+
+export interface RangeEquitySpot {
+  position: (typeof RANGE_SEATS)[number];
+  hero: [number, number];
+  flop: number[];
+  /** His combos that your cards and the flop don't block. */
+  combos: number;
+  /** Combos you beat on the flop right now. */
+  ahead: number;
+  /** Exact: every combo, every turn and river. */
+  equity: number;
+}
+
+/** A draw or a made hand on the flop, against a whole simplified opening range. */
+export function rangeEquitySpot(rng: Rng): RangeEquitySpot {
+  const position = RANGE_SEATS[randInt(rng, RANGE_SEATS.length)];
+  const labels = parseRange(OPENING_RANGES[position].range);
+  for (;;) {
+    let hero: number[];
+    let flop: number[];
+    if (rng() < 0.5) ({ hero, flop } = drawSpot(rng));
+    else {
+      const d = deck(rng);
+      hero = d.slice(0, 2);
+      flop = d.slice(2, 5);
+      if (new Set(flop.map((c) => c >> 2)).size < 3) continue;
+      if (categoryOf(evaluate([...hero, ...flop])) < ONE_PAIR) continue;
+    }
+    const combos = rangeCombos(labels, [...hero, ...flop]);
+    const mine = evaluate([...hero, ...flop]);
+    const ahead = combos.filter((c) => evaluate([...c, ...flop]) < mine).length;
+    const eq = equityVsCombos(hero as [number, number], combos, flop).equity;
+    return { position, hero: hero as [number, number], flop, combos: combos.length, ahead, equity: eq };
+  }
+}
+
+/** Filters: none = against a known top pair; 'range' = against a whole opening range. */
 export const equityPool: DrillPool = {
   id: 'poker-equity',
   title: 'Estimate your equity',
   drillKey: 'poker-equity',
-  generate: (rng) => {
+  generate: (rng, filter) => {
+    if (filter === 'range') {
+      const s = rangeEquitySpot(rng);
+      const pct = Math.round(s.equity * 1000) / 10;
+      return {
+        id: `eqr:${s.position}`,
+        prompt:
+          'Estimate your equity against his **whole range**, as if every hand in it went to the river. Within 7 points counts.',
+        cards: [
+          { label: 'You', cards: toCards(s.hero) },
+          { label: 'Flop', cards: toCards(s.flop) },
+        ],
+        context: `He opened ${s.position} with the simplified range **${OPENING_RANGES[s.position].range}**.`,
+        numeric: { answer: pct, tolerance: 7, unit: '%' },
+        best: String(pct),
+        explain: `Exact equity: ${pct}%, against all ${s.combos} combos of his range and every turn and river. On the flop you are ahead of ${s.ahead} of them (${formatPercent(s.ahead / s.combos, 0)}).`,
+      };
+    }
     for (;;) {
       const s = drawSpot(rng);
       const villain = topPairVillain(s.flop, s.rest, rng);

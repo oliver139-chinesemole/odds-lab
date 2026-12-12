@@ -230,6 +230,74 @@ function drawFree(used: Uint8Array, rng: Rng): number {
   return c;
 }
 
+/**
+ * Exact equity of a known hand against one opponent holding one of `combos` (optionally
+ * weighted): every combo not blocked by the known cards, every remaining runout, ties split.
+ * Each combo leaves the same number of runouts, so the result is the weighted mean of the
+ * per-combo equities. Your score per runout is computed once and reused for every combo.
+ * Needs a flop or later (preflop would be millions of runouts per combo).
+ */
+export function equityVsCombos(
+  hero: [number, number],
+  combos: readonly (readonly [number, number])[],
+  board: readonly number[],
+  weights?: readonly number[],
+): { equity: number; combos: number; runouts: number } {
+  if (board.length < 3) throw new Error('equityVsCombos needs at least a flop.');
+  const known = new Set([...hero, ...board]);
+  const unseen = ALL.filter((c) => !known.has(c));
+  const need = 5 - board.length;
+  // Every runout (0, 1 or 2 cards), with your score on it.
+  const r0: number[] = [];
+  const r1: number[] = [];
+  const mine: number[] = [];
+  const buf = new Int32Array(7);
+  buf.set(board, 2);
+  const scoreOf = (a: number, b: number, x: number, y: number) => {
+    buf[0] = a;
+    buf[1] = b;
+    if (need >= 1) buf[board.length + 2] = x;
+    if (need === 2) buf[6] = y;
+    return evaluate(buf, 7);
+  };
+  const add = (x: number, y: number) => {
+    r0.push(x);
+    r1.push(y);
+    mine.push(scoreOf(hero[0], hero[1], x, y));
+  };
+  if (need === 0) add(-1, -1);
+  else if (need === 1) for (const x of unseen) add(x, -1);
+  else
+    for (let i = 0; i < unseen.length; i++)
+      for (let j = i + 1; j < unseen.length; j++) add(unseen[i], unseen[j]);
+
+  let total = 0;
+  let weightSum = 0;
+  let used = 0;
+  let runouts = 0;
+  for (let c = 0; c < combos.length; c++) {
+    const [a, b] = combos[c];
+    const w = weights ? weights[c] : 1;
+    if (known.has(a) || known.has(b) || !(w > 0)) continue;
+    let share = 0;
+    let n = 0;
+    for (let k = 0; k < r0.length; k++) {
+      const x = r0[k];
+      const y = r1[k];
+      if (x === a || x === b || y === a || y === b) continue;
+      const theirs = scoreOf(a, b, x, y);
+      share += mine[k] > theirs ? 1 : mine[k] === theirs ? 0.5 : 0;
+      n++;
+    }
+    total += (w * share) / n;
+    weightSum += w;
+    used++;
+    runouts = n;
+  }
+  if (!used) throw new Error('A villain range has no possible hands with these cards.');
+  return { equity: total / weightSum, combos: used, runouts };
+}
+
 /** Equity of a hand against `k` random opponents (Monte Carlo), used by bots and the overlay. */
 export function equityVsRandom(
   hero: [number, number],
